@@ -19,21 +19,36 @@ The repository uses a clean two-folder **Client → Server → Database** separa
 
 ```text
 khordha-wushu-website/
+├── AGENTS.md                       # Canonical agent & contributor SOP rules
 ├── .agents/
 │   └── rules/
-│       └── project-rules.md        # Persistent agent SOP, 400-line cap, coding & security rules
+│       └── project-rules.md        # Pointer to root AGENTS.md
+├── .github/
+│   ├── pull_request_template.md    # Standard PR checklist (phone/desktop, light/dark)
+│   └── workflows/
+│       └── ci.yml                  # GitHub Actions CI running `npm run ci`
 ├── .gitignore                      # Excludes node_modules/, dist/, .env, .env.local
+├── package.json                    # Root CI orchestration (`npm run ci`)
+├── scripts/
+│   ├── check-file-size.mjs         # Enforces <= 400 lines per source/CSS file
+│   └── check-security.mjs          # Static hygiene check (dangerous APIs, data boundaries)
 ├── README.md                       # Project architecture, conventions, and setup guide
 ├── client/
-│   ├── index.html                  # App entry HTML + saved theme bootstrap
-│   ├── package.json                # React 19, Vite, oxlint scripts
+│   ├── index.html                  # App entry HTML + saved/system theme bootstrap
+│   ├── package.json                # React 19, Vite, oxlint, prettier, test scripts
 │   ├── .oxlintrc.json              # Linter configuration
+│   ├── .prettierignore             # Prettier exclusions
 │   ├── vite.config.js              # Vite configuration
 │   ├── public/assets/              # Khurda emblem, WAO/WAI logos, and Wushu photography (.webp)
+│   ├── tests/                      # Client `node:test` unit tests
 │   └── src/
 │       ├── main.jsx                # React root mount
 │       ├── index.css               # Modular stylesheet imports
 │       ├── App.jsx                 # Hash router, theme state, shell & modal orchestrator
+│       ├── hooks/
+│       │   └── useDemoSettings.js  # Dev-only preview state hook
+│       ├── services/
+│       │   └── enquiryService.js   # Preview submission adapter (Milestone 2 API target)
 │       ├── utils/
 │       │   ├── gridClass.js        # Symmetric 1/2/3-column grid layout helper
 │       │   └── safeUrl.js          # Protocol allowlist sanitizer for external links
@@ -52,11 +67,12 @@ khordha-wushu-website/
 │       │   └── overlays.css        # Modals, preview dock, responsive breakpoints (1120/980/640px)
 │       └── components/
 │           ├── common/             # Shared UI reused across Home & subpages
-│           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, Modals, PreviewDock)
+│           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, modals/, PreviewDock)
 │           ├── home/               # Visitors' Landing Page sections
 │           └── pages/              # 10 full visitor subpages (About .. Contact)
 └── server/
     ├── .env.example                # Safe environment variable template
+    ├── tests/                      # Express `node:test` integration tests
     └── src/
         ├── index.js                # Express server startup + /api/health mount
         ├── config/db.js            # Mongoose connection helper
