@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { PARTNERS } from "../../data/siteConfig";
 
-export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
+export default function PartnerStrip({ isHome }) {
+  const [collapsed, setCollapsed] = useState(false);
   const isCollapsed = !isHome && collapsed;
 
   return (
@@ -48,7 +50,7 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
           <button
             type="button"
             className="partner-toggle-btn"
-            onClick={onToggleCollapse}
+            onClick={() => setCollapsed((prev) => !prev)}
           >
             {isCollapsed ? "👁 Show Partners Strip" : "✕ Hide White Strip"}
           </button>

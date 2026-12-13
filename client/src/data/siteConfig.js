@@ -8,6 +8,8 @@ export const SITE_SETTINGS = {
   logo: "/assets/khurda-logo.webp",
   heroImage: "/assets/hero-wushu.webp",
   partnerStripPosition: "top",
+  newsLimit: "all",
+  hideInternational: false,
   contactInfo: {
     stateTrainingHq: "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
     stateOffice: "B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",

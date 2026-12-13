@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { LANDING_SECTIONS, SITE_SETTINGS } from "./data/siteConfig";
+import { LANDING_SECTIONS } from "./data/siteConfig";
+import { useDemoSettings } from "./hooks/useDemoSettings";
 import Navbar from "./components/layout/Navbar";
 import PartnerStrip from "./components/layout/PartnerStrip";
 import Footer from "./components/layout/Footer";
@@ -29,10 +30,15 @@ export default function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("kdwa_theme") || "dark"
   );
-  const [partnerPos, setPartnerPos] = useState(SITE_SETTINGS.partnerStripPosition);
-  const [hideWhiteBar, setHideWhiteBar] = useState(false);
-  const [newsLimit, setNewsLimit] = useState("all");
-  const [hideIntl, setHideIntl] = useState(false);
+  const {
+    partnerPos,
+    setPartnerPos,
+    newsLimit,
+    setNewsLimit,
+    hideIntl,
+    setHideIntl,
+    resetDemoSettings,
+  } = useDemoSettings();
   const [modal, setModal] = useState(null);
 
   useEffect(() => {
@@ -59,13 +65,6 @@ export default function App() {
     setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
     window.scrollTo(0, 0);
   }, []);
-
-  const resetDemoSettings = () => {
-    setPartnerPos("top");
-    setNewsLimit("all");
-    setHideIntl(false);
-    setHideWhiteBar(false);
-  };
 
   const renderPage = () => {
     switch (route.path) {
@@ -122,13 +121,7 @@ export default function App() {
   };
 
   const isHome = route.path === "/";
-  const partnerStrip = (
-    <PartnerStrip
-      isHome={isHome}
-      collapsed={hideWhiteBar}
-      onToggleCollapse={() => setHideWhiteBar((prev) => !prev)}
-    />
-  );
+  const partnerStrip = <PartnerStrip isHome={isHome} />;
 
   return (
     <>
@@ -147,15 +140,17 @@ export default function App() {
 
       <Footer onNavigate={navigate} />
       <LandingModals modal={modal} setModal={setModal} onNavigate={navigate} />
-      <PreviewDock
-        partnerPos={partnerPos}
-        onChangePartnerPos={setPartnerPos}
-        newsLimit={newsLimit}
-        onChangeNewsLimit={setNewsLimit}
-        hideIntl={hideIntl}
-        onChangeHideIntl={setHideIntl}
-        onReset={resetDemoSettings}
-      />
+      {import.meta.env.DEV && (
+        <PreviewDock
+          partnerPos={partnerPos}
+          onChangePartnerPos={setPartnerPos}
+          newsLimit={newsLimit}
+          onChangeNewsLimit={setNewsLimit}
+          hideIntl={hideIntl}
+          onChangeHideIntl={setHideIntl}
+          onReset={resetDemoSettings}
+        />
+      )}
     </>
   );
 }
