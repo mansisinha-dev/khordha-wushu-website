@@ -2,7 +2,9 @@ import { useState } from "react";
 import { SITE_SETTINGS } from "../data/siteConfig";
 
 export function useDemoSettings() {
-  const [partnerPos, setPartnerPos] = useState(SITE_SETTINGS.partnerStripPosition);
+  const [partnerPos, setPartnerPos] = useState(
+    SITE_SETTINGS.partnerStripPosition,
+  );
   const [newsLimit, setNewsLimit] = useState(SITE_SETTINGS.newsLimit);
   const [hideIntl, setHideIntl] = useState(SITE_SETTINGS.hideInternational);
 
@@ -13,7 +15,9 @@ export function useDemoSettings() {
   };
 
   return {
-    partnerPos: import.meta.env.DEV ? partnerPos : SITE_SETTINGS.partnerStripPosition,
+    partnerPos: import.meta.env.DEV
+      ? partnerPos
+      : SITE_SETTINGS.partnerStripPosition,
     setPartnerPos,
     newsLimit: import.meta.env.DEV ? newsLimit : SITE_SETTINGS.newsLimit,
     setNewsLimit,

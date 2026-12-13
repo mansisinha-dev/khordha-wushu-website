@@ -3,7 +3,8 @@ export const GALLERY_ALBUMS = [
     id: "alb-state-sample",
     sample: true,
     title: "Championship Gallery Album (Sample)",
-    subtitle: "Sample content, to be replaced by the association with verified tournament photos",
+    subtitle:
+      "Sample content, to be replaced by the association with verified tournament photos",
     cover: "/assets/championship-podium.webp",
     count: 4,
     photos: [
@@ -13,7 +14,8 @@ export const GALLERY_ALBUMS = [
         title: "Taolu Action Frame (Sample)",
         event: "Sample Championship Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed event photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed event photography.",
       },
       {
         id: "ph-2",
@@ -21,7 +23,8 @@ export const GALLERY_ALBUMS = [
         title: "Dual Taolu Display (Sample)",
         event: "Sample Championship Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed event photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed event photography.",
       },
       {
         id: "ph-3",
@@ -29,7 +32,8 @@ export const GALLERY_ALBUMS = [
         title: "Championship Podium (Sample)",
         event: "Sample Championship Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed event photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed event photography.",
       },
       {
         id: "ph-4",
@@ -37,7 +41,8 @@ export const GALLERY_ALBUMS = [
         title: "Taolu Form Study (Sample)",
         event: "Sample Championship Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed event photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed event photography.",
       },
     ],
   },
@@ -45,7 +50,8 @@ export const GALLERY_ALBUMS = [
     id: "alb-camp-sample",
     sample: true,
     title: "Training Camp & Dojo Album (Sample)",
-    subtitle: "Sample content, to be replaced by the association with dojo training photos",
+    subtitle:
+      "Sample content, to be replaced by the association with dojo training photos",
     cover: "/assets/athlete-emerald.webp",
     count: 3,
     photos: [
@@ -55,7 +61,8 @@ export const GALLERY_ALBUMS = [
         title: "Morning Stance Practice (Sample)",
         event: "Sample Training Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed dojo photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed dojo photography.",
       },
       {
         id: "ph-6",
@@ -63,7 +70,8 @@ export const GALLERY_ALBUMS = [
         title: "Sanda Sparring Practice (Sample)",
         event: "Sample Training Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed training photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed training photography.",
       },
       {
         id: "ph-7",
@@ -71,7 +79,8 @@ export const GALLERY_ALBUMS = [
         title: "Kick Conditioning Drill (Sample)",
         event: "Sample Training Album",
         date: "Sample Date",
-        caption: "Sample content — visual placeholder to be updated with confirmed training photography.",
+        caption:
+          "Sample content — visual placeholder to be updated with confirmed training photography.",
       },
     ],
   },
@@ -86,7 +95,8 @@ export const HIGHLIGHT_VIDEOS = [
     date: "Pending",
     thumb: "/assets/sanda-leitai.webp",
     videoUrl: "",
-    description: "Sample video entry — an embedded video will play here once the association provides an official YouTube link.",
+    description:
+      "Sample video entry — an embedded video will play here once the association provides an official YouTube link.",
     highlights: ["Video link pending from association"],
   },
   {
@@ -97,7 +107,8 @@ export const HIGHLIGHT_VIDEOS = [
     date: "Pending",
     thumb: "/assets/sanda-leitai.webp",
     videoUrl: "",
-    description: "Sample video entry — official Sanda bout footage link will be added once confirmed.",
+    description:
+      "Sample video entry — official Sanda bout footage link will be added once confirmed.",
     highlights: ["Video link pending from association"],
   },
   {
@@ -108,7 +119,8 @@ export const HIGHLIGHT_VIDEOS = [
     date: "Pending",
     thumb: "/assets/dojo-training.webp",
     videoUrl: "",
-    description: "Sample video entry — official dojo highlight video will be embedded once uploaded.",
+    description:
+      "Sample video entry — official dojo highlight video will be embedded once uploaded.",
     highlights: ["Video link pending from association"],
   },
 ];
@@ -206,8 +218,10 @@ export const DOJOS = [
     ageGroup: "Age batches to be confirmed",
     phone: "",
     image: "/assets/hero-wushu.webp",
-    address: "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
-    mapUrl: "https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar",
+    address:
+      "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
+    mapUrl:
+      "https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar",
   },
   {
     id: "dojo-2",

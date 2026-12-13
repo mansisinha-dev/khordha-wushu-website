@@ -15,9 +15,12 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
 
   const q = search.trim().toLowerCase();
   const filtered = DOJOS.filter((d) => {
-    if (area !== "all" && !d.area.toLowerCase().includes(area.toLowerCase())) return false;
-    if (discipline !== "all" && !d.disciplines.includes(discipline)) return false;
-    if (q && !`${d.name} ${d.area} ${d.coach}`.toLowerCase().includes(q)) return false;
+    if (area !== "all" && !d.area.toLowerCase().includes(area.toLowerCase()))
+      return false;
+    if (discipline !== "all" && !d.disciplines.includes(discipline))
+      return false;
+    if (q && !`${d.name} ${d.area} ${d.coach}`.toLowerCase().includes(q))
+      return false;
     return true;
   });
 
@@ -80,10 +83,19 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                     loading="lazy"
                   />
                   <div className="dojo-row__info">
-                    <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "0.4rem",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                      }}
+                    >
                       <span className="pill pill--gold">{dojo.area}</span>
                       {dojo.disciplines.map((disc) => (
-                        <span key={disc} className="pill pill--crimson">{disc}</span>
+                        <span key={disc} className="pill pill--crimson">
+                          {disc}
+                        </span>
                       ))}
                       <SampleBadge show={dojo.sample} />
                     </div>

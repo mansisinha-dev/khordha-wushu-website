@@ -15,11 +15,11 @@ export default function EventsCalendar({ onSelectEvent }) {
   const current = MONTHS[monthIdx];
 
   const monthEvents = EVENTS_LIST.filter(
-    (e) => e.calendarDay && e.calendarMonth === current.label
+    (e) => e.calendarDay && e.calendarMonth === current.label,
   ).sort((a, b) => a.calendarDay - b.calendarDay);
 
   const eventByDay = Object.fromEntries(
-    monthEvents.map((e) => [e.calendarDay, e])
+    monthEvents.map((e) => [e.calendarDay, e]),
   );
 
   const leadingBlanks = Array.from({ length: current.offset }, (_, i) => i);
@@ -46,7 +46,9 @@ export default function EventsCalendar({ onSelectEvent }) {
             style={{ width: "32px", height: "32px" }}
             disabled={monthIdx === MONTHS.length - 1}
             aria-label="Next Month"
-            onClick={() => setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))}
+            onClick={() =>
+              setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))
+            }
           >
             ›
           </button>
@@ -54,7 +56,9 @@ export default function EventsCalendar({ onSelectEvent }) {
 
         <div className="cal-grid">
           {DOW_LABELS.map((d, idx) => (
-            <div key={`${d}-${idx}`} className="cal-dow">{d}</div>
+            <div key={`${d}-${idx}`} className="cal-dow">
+              {d}
+            </div>
           ))}
           {leadingBlanks.map((b) => (
             <div key={`blank-${b}`} className="cal-day cal-day--muted" />
@@ -87,13 +91,40 @@ export default function EventsCalendar({ onSelectEvent }) {
           })}
         </div>
 
-        <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", marginTop: "0.75rem", fontSize: "0.72rem", color: "var(--text-muted)" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "0.75rem",
+            justifyContent: "center",
+            marginTop: "0.75rem",
+            fontSize: "0.72rem",
+            color: "var(--text-muted)",
+          }}
+        >
           <span>
-            <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: "var(--accent)", marginRight: "4px" }} />
+            <span
+              style={{
+                display: "inline-block",
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                background: "var(--accent)",
+                marginRight: "4px",
+              }}
+            />
             Event Day
           </span>
           <span>
-            <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", border: "1.5px solid var(--gold-bright)", marginRight: "4px" }} />
+            <span
+              style={{
+                display: "inline-block",
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                border: "1.5px solid var(--gold-bright)",
+                marginRight: "4px",
+              }}
+            />
             Today
           </span>
         </div>
@@ -101,7 +132,9 @@ export default function EventsCalendar({ onSelectEvent }) {
 
       <div className="cal-agenda">
         <div>
-          <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>Events Calendar</span>
+          <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>
+            Events Calendar
+          </span>
           <h3>Schedule for {current.label}</h3>
         </div>
 
@@ -117,12 +150,25 @@ export default function EventsCalendar({ onSelectEvent }) {
                 <span className="cal-date-badge__mon">{current.short}</span>
               </div>
               <div>
-                <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", marginBottom: "0.25rem" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "0.35rem",
+                    flexWrap: "wrap",
+                    marginBottom: "0.25rem",
+                  }}
+                >
                   <span className="pill pill--crimson">{ev.type}</span>
                   <EventStatusPill status={ev.status} />
                 </div>
                 <h3 style={{ fontSize: "1rem" }}>{ev.title}</h3>
-                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                <div
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "var(--text-muted)",
+                    marginTop: "0.2rem",
+                  }}
+                >
                   📍 {ev.venue}
                 </div>
               </div>

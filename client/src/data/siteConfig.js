@@ -11,15 +11,19 @@ export const SITE_SETTINGS = {
   newsLimit: "all",
   hideInternational: false,
   contactInfo: {
-    stateTrainingHq: "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
+    stateTrainingHq:
+      "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
     stateOffice: "B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",
     correspondence: "AL-117, Phase-1, Bhimatangi, Bhubaneswar, Odisha, 751002",
     statePhones: ["+91-9437032264", "+91-9937009677"],
     email: "wushuodisha@gmail.com",
     districtPhone: "",
-    mapQueryUrl: "https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar",
-    mapEmbedUrl: "https://maps.google.com/maps?q=Pumas%20Sports%20Complex%20Unit%206%20Ganga%20Nagar%20Bhubaneswar&t=&z=14&ie=UTF8&iwloc=&output=embed",
-    footerLocation: "WAO State Office: B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",
+    mapQueryUrl:
+      "https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar",
+    mapEmbedUrl:
+      "https://maps.google.com/maps?q=Pumas%20Sports%20Complex%20Unit%206%20Ganga%20Nagar%20Bhubaneswar&t=&z=14&ie=UTF8&iwloc=&output=embed",
+    footerLocation:
+      "WAO State Office: B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",
   },
   contactTopics: [
     "General Inquiry",
@@ -55,8 +59,18 @@ export const NAV_MORE = [
 ];
 
 export const PARTNERS = [
-  { code: "WAO", name: "Wushu Association of Orissa", role: "State Governing Body", logo: "/assets/logo-wao.webp" },
-  { code: "WAI", name: "Wushu Association of India", role: "National Federation", logo: "/assets/logo-wai.webp" },
+  {
+    code: "WAO",
+    name: "Wushu Association of Orissa",
+    role: "State Governing Body",
+    logo: "/assets/logo-wao.webp",
+  },
+  {
+    code: "WAI",
+    name: "Wushu Association of India",
+    role: "National Federation",
+    logo: "/assets/logo-wai.webp",
+  },
 ];
 
 export const STATS = [

@@ -7,7 +7,12 @@ import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import NewsTickerBanner from "../home/NewsTickerBanner";
 
-export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, onNavigate }) {
+export default function NewsPage({
+  newsLimit,
+  onOpenAnnouncement,
+  onOpenNews,
+  onNavigate,
+}) {
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
 
@@ -15,7 +20,7 @@ export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, on
     (n) =>
       !query ||
       n.title.toLowerCase().includes(query) ||
-      n.summary.toLowerCase().includes(query)
+      n.summary.toLowerCase().includes(query),
   );
 
   if (newsLimit === "0") items = [];
@@ -45,7 +50,10 @@ export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, on
           <div className="section-head">
             <span className="eyebrow">Segment 1 · Official Notices</span>
             <h2>Announcements</h2>
-            <p>Time-sensitive championship notices, squad call-ups, and association directives.</p>
+            <p>
+              Time-sensitive championship notices, squad call-ups, and
+              association directives.
+            </p>
           </div>
 
           {ANNOUNCEMENTS.length ? (
@@ -56,18 +64,33 @@ export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, on
                   className="panel card--clickable"
                   onClick={() => onOpenAnnouncement(ann.id)}
                 >
-                  <div className="card__meta" style={{ marginBottom: "0.5rem" }}>
+                  <div
+                    className="card__meta"
+                    style={{ marginBottom: "0.5rem" }}
+                  >
                     <span className="pill pill--crimson">{ann.badge}</span>
                     <SampleBadge show={ann.sample} />
                     <span className="pill pill--gold">{ann.docCode}</span>
                   </div>
                   <h3 style={{ marginBottom: "0.4rem" }}>{ann.docTitle}</h3>
-                  <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginBottom: "0.85rem" }}>
+                  <p
+                    style={{
+                      fontSize: "0.9rem",
+                      color: "var(--text-muted)",
+                      marginBottom: "0.85rem",
+                    }}
+                  >
                     {ann.text}
                   </p>
                   <div className="card__foot">
-                    <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>📅 {ann.date}</span>
-                    <span className="btn btn--sm btn--outline">Read Notice ↗</span>
+                    <span
+                      style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}
+                    >
+                      📅 {ann.date}
+                    </span>
+                    <span className="btn btn--sm btn--outline">
+                      Read Notice ↗
+                    </span>
                   </div>
                 </article>
               ))}
@@ -90,7 +113,10 @@ export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, on
           <div className="section-head">
             <span className="eyebrow">Segment 2 · Stories &amp; Results</span>
             <h2>District News</h2>
-            <p>Recent medal wins, dojo affiliations, and championship reports across Khurda.</p>
+            <p>
+              Recent medal wins, dojo affiliations, and championship reports
+              across Khurda.
+            </p>
           </div>
 
           <div className="toolbar">

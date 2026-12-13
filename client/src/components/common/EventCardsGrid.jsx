@@ -3,8 +3,10 @@ import SampleBadge from "./SampleBadge";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
-  if (status === "upcoming") return <span className="pill pill--gold">Upcoming</span>;
-  if (status === "current") return <span className="pill pill--green">Current</span>;
+  if (status === "upcoming")
+    return <span className="pill pill--gold">Upcoming</span>;
+  if (status === "current")
+    return <span className="pill pill--green">Current</span>;
   return <span className="pill">Past</span>;
 }
 

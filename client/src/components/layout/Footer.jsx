@@ -52,7 +52,9 @@ export default function Footer({ onNavigate }) {
               Quick Navigation
             </h3>
             <div className="footer__links">
-              <a {...linkProps("/about")}>About Association &amp; Core Values</a>
+              <a {...linkProps("/about")}>
+                About Association &amp; Core Values
+              </a>
               <a {...linkProps("/dojos")}>Explore Affiliated Dojos</a>
               <a {...linkProps("/events")}>Events, Camps &amp; Calendar</a>
               <a {...linkProps("/gallery")}>Photo Albums &amp; Videos</a>
@@ -71,16 +73,21 @@ export default function Footer({ onNavigate }) {
             </h3>
             <div className="footer__links">
               <a {...linkProps("/members")}>Members Hierarchy</a>
-              <a {...linkProps("/recognitions")}>Official Recognitions &amp; Docs</a>
+              <a {...linkProps("/recognitions")}>
+                Official Recognitions &amp; Docs
+              </a>
               <a {...linkProps("/faqs")}>FAQs &amp; Ask a Question</a>
-              <a {...linkProps("/contact")}>Contact Us &amp; Feature Your Dojo</a>
+              <a {...linkProps("/contact")}>
+                Contact Us &amp; Feature Your Dojo
+              </a>
             </div>
           </div>
         </div>
 
         <div className="footer__bottom">
           <span>
-            © 2026 {SITE_SETTINGS.districtName} · {SITE_SETTINGS.contactInfo.footerLocation}
+            © 2026 {SITE_SETTINGS.districtName} ·{" "}
+            {SITE_SETTINGS.contactInfo.footerLocation}
           </span>
           <span>Affiliated to WAO &amp; WAI · Public Portal</span>
         </div>

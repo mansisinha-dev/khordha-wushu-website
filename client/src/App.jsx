@@ -28,7 +28,7 @@ function readHashRoute() {
 export default function App() {
   const [route, setRoute] = useState(readHashRoute);
   const [theme, setTheme] = useState(
-    () => localStorage.getItem("kdwa_theme") || "dark"
+    () => localStorage.getItem("kdwa_theme") || "dark",
   );
   const {
     partnerPos,
@@ -91,7 +91,9 @@ export default function App() {
         return (
           <GalleryPage
             albumId={route.param}
-            onOpenPhoto={(albumId, photoIdx) => setModal({ type: "photo", albumId, photoIdx })}
+            onOpenPhoto={(albumId, photoIdx) =>
+              setModal({ type: "photo", albumId, photoIdx })
+            }
             onOpenVideo={(id) => setModal({ type: "video", id })}
             onNavigate={navigate}
           />
@@ -99,9 +101,19 @@ export default function App() {
       case "/achievements":
         return <AchievementsPage hideIntl={hideIntl} onNavigate={navigate} />;
       case "/dojos":
-        return <DojosPage onOpenDojo={(id) => setModal({ type: "dojo", id })} onNavigate={navigate} />;
+        return (
+          <DojosPage
+            onOpenDojo={(id) => setModal({ type: "dojo", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/members":
-        return <MembersPage onOpenMember={(id) => setModal({ type: "member", id })} onNavigate={navigate} />;
+        return (
+          <MembersPage
+            onOpenMember={(id) => setModal({ type: "member", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/recognitions":
         return <RecognitionsPage onNavigate={navigate} />;
       case "/faqs":

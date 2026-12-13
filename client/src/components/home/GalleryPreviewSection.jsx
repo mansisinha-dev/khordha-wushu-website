@@ -60,7 +60,9 @@ export default function GalleryPreviewSection({
             >
               <div className="card__media">
                 <span className="pill pill--crimson card__badge-tl">
-                  {featuredVideo.videoUrl ? `▶ Video · ${featuredVideo.duration}` : "Video coming soon"}
+                  {featuredVideo.videoUrl
+                    ? `▶ Video · ${featuredVideo.duration}`
+                    : "Video coming soon"}
                 </span>
                 {featuredVideo.videoUrl && (
                   <div className="gallery-play-center">

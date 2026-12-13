@@ -33,8 +33,7 @@ export const NEWS_ITEMS = [
     image: "/assets/taolu-action.webp",
     summary:
       "Sample content, to be replaced by the association with confirmed tournament reports and official results.",
-    body:
-      "Sample content, to be replaced by the association. Real district championship news, athlete highlights, and official quotes will be added once verified.",
+    body: "Sample content, to be replaced by the association. Real district championship news, athlete highlights, and official quotes will be added once verified.",
   },
   {
     id: "news-2",
@@ -45,8 +44,7 @@ export const NEWS_ITEMS = [
     image: "/assets/hero-wushu.webp",
     summary:
       "Sample content, to be replaced by the association with confirmed training hall and mat updates.",
-    body:
-      "Sample content, to be replaced by the association with verified infrastructure and training schedule announcements.",
+    body: "Sample content, to be replaced by the association with verified infrastructure and training schedule announcements.",
   },
   {
     id: "news-3",
@@ -57,8 +55,7 @@ export const NEWS_ITEMS = [
     image: "/assets/athlete-emerald.webp",
     summary:
       "Sample content, to be replaced by the association with verified outreach and affiliation news.",
-    body:
-      "Sample content, to be replaced by the association as affiliated community centres across Khurda confirm their updates.",
+    body: "Sample content, to be replaced by the association as affiliated community centres across Khurda confirm their updates.",
   },
   {
     id: "news-4",
@@ -69,8 +66,7 @@ export const NEWS_ITEMS = [
     image: "/assets/sanda-leitai.webp",
     summary:
       "Sample content, to be replaced by the association with official technical seminar summaries.",
-    body:
-      "Sample content, to be replaced by the association once technical official updates are approved.",
+    body: "Sample content, to be replaced by the association once technical official updates are approved.",
   },
 ];
 
@@ -92,9 +88,24 @@ export const EVENTS_LIST = [
     circularNotes:
       "Sample content, to be replaced by the association with verified weigh-in times, eligibility rules, and registration steps.",
     subEvents: [
-      { name: "Sub-Junior Taolu Division (Sample)", division: "Division TBA", schedule: "Schedule TBA", mat: "Mat TBA" },
-      { name: "Junior Taolu Division (Sample)", division: "Division TBA", schedule: "Schedule TBA", mat: "Mat TBA" },
-      { name: "Senior Sanda Leitai Division (Sample)", division: "Division TBA", schedule: "Schedule TBA", mat: "Ring TBA" },
+      {
+        name: "Sub-Junior Taolu Division (Sample)",
+        division: "Division TBA",
+        schedule: "Schedule TBA",
+        mat: "Mat TBA",
+      },
+      {
+        name: "Junior Taolu Division (Sample)",
+        division: "Division TBA",
+        schedule: "Schedule TBA",
+        mat: "Mat TBA",
+      },
+      {
+        name: "Senior Sanda Leitai Division (Sample)",
+        division: "Division TBA",
+        schedule: "Schedule TBA",
+        mat: "Ring TBA",
+      },
     ],
   },
   {
@@ -114,8 +125,18 @@ export const EVENTS_LIST = [
     circularNotes:
       "Sample content, to be replaced by the association with confirmed morning and evening session timings.",
     subEvents: [
-      { name: "Conditioning & Stance Session (Sample)", division: "Squad Batch", schedule: "Schedule TBA", mat: "Main Hall" },
-      { name: "Sanda Drills Session (Sample)", division: "Sanda Batch", schedule: "Schedule TBA", mat: "Training Mat" },
+      {
+        name: "Conditioning & Stance Session (Sample)",
+        division: "Squad Batch",
+        schedule: "Schedule TBA",
+        mat: "Main Hall",
+      },
+      {
+        name: "Sanda Drills Session (Sample)",
+        division: "Sanda Batch",
+        schedule: "Schedule TBA",
+        mat: "Training Mat",
+      },
     ],
   },
   {
@@ -135,7 +156,12 @@ export const EVENTS_LIST = [
     circularNotes:
       "Sample content, to be replaced by the association when school outreach dates are finalized.",
     subEvents: [
-      { name: "Group Taolu Showcase (Sample)", division: "Demo Team", schedule: "Schedule TBA", mat: "Arena" },
+      {
+        name: "Group Taolu Showcase (Sample)",
+        division: "Demo Team",
+        schedule: "Schedule TBA",
+        mat: "Arena",
+      },
     ],
   },
   {
@@ -152,10 +178,14 @@ export const EVENTS_LIST = [
     summary:
       "Sample content, to be replaced by the association with verified past camp summaries.",
     circularCode: "SAMPLE-ARCHIVE",
-    circularNotes:
-      "Sample content, to be replaced by the association.",
+    circularNotes: "Sample content, to be replaced by the association.",
     subEvents: [
-      { name: "Taolu Dress Rehearsal (Sample)", division: "Taolu Batch", schedule: "Schedule TBA", mat: "Hall" },
+      {
+        name: "Taolu Dress Rehearsal (Sample)",
+        division: "Taolu Batch",
+        schedule: "Schedule TBA",
+        mat: "Hall",
+      },
     ],
   },
 ];

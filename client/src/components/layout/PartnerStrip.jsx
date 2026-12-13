@@ -11,9 +11,7 @@ export default function PartnerStrip({ isHome }) {
     >
       <div className="container partner-strip__inner">
         <div className="partner-strip__label">
-          <span className="partner-strip__kicker">
-            Official Affiliations
-          </span>
+          <span className="partner-strip__kicker">Official Affiliations</span>
           <span className="partner-strip__sub">
             {isCollapsed
               ? "Affiliation banner hidden on this page"

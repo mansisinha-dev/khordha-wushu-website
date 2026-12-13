@@ -6,10 +6,22 @@ export const VISION_MISSION = {
 };
 
 export const CORE_VALUES = [
-  { title: "Wude (Martial Virtue)", desc: "Respect for coaches, opponents, and competition rules." },
-  { title: "Technical Standard", desc: "Training aligned with WAO & WAI Taolu and Sanda safety norms." },
-  { title: "Grassroots Pathway", desc: "Connecting district centres across Khurda to state participation." },
-  { title: "Open Governance", desc: "Clear circulars, fair selections, and transparent communication." },
+  {
+    title: "Wude (Martial Virtue)",
+    desc: "Respect for coaches, opponents, and competition rules.",
+  },
+  {
+    title: "Technical Standard",
+    desc: "Training aligned with WAO & WAI Taolu and Sanda safety norms.",
+  },
+  {
+    title: "Grassroots Pathway",
+    desc: "Connecting district centres across Khurda to state participation.",
+  },
+  {
+    title: "Open Governance",
+    desc: "Clear circulars, fair selections, and transparent communication.",
+  },
 ];
 
 export const TESTIMONIALS = [
@@ -17,19 +29,22 @@ export const TESTIMONIALS = [
     sample: true,
     name: "Parent Name (Sample)",
     role: "Parent · Khurda District",
-    quote: "Sample content, to be replaced by the association with verified feedback from a student's parent.",
+    quote:
+      "Sample content, to be replaced by the association with verified feedback from a student's parent.",
   },
   {
     sample: true,
     name: "Athlete Name (Sample)",
     role: "Wushu Athlete · Khurda District",
-    quote: "Sample content, to be replaced by the association with a verified athlete quote.",
+    quote:
+      "Sample content, to be replaced by the association with a verified athlete quote.",
   },
   {
     sample: true,
     name: "Coach Name (Sample)",
     role: "Affiliated Coach · Khurda District",
-    quote: "Sample content, to be replaced by the association with a verified coach statement.",
+    quote:
+      "Sample content, to be replaced by the association with a verified coach statement.",
   },
 ];
 

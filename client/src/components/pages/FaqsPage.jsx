@@ -35,7 +35,10 @@ export default function FaqsPage({ onNavigate }) {
             {FAQS.map((faq, idx) => {
               const isOpen = openIdx === idx;
               return (
-                <div key={faq.q} className={`faq-item${isOpen ? " is-open" : ""}`}>
+                <div
+                  key={faq.q}
+                  className={`faq-item${isOpen ? " is-open" : ""}`}
+                >
                   <button
                     type="button"
                     className="faq-q"
@@ -51,11 +54,23 @@ export default function FaqsPage({ onNavigate }) {
             })}
           </div>
 
-          <div className="panel" style={{ maxWidth: "820px", margin: "1.75rem auto 0" }}>
+          <div
+            className="panel"
+            style={{ maxWidth: "820px", margin: "1.75rem auto 0" }}
+          >
             <span className="eyebrow">Any Other Question?</span>
-            <h3 style={{ marginBottom: "0.4rem" }}>Didn&apos;t find what you were looking for?</h3>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: "0.85rem" }}>
-              Type your question below and our Khurda HQ desk will respond or add it to our district FAQ.
+            <h3 style={{ marginBottom: "0.4rem" }}>
+              Didn&apos;t find what you were looking for?
+            </h3>
+            <p
+              style={{
+                fontSize: "0.88rem",
+                color: "var(--text-muted)",
+                marginBottom: "0.85rem",
+              }}
+            >
+              Type your question below and our Khurda HQ desk will respond or
+              add it to our district FAQ.
             </p>
             <form className="form-stack" onSubmit={handleSubmit}>
               <input
@@ -67,8 +82,12 @@ export default function FaqsPage({ onNavigate }) {
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
-              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-                <button type="submit" className="btn btn--primary btn--sm">Submit Question (Preview)</button>
+              <div
+                style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}
+              >
+                <button type="submit" className="btn btn--primary btn--sm">
+                  Submit Question (Preview)
+                </button>
                 <a
                   href="#/contact"
                   className="btn btn--outline btn--sm"
@@ -81,7 +100,13 @@ export default function FaqsPage({ onNavigate }) {
                 </a>
               </div>
               {statusMsg && (
-                <p style={{ fontSize: "0.84rem", color: "var(--gold)", fontWeight: 600 }}>
+                <p
+                  style={{
+                    fontSize: "0.84rem",
+                    color: "var(--gold)",
+                    fontWeight: 600,
+                  }}
+                >
                   {statusMsg}
                 </p>
               )}

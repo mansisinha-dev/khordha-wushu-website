@@ -20,7 +20,7 @@ export default function SectionDots({ activeRoute, sections }) {
           }
         }
       },
-      { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 }
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 },
     );
 
     elements.forEach((el) => observer.observe(el));

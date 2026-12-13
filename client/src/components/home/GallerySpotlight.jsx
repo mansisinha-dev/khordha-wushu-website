@@ -7,7 +7,7 @@ const SPOTLIGHT_PHOTOS = GALLERY_ALBUMS.flatMap((album) =>
     albumId: album.id,
     photoIdx,
     albumTitle: album.title,
-  }))
+  })),
 );
 
 export default function GallerySpotlight({ onOpenPhoto }) {
@@ -24,7 +24,10 @@ export default function GallerySpotlight({ onOpenPhoto }) {
 
   const stepSlide = (delta, e) => {
     e.stopPropagation();
-    setIdx((prev) => (prev + delta + SPOTLIGHT_PHOTOS.length) % SPOTLIGHT_PHOTOS.length);
+    setIdx(
+      (prev) =>
+        (prev + delta + SPOTLIGHT_PHOTOS.length) % SPOTLIGHT_PHOTOS.length,
+    );
   };
 
   const progressPct = Math.round(((idx + 1) / SPOTLIGHT_PHOTOS.length) * 100);
@@ -43,7 +46,14 @@ export default function GallerySpotlight({ onOpenPhoto }) {
         >
           <img src={photo.src} alt={photo.title} />
           <div className="gallery-slide__overlay">
-            <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "0.45rem",
+                flexWrap: "wrap",
+                marginBottom: "0.4rem",
+              }}
+            >
               <span className="pill pill--gold">Featured Moment</span>
               <span
                 className="pill"
@@ -57,7 +67,14 @@ export default function GallerySpotlight({ onOpenPhoto }) {
               </span>
             </div>
             <h3 style={{ color: "#fff" }}>{photo.title}</h3>
-            <p style={{ fontSize: "0.86rem", color: "rgba(255,255,255,0.85)", maxWidth: "620px", marginTop: "0.2rem" }}>
+            <p
+              style={{
+                fontSize: "0.86rem",
+                color: "rgba(255,255,255,0.85)",
+                maxWidth: "620px",
+                marginTop: "0.2rem",
+              }}
+            >
               {photo.caption}
             </p>
           </div>
@@ -69,7 +86,11 @@ export default function GallerySpotlight({ onOpenPhoto }) {
           type="button"
           className="icon-btn"
           aria-label="Previous Slide"
-          style={{ background: "rgba(11,15,23,0.72)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
+          style={{
+            background: "rgba(11,15,23,0.72)",
+            color: "#fff",
+            borderColor: "rgba(255,255,255,0.25)",
+          }}
           onClick={(e) => stepSlide(-1, e)}
         >
           ‹
@@ -78,7 +99,11 @@ export default function GallerySpotlight({ onOpenPhoto }) {
           type="button"
           className="icon-btn"
           aria-label="Next Slide"
-          style={{ background: "rgba(11,15,23,0.72)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
+          style={{
+            background: "rgba(11,15,23,0.72)",
+            color: "#fff",
+            borderColor: "rgba(255,255,255,0.25)",
+          }}
           onClick={(e) => stepSlide(1, e)}
         >
           ›

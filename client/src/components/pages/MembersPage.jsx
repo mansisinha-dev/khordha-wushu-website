@@ -10,19 +10,35 @@ function MemberCard({ member, isTop = false, onSelect }) {
     >
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>
-        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: "0.35rem",
+            flexWrap: "wrap",
+            justifyContent: "flex-end",
+          }}
+        >
           <SampleBadge show={member.sample} />
           <span className="pill pill--gold">{member.tenure}</span>
         </div>
       </div>
       <div>
         <div className="member-node__role">{member.role}</div>
-        <h3 style={{ fontSize: "1.05rem", marginTop: "0.18rem" }}>{member.name}</h3>
+        <h3 style={{ fontSize: "1.05rem", marginTop: "0.18rem" }}>
+          {member.name}
+        </h3>
       </div>
       <p className="member-node__cred">{member.credentials}</p>
       <div className="member-node__foot">
         <span>📍 {member.location}</span>
-        <span style={{ color: "var(--accent)", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
+        <span
+          style={{
+            color: "var(--accent)",
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+          }}
+        >
           Profile ↗
         </span>
       </div>
@@ -50,12 +66,19 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
             <span className="org-tier-label">Tier 1 · Executive Head</span>
             <div className="org-apex">
               {MEMBERS_HIERARCHY.tier1.map((m) => (
-                <MemberCard key={m.id} member={m} isTop onSelect={onOpenMember} />
+                <MemberCard
+                  key={m.id}
+                  member={m}
+                  isTop
+                  onSelect={onOpenMember}
+                />
               ))}
             </div>
 
             <div className="org-stem" />
-            <span className="org-tier-label" style={{ marginBottom: 0 }}>Tier 2 · Core Office Bearers</span>
+            <span className="org-tier-label" style={{ marginBottom: 0 }}>
+              Tier 2 · Core Office Bearers
+            </span>
             <div className="org-stem" style={{ height: "14px" }} />
             <div className="org-row">
               {MEMBERS_HIERARCHY.tier2.map((m) => (

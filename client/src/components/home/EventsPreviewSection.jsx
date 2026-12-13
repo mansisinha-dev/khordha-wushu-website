@@ -1,10 +1,7 @@
 import { EVENTS_LIST } from "../../data/landingNewsEvents";
 import EventCardsGrid from "../common/EventCardsGrid";
 
-export default function EventsPreviewSection({
-  onOpenCircular,
-  onNavigate,
-}) {
+export default function EventsPreviewSection({ onOpenCircular, onNavigate }) {
   const items = EVENTS_LIST.slice(0, 3);
 
   return (

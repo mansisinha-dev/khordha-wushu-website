@@ -4,7 +4,12 @@ import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import GallerySpotlight from "../home/GallerySpotlight";
 
-export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavigate }) {
+export default function GalleryPage({
+  albumId,
+  onOpenPhoto,
+  onOpenVideo,
+  onNavigate,
+}) {
   const [tab, setTab] = useState("albums");
 
   if (albumId) {
@@ -38,11 +43,15 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     onClick={() => onOpenPhoto(album.id, idx)}
                   >
                     <div className="card__media">
-                      <span className="pill pill--gold card__badge-tl">{photo.date}</span>
+                      <span className="pill pill--gold card__badge-tl">
+                        {photo.date}
+                      </span>
                       <img src={photo.src} alt={photo.title} loading="lazy" />
                     </div>
                     <div className="card__body">
-                      <div className="card__meta"><span>{photo.event}</span></div>
+                      <div className="card__meta">
+                        <span>{photo.event}</span>
+                      </div>
                       <h3>{photo.title}</h3>
                       <p className="card__desc">{photo.caption}</p>
                     </div>
@@ -99,7 +108,9 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                   onClick={() => onNavigate(`/gallery/${alb.id}`)}
                 >
                   <div className="card__media">
-                    <span className="pill pill--gold card__badge-tl">{alb.count} Photos</span>
+                    <span className="pill pill--gold card__badge-tl">
+                      {alb.count} Photos
+                    </span>
                     <img src={alb.cover} alt={alb.title} loading="lazy" />
                   </div>
                   <div className="card__body">
@@ -107,7 +118,9 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     <h3>{alb.title}</h3>
                     <p className="card__desc">{alb.subtitle}</p>
                     <div className="card__foot">
-                      <span className="btn btn--sm btn--outline">Open Sub Gallery →</span>
+                      <span className="btn btn--sm btn--outline">
+                        Open Sub Gallery →
+                      </span>
                     </div>
                   </div>
                 </article>
@@ -125,7 +138,11 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     <span className="pill pill--crimson card__badge-tl">
                       {vid.videoUrl ? `▶ ${vid.duration}` : "Video coming soon"}
                     </span>
-                    {vid.videoUrl && <div className="gallery-play-center"><span>▶</span></div>}
+                    {vid.videoUrl && (
+                      <div className="gallery-play-center">
+                        <span>▶</span>
+                      </div>
+                    )}
                     <img src={vid.thumb} alt={vid.title} loading="lazy" />
                   </div>
                   <div className="card__body">
@@ -138,7 +155,9 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     <p className="card__desc">{vid.description}</p>
                     <div className="card__foot">
                       {vid.videoUrl ? (
-                        <span className="btn btn--sm btn--primary">Play Video ▶</span>
+                        <span className="btn btn--sm btn--primary">
+                          Play Video ▶
+                        </span>
                       ) : (
                         <span className="pill">Video coming soon</span>
                       )}

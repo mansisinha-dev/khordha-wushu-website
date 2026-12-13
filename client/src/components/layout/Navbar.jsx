@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { NAV_MORE, NAV_PRIMARY, SITE_SETTINGS } from "../../data/siteConfig";
 
-export default function Navbar({ activeRoute, theme, onToggleTheme, onShare, onNavigate }) {
+export default function Navbar({
+  activeRoute,
+  theme,
+  onToggleTheme,
+  onShare,
+  onNavigate,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
@@ -70,7 +76,9 @@ export default function Navbar({ activeRoute, theme, onToggleTheme, onShare, onN
             <button
               type="button"
               className={`nav-link${
-                NAV_MORE.some((m) => m.route === activeRoute) ? " is-active" : ""
+                NAV_MORE.some((m) => m.route === activeRoute)
+                  ? " is-active"
+                  : ""
               }`}
               aria-expanded={moreOpen}
               onClick={(e) => {

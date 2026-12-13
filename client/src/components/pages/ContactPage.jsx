@@ -49,7 +49,12 @@ export default function ContactPage({ onNavigate }) {
                 <div>
                   <label
                     htmlFor="contactTopic"
-                    style={{ fontSize: "0.82rem", fontWeight: 700, display: "block", marginBottom: "0.25rem" }}
+                    style={{
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      display: "block",
+                      marginBottom: "0.25rem",
+                    }}
                   >
                     Topic
                   </label>
@@ -61,7 +66,9 @@ export default function ContactPage({ onNavigate }) {
                     onChange={(e) => setTopic(e.target.value)}
                   >
                     {TOPICS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -92,9 +99,17 @@ export default function ContactPage({ onNavigate }) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
-                <button type="submit" className="btn btn--primary">Send Inquiry (Preview)</button>
+                <button type="submit" className="btn btn--primary">
+                  Send Inquiry (Preview)
+                </button>
                 {statusMsg && (
-                  <p style={{ fontSize: "0.86rem", color: "var(--gold)", fontWeight: 600 }}>
+                  <p
+                    style={{
+                      fontSize: "0.86rem",
+                      color: "var(--gold)",
+                      fontWeight: 600,
+                    }}
+                  >
                     {statusMsg}
                   </p>
                 )}
@@ -103,38 +118,65 @@ export default function ContactPage({ onNavigate }) {
 
             <div className="panel">
               <span className="eyebrow">WAO &amp; District Channels</span>
-              <h2 style={{ marginBottom: "0.75rem" }}>Official Contact &amp; Location</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", fontSize: "0.9rem" }}>
+              <h2 style={{ marginBottom: "0.75rem" }}>
+                Official Contact &amp; Location
+              </h2>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.55rem",
+                  fontSize: "0.9rem",
+                }}
+              >
                 {opts.office && (
                   <>
                     <div>
-                      <strong>📍 WAO State Training HQ:</strong> {SITE_SETTINGS.contactInfo.stateTrainingHq}
+                      <strong>📍 WAO State Training HQ:</strong>{" "}
+                      {SITE_SETTINGS.contactInfo.stateTrainingHq}
                     </div>
                     <div>
-                      <strong>🏛️ WAO State Office:</strong> {SITE_SETTINGS.contactInfo.stateOffice}
+                      <strong>🏛️ WAO State Office:</strong>{" "}
+                      {SITE_SETTINGS.contactInfo.stateOffice}
                     </div>
                     <div>
-                      <strong>📮 Correspondence Office:</strong> {SITE_SETTINGS.contactInfo.correspondence}
+                      <strong>📮 Correspondence Office:</strong>{" "}
+                      {SITE_SETTINGS.contactInfo.correspondence}
                     </div>
                   </>
                 )}
-                {opts.phone && SITE_SETTINGS.contactInfo.statePhones.length > 0 && (
-                  <div>
-                    <strong>📞 WAO State Phone:</strong> {SITE_SETTINGS.contactInfo.statePhones.join(", ")}
-                  </div>
-                )}
+                {opts.phone &&
+                  SITE_SETTINGS.contactInfo.statePhones.length > 0 && (
+                    <div>
+                      <strong>📞 WAO State Phone:</strong>{" "}
+                      {SITE_SETTINGS.contactInfo.statePhones.join(", ")}
+                    </div>
+                  )}
                 {opts.email && SITE_SETTINGS.contactInfo.email && (
                   <div>
-                    <strong>✉️ WAO Email:</strong> {SITE_SETTINGS.contactInfo.email}
+                    <strong>✉️ WAO Email:</strong>{" "}
+                    {SITE_SETTINGS.contactInfo.email}
                   </div>
                 )}
-                <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-                  District-specific desk number &amp; WhatsApp contact will be added once confirmed by Khurda District Association.
+                <div
+                  style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}
+                >
+                  District-specific desk number &amp; WhatsApp contact will be
+                  added once confirmed by Khurda District Association.
                 </div>
               </div>
 
               {opts.maps && (
-                <div style={{ position: "relative", marginTop: "0.85rem", borderRadius: "var(--r-box)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--surface-soft)" }}>
+                <div
+                  style={{
+                    position: "relative",
+                    marginTop: "0.85rem",
+                    borderRadius: "var(--r-box)",
+                    overflow: "hidden",
+                    border: "1px solid var(--border)",
+                    background: "var(--surface-soft)",
+                  }}
+                >
                   <iframe
                     className="map-frame"
                     title="WAO State Training HQ Google Map"
@@ -142,9 +184,21 @@ export default function ContactPage({ onNavigate }) {
                     referrerPolicy="no-referrer-when-downgrade"
                     src={SITE_SETTINGS.contactInfo.mapEmbedUrl}
                   />
-                  <div style={{ padding: "0.65rem 0.85rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", borderTop: "1px solid var(--border)", fontSize: "0.8rem" }}>
+                  <div
+                    style={{
+                      padding: "0.65rem 0.85rem",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "0.5rem",
+                      borderTop: "1px solid var(--border)",
+                      fontSize: "0.8rem",
+                    }}
+                  >
                     <span>
-                      <strong>Google Maps Pin:</strong> {SITE_SETTINGS.contactInfo.stateTrainingHq}
+                      <strong>Google Maps Pin:</strong>{" "}
+                      {SITE_SETTINGS.contactInfo.stateTrainingHq}
                     </span>
                     <a
                       href={safeUrl(SITE_SETTINGS.contactInfo.mapQueryUrl)}

@@ -24,11 +24,24 @@ export default function RecognitionsPage({ onNavigate }) {
                   <span className="pill pill--green">{rec.status}</span>
                 </div>
                 <h3 style={{ marginBottom: "0.4rem" }}>{rec.body}</h3>
-                <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginBottom: "0.65rem" }}>
+                <p
+                  style={{
+                    fontSize: "0.9rem",
+                    color: "var(--text-muted)",
+                    marginBottom: "0.65rem",
+                  }}
+                >
                   {rec.summary}
                 </p>
-                <div style={{ marginTop: "auto", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  Official certificate / registration document pending association upload.
+                <div
+                  style={{
+                    marginTop: "auto",
+                    fontSize: "0.8rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  Official certificate / registration document pending
+                  association upload.
                 </div>
               </div>
             ))}
