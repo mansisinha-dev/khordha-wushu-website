@@ -32,7 +32,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
         kind: "news",
         id: n.id,
         tag: "Latest News",
-        text: `${n.title} (${n.date})`,
+        text: `${n.title} (${n.displayDate})`,
       })),
   ];
 

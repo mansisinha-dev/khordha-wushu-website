@@ -6,9 +6,9 @@ import { getGridClass } from "../../utils/gridClass";
 export function EventStatusPill({ status }) {
   if (status === "upcoming")
     return <span className="pill pill--gold">Upcoming</span>;
-  if (status === "current")
-    return <span className="pill pill--green">Current</span>;
-  return <span className="pill">Past</span>;
+  if (status === "ongoing")
+    return <span className="pill pill--green">Ongoing</span>;
+  return <span className="pill">Completed</span>;
 }
 
 export default function EventCardsGrid({
@@ -44,7 +44,7 @@ export default function EventCardsGrid({
             <div className="card__meta">
               <span className="pill pill--crimson">{ev.type}</span>
               <SampleBadge show={ev.sample} />
-              <span className="fw-bold">📅 {ev.date}</span>
+              <span className="fw-bold">📅 {ev.displayDate}</span>
             </div>
             <h3>{ev.title}</h3>
             <p className="card__desc">{ev.summary}</p>

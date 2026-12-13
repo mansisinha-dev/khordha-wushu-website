@@ -32,7 +32,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
           </div>
           <div className="card__body">
             <div className="card__meta">
-              <span>📅 {item.date}</span>
+              <span>📅 {item.displayDate}</span>
               <SampleBadge show={item.sample} />
             </div>
             <h3>{item.title}</h3>

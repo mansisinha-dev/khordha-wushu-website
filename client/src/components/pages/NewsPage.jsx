@@ -79,7 +79,9 @@ export default function NewsPage({
                   <h3 className="mb-xs">{ann.docTitle}</h3>
                   <p className="text-sm text-muted mb-md">{ann.text}</p>
                   <div className="card__foot">
-                    <span className="text-xs text-muted">📅 {ann.date}</span>
+                    <span className="text-xs text-muted">
+                      📅 {ann.displayDate}
+                    </span>
                     <span className="btn btn--sm btn--outline">
                       Read Notice ↗
                     </span>

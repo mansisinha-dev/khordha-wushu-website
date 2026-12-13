@@ -7,7 +7,7 @@ import EventCardsGrid from "../common/EventCardsGrid";
 import PageHero from "../common/PageHero";
 import EventsCalendar from "./EventsCalendar";
 
-const STATUS_TABS = ["all", "upcoming", "current", "past"];
+const STATUS_TABS = ["all", "upcoming", "ongoing", "completed"];
 
 export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   const [statusFilter, setStatusFilter] = useState("all");
@@ -31,7 +31,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
           <PageHero
             crumb="Events / Sub Events"
             title={ev.title}
-            subtitle={`${ev.type} · ${ev.date} · ${ev.venue}`}
+            subtitle={`${ev.type} · ${ev.displayDate} · ${ev.venue}`}
             bgImage={ev.image}
             onNavigate={onNavigate}
           />
@@ -97,7 +97,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
       <PageHero
         crumb="Events"
         title="Events, Camps & Other Activities"
-        subtitle="Track Past, Current, and Upcoming Khurda Wushu championships, camps, and community displays."
+        subtitle="Track upcoming, ongoing, and completed Khurda Wushu championships, camps, and community displays."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />

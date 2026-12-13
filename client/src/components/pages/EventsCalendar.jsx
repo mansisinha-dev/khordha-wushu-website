@@ -1,28 +1,49 @@
 import { useState } from "react";
+import {
+  eventMatchesMonth,
+  getMonthMeta,
+  parseIsoDate,
+  toIsoDate,
+} from "../../utils/dates";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
 
-const MONTHS = [
-  { label: "November 2026", short: "NOV", days: 30, offset: 0, today: null },
-  { label: "December 2026", short: "DEC", days: 31, offset: 2, today: 13 },
-  { label: "January 2027", short: "JAN", days: 31, offset: 5, today: null },
-];
 const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
+const INITIAL_TODAY = parseIsoDate(toIsoDate()) || {
+  year: 2026,
+  month: 12,
+  day: 13,
+};
 
 export default function EventsCalendar({ events = [], onSelectEvent }) {
-  const [monthIdx, setMonthIdx] = useState(1);
-  const current = MONTHS[monthIdx];
+  const [cursor, setCursor] = useState({
+    year: INITIAL_TODAY.year,
+    monthIndex: INITIAL_TODAY.month - 1,
+  });
+
+  const current = getMonthMeta(cursor.year, cursor.monthIndex);
+  const shiftMonth = (delta) => {
+    setCursor((prev) => {
+      const next = new Date(Date.UTC(prev.year, prev.monthIndex + delta, 1));
+      return { year: next.getUTCFullYear(), monthIndex: next.getUTCMonth() };
+    });
+  };
 
   const monthEvents = events
-    .filter((e) => e.calendarDay && e.calendarMonth === current.label)
-    .sort((a, b) => a.calendarDay - b.calendarDay);
+    .filter((e) => eventMatchesMonth(e, current.year, current.monthIndex))
+    .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
 
   const eventByDay = Object.fromEntries(
-    monthEvents.map((e) => [e.calendarDay, e]),
+    monthEvents
+      .map((e) => [parseIsoDate(e.startDate)?.day, e])
+      .filter(([day]) => Number.isInteger(day)),
   );
 
   const leadingBlanks = Array.from({ length: current.offset }, (_, i) => i);
   const monthDays = Array.from({ length: current.days }, (_, i) => i + 1);
+  const isCurrentMonth =
+    INITIAL_TODAY.year === current.year &&
+    INITIAL_TODAY.month - 1 === current.monthIndex;
 
   return (
     <div className="calendar-shell">
@@ -31,9 +52,8 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
           <button
             type="button"
             className="icon-btn cal-nav-btn"
-            disabled={monthIdx === 0}
             aria-label="Previous Month"
-            onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
+            onClick={() => shiftMonth(-1)}
           >
             ‹
           </button>
@@ -41,11 +61,8 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
           <button
             type="button"
             className="icon-btn cal-nav-btn"
-            disabled={monthIdx === MONTHS.length - 1}
             aria-label="Next Month"
-            onClick={() =>
-              setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))
-            }
+            onClick={() => shiftMonth(1)}
           >
             ›
           </button>
@@ -62,7 +79,7 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
           ))}
           {monthDays.map((day) => {
             const ev = eventByDay[day];
-            const isToday = current.today === day;
+            const isToday = isCurrentMonth && INITIAL_TODAY.day === day;
             if (ev) {
               return (
                 <button
@@ -114,7 +131,9 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
               onClick={() => onSelectEvent(ev.id)}
             >
               <div className="cal-date-badge">
-                <span className="cal-date-badge__day">{ev.calendarDay}</span>
+                <span className="cal-date-badge__day">
+                  {ev.calendarDay ?? "—"}
+                </span>
                 <span className="cal-date-badge__mon">{current.short}</span>
               </div>
               <div>
@@ -123,7 +142,9 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
                   <EventStatusPill status={ev.status} />
                 </div>
                 <h3 className="text-md">{ev.title}</h3>
-                <div className="text-xs text-muted mt-xs">📍 {ev.venue}</div>
+                <div className="text-xs text-muted mt-xs">
+                  {ev.displayDate} · 📍 {ev.venue}
+                </div>
               </div>
               <span className="btn btn--sm btn--outline">Sub Events →</span>
             </div>

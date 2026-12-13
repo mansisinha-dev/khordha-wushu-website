@@ -29,7 +29,7 @@ export function AnnouncementModal({ id, onClose }) {
           <div className="flex-between mb-sm">
             <span className="pill pill--crimson">Ref: {ann.docCode}</span>
             <SampleBadge show={ann.sample} />
-            <span className="pill">{ann.date}</span>
+            <span className="pill">{ann.displayDate}</span>
           </div>
           <p className="fw-bold mb-sm">{ann.text}</p>
           <p className="text-md text-muted lh-relaxed">{ann.details}</p>
@@ -56,7 +56,9 @@ export function NewsModal({ id, onClose }) {
         <>
           <SiteImage src={item.image} alt={item.title} className="modal__img" />
           <div className="card__meta mb-md">
-            <span className="pill pill--gold">Published: {item.date}</span>
+            <span className="pill pill--gold">
+              Published: {item.displayDate}
+            </span>
             <SampleBadge show={item.sample} />
             <span className="pill">Khurda District Wushu</span>
           </div>
@@ -94,7 +96,7 @@ export function EventCircularModal({ id, mode, onClose }) {
             </span>
           </div>
           <p className="mb-xs">
-            <strong>Dates:</strong> {ev.date}
+            <strong>Dates:</strong> {ev.displayDate}
           </p>
           <p className="mb-sm">
             <strong>Venue:</strong> {ev.venue}
