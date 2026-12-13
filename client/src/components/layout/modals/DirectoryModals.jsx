@@ -6,6 +6,7 @@ import { useAsyncData } from "../../../hooks/useAsyncData";
 import { safeUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
+import SiteImage from "../../common/SiteImage";
 import Modal from "../Modal";
 
 export function DojoModal({ id, onClose, onNavigate }) {
@@ -23,20 +24,8 @@ export function DojoModal({ id, onClose, onNavigate }) {
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
         <>
-          <img
-            src={dojo.image}
-            alt={dojo.name}
-            className="modal__img"
-            loading="lazy"
-          />
-          <div
-            style={{
-              display: "flex",
-              gap: "0.4rem",
-              flexWrap: "wrap",
-              marginBottom: "0.75rem",
-            }}
-          >
+          <SiteImage src={dojo.image} alt={dojo.name} className="modal__img" />
+          <div className="flex-row mb-md">
             {dojo.disciplines.map((x) => (
               <span key={x} className="pill pill--crimson">
                 {x}
@@ -45,28 +34,21 @@ export function DojoModal({ id, onClose, onNavigate }) {
             <span className="pill pill--gold">{dojo.ageGroup}</span>
             <SampleBadge show={dojo.sample} />
           </div>
-          <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}>
+          <p className="text-md mb-xs">
             <strong>Head Coach:</strong> {dojo.coach}
           </p>
-          <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}>
+          <p className="text-md mb-xs">
             <strong>Batch Timings:</strong> {dojo.timings}
           </p>
-          <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}>
+          <p className="text-md mb-xs">
             <strong>Address:</strong> {dojo.address}
           </p>
           {dojo.phone && (
-            <p style={{ fontSize: "0.92rem", marginBottom: "0.95rem" }}>
+            <p className="text-md mb-lg">
               <strong>Contact Phone:</strong> {dojo.phone}
             </p>
           )}
-          <div
-            style={{
-              display: "flex",
-              gap: "0.6rem",
-              flexWrap: "wrap",
-              marginTop: "0.75rem",
-            }}
-          >
+          <div className="flex-row--md mt-md">
             {dojo.mapUrl && (
               <a
                 href={safeUrl(dojo.mapUrl)}
@@ -114,54 +96,22 @@ export function MemberModal({ id, onClose }) {
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
         <>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "1rem",
-              marginBottom: "1rem",
-              flexWrap: "wrap",
-            }}
-          >
-            <div
-              className="member-avatar"
-              style={{
-                margin: 0,
-                width: "68px",
-                height: "68px",
-                fontSize: "1.25rem",
-              }}
-            >
-              {m.initials}
-            </div>
+          <div className="flex-row gap-md mb-lg">
+            <div className="member-avatar member-avatar--lg">{m.initials}</div>
             <div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "0.4rem",
-                  flexWrap: "wrap",
-                  marginBottom: "0.35rem",
-                }}
-              >
+              <div className="flex-row--sm mb-xs">
                 <span className="pill pill--gold">Tenure: {m.tenure}</span>
                 <SampleBadge show={m.sample} />
               </div>
-              <div style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>
-                📍 {m.location}
-              </div>
+              <div className="text-sm text-muted">📍 {m.location}</div>
             </div>
           </div>
-          <p style={{ marginBottom: "0.85rem", lineHeight: 1.6 }}>{m.bio}</p>
-          <div
-            className="panel"
-            style={{ padding: "0.85rem", background: "var(--surface-soft)" }}
-          >
-            <strong style={{ fontSize: "0.82rem", color: "var(--gold)" }}>
+          <p className="mb-md lh-relaxed">{m.bio}</p>
+          <div className="panel modal__subpanel">
+            <strong className="testimonial-role">
               Credentials &amp; Standing
             </strong>
-            <p style={{ fontSize: "0.88rem", marginTop: "0.25rem" }}>
-              {m.credentials}
-            </p>
+            <p className="text-sm mt-xs">{m.credentials}</p>
           </div>
         </>
       )}
@@ -175,6 +125,7 @@ export function ShareModal({ onClose }) {
   const siteName =
     settings?.districtName || "Khurda District Wushu Association";
   const shareUrl = window.location.href;
+
   const copyShareUrl = () => {
     navigator.clipboard?.writeText(shareUrl);
     setShareNote("✓ Link copied to clipboard!");
@@ -201,34 +152,16 @@ export function ShareModal({ onClose }) {
         onClose();
       }}
     >
-      <p
-        style={{
-          fontSize: "0.92rem",
-          color: "var(--text-muted)",
-          marginBottom: "0.9rem",
-        }}
-      >
+      <p className="text-md text-muted mb-lg">
         Share Khurda&apos;s official Wushu portal with students, parents,
         coaches, and sports officials.
       </p>
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          marginBottom: "0.9rem",
-          flexWrap: "wrap",
-        }}
-      >
+      <div className="flex-row mb-lg">
         <input
           type="text"
-          className="input"
+          className="input share-input"
           value={shareUrl}
           readOnly
-          style={{
-            flex: "1 1 180px",
-            minWidth: 0,
-            borderRadius: "var(--r-box)",
-          }}
         />
         <button
           type="button"
@@ -238,7 +171,7 @@ export function ShareModal({ onClose }) {
           Copy Link
         </button>
       </div>
-      <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+      <div className="flex-row--md">
         <a
           className="btn btn--outline btn--sm"
           target="_blank"
@@ -257,18 +190,7 @@ export function ShareModal({ onClose }) {
           Device Share Sheet
         </button>
       </div>
-      {shareNote && (
-        <p
-          style={{
-            fontSize: "0.82rem",
-            color: "var(--success)",
-            marginTop: "0.65rem",
-            fontWeight: 600,
-          }}
-        >
-          {shareNote}
-        </p>
-      )}
+      {shareNote && <p className="share-status">{shareNote}</p>}
     </Modal>
   );
 }

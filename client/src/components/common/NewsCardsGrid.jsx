@@ -1,5 +1,6 @@
 import EmptyState from "./EmptyState";
 import SampleBadge from "./SampleBadge";
+import SiteImage from "./SiteImage";
 import { getGridClass } from "../../utils/gridClass";
 
 export default function NewsCardsGrid({ items, onOpenNews }) {
@@ -27,7 +28,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
             {item.isRecent && (
               <span className="pill pill--crimson card__badge-tl">Recent</span>
             )}
-            <img src={item.image} alt={item.title} loading="lazy" />
+            <SiteImage src={item.image} alt={item.title} />
           </div>
           <div className="card__body">
             <div className="card__meta">

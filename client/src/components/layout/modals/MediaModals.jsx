@@ -6,6 +6,7 @@ import { useAsyncData } from "../../../hooks/useAsyncData";
 import { safeUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
+import SiteImage from "../../common/SiteImage";
 import Modal from "../Modal";
 
 export function PhotoModal({ albumId, photoIdx, onSelectPhoto, onClose }) {
@@ -30,21 +31,13 @@ export function PhotoModal({ albumId, photoIdx, onSelectPhoto, onClose }) {
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
         <>
-          <img src={photo.src} alt={photo.title} className="modal__img" />
-          <div className="card__meta" style={{ marginBottom: "0.55rem" }}>
+          <SiteImage src={photo.src} alt={photo.title} className="modal__img" />
+          <div className="card__meta mb-sm">
             <span className="pill pill--gold">{photo.event}</span>
             <span className="pill">{photo.date}</span>
           </div>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.94rem" }}>
-            {photo.caption}
-          </p>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginTop: "1rem",
-            }}
-          >
+          <p className="text-muted text-md">{photo.caption}</p>
+          <div className="flex-between mt-lg">
             <button
               type="button"
               className="btn btn--sm btn--outline"
@@ -53,13 +46,7 @@ export function PhotoModal({ albumId, photoIdx, onSelectPhoto, onClose }) {
             >
               ← Previous Photo
             </button>
-            <span
-              style={{
-                fontSize: "0.8rem",
-                color: "var(--text-muted)",
-                alignSelf: "center",
-              }}
-            >
+            <span className="text-xs text-muted align-self-center">
               {idx + 1} / {album.photos.length}
             </span>
             <button
@@ -98,15 +85,7 @@ export function VideoModal({ id, onClose }) {
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
         <>
-          <div
-            style={{
-              position: "relative",
-              borderRadius: "var(--r-box)",
-              overflow: "hidden",
-              marginBottom: "0.9rem",
-              background: "#000",
-            }}
-          >
+          <div className="video-stage">
             {safeVideo ? (
               <iframe
                 title={vid.title}
@@ -114,84 +93,32 @@ export function VideoModal({ id, onClose }) {
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                style={{
-                  width: "100%",
-                  height: "320px",
-                  border: 0,
-                  display: "block",
-                }}
+                className="video-stage__frame"
               />
             ) : (
               <>
-                <img
+                <SiteImage
                   src={vid.thumb}
                   alt={vid.title}
-                  loading="lazy"
-                  style={{
-                    width: "100%",
-                    maxHeight: "300px",
-                    objectFit: "cover",
-                    opacity: 0.72,
-                  }}
+                  className="video-stage__thumb"
                 />
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.5rem",
-                    color: "#fff",
-                    textAlign: "center",
-                    padding: "1rem",
-                  }}
-                >
-                  <span
-                    className="pill"
-                    style={{
-                      background: "rgba(0,0,0,0.72)",
-                      color: "#fff",
-                      borderColor: "rgba(255,255,255,0.28)",
-                    }}
-                  >
+                <div className="video-stage__overlay">
+                  <span className="pill video-stage__pill">
                     Video coming soon
                   </span>
                 </div>
               </>
             )}
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "0.4rem",
-              marginBottom: "0.5rem",
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="flex-row mb-sm">
             <SampleBadge show={vid.sample} />
           </div>
-          <p
-            style={{
-              fontSize: "0.94rem",
-              color: "var(--text-muted)",
-              marginBottom: "0.75rem",
-            }}
-          >
-            {vid.description}
-          </p>
-          <div className="panel" style={{ padding: "0.85rem" }}>
-            <strong style={{ fontSize: "0.84rem" }}>
+          <p className="text-md text-muted mb-md">{vid.description}</p>
+          <div className="panel modal__subpanel">
+            <strong className="text-sm">
               Video Highlights &amp; Timestamps
             </strong>
-            <ul
-              style={{
-                margin: "0.4rem 0 0 1.1rem",
-                fontSize: "0.86rem",
-                color: "var(--text-muted)",
-              }}
-            >
+            <ul className="modal__sublist">
               {vid.highlights.map((h) => (
                 <li key={h}>{h}</li>
               ))}

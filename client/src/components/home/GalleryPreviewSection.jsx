@@ -2,6 +2,7 @@ import { getGalleryData } from "../../services/galleryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
+import SiteImage from "../common/SiteImage";
 import GallerySpotlight from "./GallerySpotlight";
 
 export default function GalleryPreviewSection({
@@ -46,7 +47,7 @@ export default function GalleryPreviewSection({
                     <span className="pill pill--gold card__badge-tl">
                       {album.count} Photos
                     </span>
-                    <img src={album.cover} alt={album.title} loading="lazy" />
+                    <SiteImage src={album.cover} alt={album.title} />
                   </div>
                   <div className="card__body">
                     <SampleBadge show={album.sample} />
@@ -77,10 +78,9 @@ export default function GalleryPreviewSection({
                         <span>▶</span>
                       </div>
                     )}
-                    <img
+                    <SiteImage
                       src={featuredVideo.thumb}
                       alt={featuredVideo.title}
-                      loading="lazy"
                     />
                   </div>
                   <div className="card__body">

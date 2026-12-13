@@ -4,6 +4,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
+import SiteImage from "../common/SiteImage";
 import GallerySpotlight from "../home/GallerySpotlight";
 
 export default function GalleryPage({
@@ -40,7 +41,7 @@ export default function GalleryPage({
           />
           <section className="section">
             <div className="container">
-              <div className="toolbar" style={{ justifyContent: "flex-start" }}>
+              <div className="toolbar toolbar--start">
                 <button
                   type="button"
                   className="btn btn--outline btn--sm"
@@ -60,7 +61,7 @@ export default function GalleryPage({
                       <span className="pill pill--gold card__badge-tl">
                         {photo.date}
                       </span>
-                      <img src={photo.src} alt={photo.title} loading="lazy" />
+                      <SiteImage src={photo.src} alt={photo.title} />
                     </div>
                     <div className="card__body">
                       <div className="card__meta">
@@ -129,7 +130,7 @@ export default function GalleryPage({
                         <span className="pill pill--gold card__badge-tl">
                           {alb.count} Photos
                         </span>
-                        <img src={alb.cover} alt={alb.title} loading="lazy" />
+                        <SiteImage src={alb.cover} alt={alb.title} />
                       </div>
                       <div className="card__body">
                         <SampleBadge show={alb.sample} />
@@ -163,7 +164,7 @@ export default function GalleryPage({
                             <span>▶</span>
                           </div>
                         )}
-                        <img src={vid.thumb} alt={vid.title} loading="lazy" />
+                        <SiteImage src={vid.thumb} alt={vid.title} />
                       </div>
                       <div className="card__body">
                         <div className="card__meta">

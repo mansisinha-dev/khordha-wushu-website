@@ -43,8 +43,7 @@ export default function HeroSection({ onNavigate }) {
               </a>
               <a
                 href="#/events"
-                className="btn btn--ghost-light"
-                style={{ borderColor: "rgba(212,175,55,0.65)" }}
+                className="btn btn--ghost-light btn--gold-outline"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate("/events");

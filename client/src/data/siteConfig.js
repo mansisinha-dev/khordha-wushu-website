@@ -10,6 +10,22 @@ export const SITE_SETTINGS = {
   partnerStripPosition: "top",
   newsLimit: "all",
   hideInternational: false,
+  showSection: {
+    trackRecord: true,
+    news: true,
+    events: true,
+    gallery: true,
+    achievements: true,
+    dojos: true,
+    governance: true,
+  },
+  footer: {
+    brandTitle: "KHURDA DISTRICT WUSHU ASSOCIATION",
+    brandSub: "Affiliated to WAO & WAI · State HQ Hub",
+    summary:
+      "Promoting disciplined Taolu & Sanda Wushu across Bhubaneswar, Khordha Town, Jatni, and Balugaon.",
+    rightNote: "Affiliated to WAO & WAI · Public Portal",
+  },
   contactInfo: {
     stateTrainingHq:
       "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
@@ -165,6 +181,44 @@ export const STATS = [
     label: "Recorded Medals (Pending)",
     visible: true,
     displayOrder: 4,
+  },
+];
+
+export const GOVERNANCE_CARDS = [
+  {
+    id: "gov-members",
+    visible: true,
+    displayOrder: 1,
+    eyebrow: "Governance",
+    title: "Association Members",
+    description: "View Khurda's 3-tier leadership & coaching hierarchy tree.",
+    ctaLabel: "View Hierarchy →",
+    route: "/members",
+    primary: false,
+  },
+  {
+    id: "gov-recognitions",
+    visible: true,
+    displayOrder: 2,
+    eyebrow: "Affiliations",
+    title: "Official Recognitions",
+    description:
+      "View confirmed WAO and WAI affiliation details for Khurda District.",
+    ctaLabel: "View Affiliations →",
+    route: "/recognitions",
+    primary: false,
+  },
+  {
+    id: "gov-contact",
+    visible: true,
+    displayOrder: 3,
+    eyebrow: "Questions & Dojos",
+    title: "FAQs & Contact HQ",
+    description:
+      "Get your dojo featured, view maps, or ask any Wushu question.",
+    ctaLabel: "Contact Us →",
+    route: "/contact",
+    primary: true,
   },
 ];
 

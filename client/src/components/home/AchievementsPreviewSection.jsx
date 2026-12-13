@@ -47,25 +47,13 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (
           levels.length > 0 && (
-            <div
-              className={getGridClass(levels.length)}
-              style={{ marginBottom: "1.4rem" }}
-            >
+            <div className={`${getGridClass(levels.length)} mb-xl`}>
               {levels.map((item) => (
                 <div
                   key={item.level}
-                  className="stat-card"
-                  style={{ borderColor: "var(--gold-bright)" }}
+                  className="stat-card stat-card--highlighted"
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "0.35rem",
-                      justifyContent: "center",
-                      flexWrap: "wrap",
-                      marginBottom: "0.4rem",
-                    }}
-                  >
+                  <div className="flex-center mb-xs">
                     <span className="pill pill--gold">{item.level} Level</span>
                     <SampleBadge show={item.hasSample} />
                   </div>

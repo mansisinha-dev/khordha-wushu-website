@@ -25,9 +25,7 @@ export default function Modal({ isOpen, eyebrow, title, onClose, children }) {
       <div className="modal">
         <div className="modal__head">
           <div>
-            <span className="eyebrow" style={{ marginBottom: "0.35rem" }}>
-              {eyebrow}
-            </span>
+            <span className="eyebrow mb-xs">{eyebrow}</span>
             <h3 id="modalTitle">{title}</h3>
           </div>
           <button

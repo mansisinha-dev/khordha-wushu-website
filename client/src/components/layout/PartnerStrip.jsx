@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getPartners } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import SiteImage from "../common/SiteImage";
 
 export default function PartnerStrip({ isHome }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -29,21 +30,14 @@ export default function PartnerStrip({ isHome }) {
                 className="partner-logo-card"
                 title={`${partner.name} — ${partner.role}`}
               >
-                <img src={partner.logo} alt={`${partner.name} logo`} />
+                <SiteImage src={partner.logo} alt={`${partner.name} logo`} />
               </span>
             ))}
           </div>
         )}
 
         {isHome ? (
-          <span
-            className="pill"
-            style={{
-              background: "#faf9f6",
-              color: "#525b6c",
-              borderColor: "rgba(20,24,32,0.12)",
-            }}
-          >
+          <span className="pill pill--light-bar">
             Affiliated: WAO &amp; WAI (Additional logos pending permission)
           </span>
         ) : (

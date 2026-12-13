@@ -71,30 +71,15 @@ export default function NewsPage({
                   className="panel card--clickable"
                   onClick={() => onOpenAnnouncement(ann.id)}
                 >
-                  <div
-                    className="card__meta"
-                    style={{ marginBottom: "0.5rem" }}
-                  >
+                  <div className="card__meta mb-sm">
                     <span className="pill pill--crimson">{ann.badge}</span>
                     <SampleBadge show={ann.sample} />
                     <span className="pill pill--gold">{ann.docCode}</span>
                   </div>
-                  <h3 style={{ marginBottom: "0.4rem" }}>{ann.docTitle}</h3>
-                  <p
-                    style={{
-                      fontSize: "0.9rem",
-                      color: "var(--text-muted)",
-                      marginBottom: "0.85rem",
-                    }}
-                  >
-                    {ann.text}
-                  </p>
+                  <h3 className="mb-xs">{ann.docTitle}</h3>
+                  <p className="text-sm text-muted mb-md">{ann.text}</p>
                   <div className="card__foot">
-                    <span
-                      style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}
-                    >
-                      📅 {ann.date}
-                    </span>
+                    <span className="text-xs text-muted">📅 {ann.date}</span>
                     <span className="btn btn--sm btn--outline">
                       Read Notice ↗
                     </span>
@@ -129,18 +114,16 @@ export default function NewsPage({
           <div className="toolbar">
             <input
               type="search"
-              className="input"
+              className="input input--search-wide"
               placeholder="Search district news..."
               maxLength={80}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{ minWidth: "260px" }}
             />
             {allNews[0] && (
               <button
                 type="button"
-                className="btn btn--primary btn--sm"
-                style={{ paddingLeft: "0.4rem" }}
+                className="btn btn--primary btn--sm btn--leading-icon"
                 onClick={() => onOpenNews(allNews[0].id)}
               >
                 <span className="emoji-badge">📢</span> Latest Highlight

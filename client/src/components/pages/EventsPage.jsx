@@ -37,10 +37,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
           />
           <section className="section">
             <div className="container">
-              <div
-                className="toolbar"
-                style={{ justifyContent: "space-between" }}
-              >
+              <div className="toolbar toolbar--between">
                 <button
                   type="button"
                   className="btn btn--outline btn--sm"
@@ -66,31 +63,17 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
               <div className={getGridClass(ev.subEvents.length)}>
                 {ev.subEvents.map((sub, idx) => (
                   <div key={sub.id || sub.name} className="panel">
-                    <div
-                      className="card__meta"
-                      style={{ marginBottom: "0.45rem" }}
-                    >
+                    <div className="card__meta mb-sm">
                       <span className="pill pill--crimson">
                         Sub Event {idx + 1}
                       </span>
                       <span className="pill pill--gold">{sub.mat}</span>
                     </div>
-                    <h3 style={{ marginBottom: "0.4rem" }}>{sub.name}</h3>
-                    <p
-                      style={{
-                        fontSize: "0.88rem",
-                        color: "var(--text-muted)",
-                        marginBottom: "0.35rem",
-                      }}
-                    >
+                    <h3 className="mb-xs">{sub.name}</h3>
+                    <p className="text-sm text-muted mb-xs">
                       <strong>Division:</strong> {sub.division}
                     </p>
-                    <p
-                      style={{
-                        fontSize: "0.88rem",
-                        color: "var(--text-muted)",
-                      }}
-                    >
+                    <p className="text-sm text-muted">
                       <strong>Schedule:</strong> {sub.schedule}
                     </p>
                   </div>
@@ -161,7 +144,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
                 onOpenCircular={onOpenCircular}
               />
 
-              <div style={{ marginTop: "2.25rem" }}>
+              <div className="mt-xl">
                 <EventsCalendar
                   events={events}
                   onSelectEvent={(id) => onNavigate(`/events/${id}`)}

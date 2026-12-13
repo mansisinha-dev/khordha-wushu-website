@@ -90,27 +90,10 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
         style={{ backgroundImage: "url('/assets/athlete-crimson.webp')" }}
       >
         <div className="container">
-          <div className="panel" style={{ marginBottom: "1.5rem" }}>
-            <div
-              style={{
-                fontSize: "0.75rem",
-                fontWeight: 800,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: "var(--accent)",
-                marginBottom: "0.7rem",
-              }}
-            >
-              Explore Achievements
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.65rem",
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          <div className="panel mb-lg">
+            <div className="filter-eyebrow">Explore Achievements</div>
+            <div className="flex-col">
+              <div className="flex-row">
                 <button
                   type="button"
                   className={`tab-btn${levelFilter === "all" ? " is-active" : ""}`}
@@ -130,14 +113,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                 ))}
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "0.5rem",
-                  alignItems: "center",
-                }}
-              >
+              <div className="flex-row">
                 <button
                   type="button"
                   className={`tab-btn${ageFilter === "all" ? " is-active" : ""}`}
@@ -163,16 +139,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                 ))}
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "0.6rem",
-                  alignItems: "center",
-                  paddingTop: "0.35rem",
-                  borderTop: "1px solid var(--border)",
-                }}
-              >
+              <div className="flex-row filter-divider">
                 <select
                   className="select"
                   aria-label="Select Tournament"
@@ -226,25 +193,13 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
           ) : (
             <>
               {levelSummaries.length > 0 && (
-                <div
-                  className={getGridClass(levelSummaries.length)}
-                  style={{ marginBottom: "1.4rem" }}
-                >
+                <div className={`${getGridClass(levelSummaries.length)} mb-xl`}>
                   {levelSummaries.map((item) => (
                     <div
                       key={item.lvl}
-                      className="stat-card"
-                      style={{ borderColor: "var(--gold-bright)" }}
+                      className="stat-card stat-card--highlighted"
                     >
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "0.35rem",
-                          justifyContent: "center",
-                          flexWrap: "wrap",
-                          marginBottom: "0.4rem",
-                        }}
-                      >
+                      <div className="flex-center mb-xs">
                         <span className="pill pill--gold">
                           {item.lvl} Level
                         </span>
@@ -279,23 +234,11 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                     <tbody>
                       {rows.map((a) => (
                         <tr key={a.id}>
-                          <td
-                            style={{
-                              fontWeight: 700,
-                              color: "var(--text-muted)",
-                            }}
-                          >
-                            {a.year}
-                          </td>
-                          <td style={{ fontWeight: 700 }}>{a.tournament}</td>
+                          <td className="fw-bold text-muted">{a.year}</td>
+                          <td className="fw-bold">{a.tournament}</td>
                           <td>
-                            <div style={{ fontWeight: 700 }}>{a.athlete}</div>
-                            <div
-                              style={{
-                                fontSize: "0.74rem",
-                                color: "var(--text-muted)",
-                              }}
-                            >
+                            <div className="fw-bold">{a.athlete}</div>
+                            <div className="text-xs text-muted">
                               {a.level} · {a.ageGroup} · {a.category}
                             </div>
                           </td>

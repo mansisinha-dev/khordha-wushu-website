@@ -6,6 +6,7 @@ import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
+import SiteImage from "../common/SiteImage";
 
 const AREAS = ["all", "Bhubaneswar", "Khordha Town", "Jatni", "Balugaon"];
 const DISCIPLINES = ["all", "Taolu", "Sanda"];
@@ -81,21 +82,13 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
             <div className="dojo-list">
               {filtered.map((dojo) => (
                 <div key={dojo.id} className="dojo-row">
-                  <img
+                  <SiteImage
                     src={dojo.image}
                     alt={dojo.name}
                     className="dojo-row__img"
-                    loading="lazy"
                   />
                   <div className="dojo-row__info">
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "0.4rem",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                      }}
-                    >
+                    <div className="flex-row">
                       <span className="pill pill--gold">{dojo.area}</span>
                       {dojo.disciplines.map((disc) => (
                         <span key={disc} className="pill pill--crimson">

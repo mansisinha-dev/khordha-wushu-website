@@ -1,4 +1,5 @@
 import {
+  GOVERNANCE_CARDS,
   LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
@@ -7,6 +8,7 @@ import {
   STATS,
 } from "../data/siteConfig";
 import {
+  ABOUT_STORY,
   CORE_VALUES,
   TESTIMONIALS,
   VISION_MISSION,
@@ -37,8 +39,13 @@ export async function getLandingSections() {
   return prepareList(LANDING_SECTIONS);
 }
 
+export async function getGovernanceCards() {
+  return prepareList(GOVERNANCE_CARDS);
+}
+
 export async function getAboutContent() {
   return {
+    story: ABOUT_STORY,
     stats: prepareList(STATS),
     visionMission: VISION_MISSION,
     coreValues: prepareList(CORE_VALUES),

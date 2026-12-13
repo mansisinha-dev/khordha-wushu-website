@@ -3,6 +3,7 @@ import { getEvents } from "../../../services/eventsService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
+import SiteImage from "../../common/SiteImage";
 import Modal from "../Modal";
 
 export function AnnouncementModal({ id, onClose }) {
@@ -24,30 +25,14 @@ export function AnnouncementModal({ id, onClose }) {
       {loading || error || !ann ? (
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
-        <div className="cert-sheet" style={{ textAlign: "left" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "0.5rem",
-              marginBottom: "0.65rem",
-            }}
-          >
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-sm">
             <span className="pill pill--crimson">Ref: {ann.docCode}</span>
             <SampleBadge show={ann.sample} />
             <span className="pill">{ann.date}</span>
           </div>
-          <p style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{ann.text}</p>
-          <p
-            style={{
-              fontSize: "0.92rem",
-              color: "var(--text-muted)",
-              lineHeight: 1.6,
-            }}
-          >
-            {ann.details}
-          </p>
+          <p className="fw-bold mb-sm">{ann.text}</p>
+          <p className="text-md text-muted lh-relaxed">{ann.details}</p>
         </div>
       )}
     </Modal>
@@ -69,13 +54,13 @@ export function NewsModal({ id, onClose }) {
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
         <>
-          <img src={item.image} alt={item.title} className="modal__img" />
-          <div className="card__meta" style={{ marginBottom: "0.7rem" }}>
+          <SiteImage src={item.image} alt={item.title} className="modal__img" />
+          <div className="card__meta mb-md">
             <span className="pill pill--gold">Published: {item.date}</span>
             <SampleBadge show={item.sample} />
             <span className="pill">Khurda District Wushu</span>
           </div>
-          <p style={{ lineHeight: 1.65, color: "var(--text)" }}>{item.body}</p>
+          <p className="lh-relaxed">{item.body}</p>
         </>
       )}
     </Modal>
@@ -100,56 +85,28 @@ export function EventCircularModal({ id, mode, onClose }) {
       {loading || error || !ev ? (
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (
-        <div className="cert-sheet" style={{ textAlign: "left" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "0.5rem",
-              marginBottom: "0.75rem",
-            }}
-          >
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-md">
             <span className="pill pill--gold">{ev.circularCode}</span>
             <SampleBadge show={ev.sample} />
             <span className="pill pill--crimson">
               {ev.type} · {ev.status.toUpperCase()}
             </span>
           </div>
-          <p style={{ marginBottom: "0.45rem" }}>
+          <p className="mb-xs">
             <strong>Dates:</strong> {ev.date}
           </p>
-          <p style={{ marginBottom: "0.65rem" }}>
+          <p className="mb-sm">
             <strong>Venue:</strong> {ev.venue}
           </p>
-          <p
-            style={{
-              fontSize: "0.92rem",
-              color: "var(--text-muted)",
-              lineHeight: 1.6,
-            }}
-          >
-            {ev.circularNotes}
-          </p>
-          <hr
-            style={{
-              border: "none",
-              borderTop: "1px solid var(--border)",
-              margin: "0.9rem 0",
-            }}
-          />
-          <strong style={{ fontSize: "0.86rem" }}>
+          <p className="text-md text-muted lh-relaxed">{ev.circularNotes}</p>
+          <hr className="modal__divider" />
+          <strong className="text-sm">
             Included Sub Events ({ev.subEvents.length}):
           </strong>
-          <ul
-            style={{
-              margin: "0.45rem 0 0 1.1rem",
-              fontSize: "0.88rem",
-              color: "var(--text-muted)",
-            }}
-          >
+          <ul className="modal__sublist">
             {ev.subEvents.map((sub) => (
-              <li key={sub.id || sub.name} style={{ marginBottom: "0.3rem" }}>
+              <li key={sub.id || sub.name} className="mb-xs">
                 <strong>{sub.name}</strong> — {sub.division} ({sub.schedule} ·{" "}
                 {sub.mat})
               </li>

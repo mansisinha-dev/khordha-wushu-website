@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  GOVERNANCE_CARDS,
   LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
@@ -42,6 +43,7 @@ describe("Data record integrity", () => {
     assertUniqueIds("NAV_MORE", NAV_MORE);
     assertUniqueIds("PARTNERS", PARTNERS);
     assertUniqueIds("STATS", STATS);
+    assertUniqueIds("GOVERNANCE_CARDS", GOVERNANCE_CARDS);
     assertUniqueIds("LANDING_SECTIONS", LANDING_SECTIONS);
     assertUniqueIds("ANNOUNCEMENTS", ANNOUNCEMENTS);
     assertUniqueIds("NEWS_ITEMS", NEWS_ITEMS);

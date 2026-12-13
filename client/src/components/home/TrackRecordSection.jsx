@@ -19,9 +19,11 @@ export default function TrackRecordSection() {
           <div className="stats-grid">
             {stats.map((stat) => (
               <div key={stat.id} className="stat-card">
-                <div style={{ marginBottom: stat.sample ? "0.35rem" : 0 }}>
-                  <SampleBadge show={stat.sample} />
-                </div>
+                {stat.sample && (
+                  <div className="mb-xs">
+                    <SampleBadge show={stat.sample} />
+                  </div>
+                )}
                 <div className="stat-card__num">{stat.num}</div>
                 <div className="stat-card__label">{stat.label}</div>
               </div>

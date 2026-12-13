@@ -2,6 +2,7 @@ import { getDojos } from "../../services/dojosService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
+import SiteImage from "../common/SiteImage";
 
 export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
   const { data: dojos, loading, error, retry } = useAsyncData(getDojos, []);
@@ -29,21 +30,13 @@ export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
           <div className="dojo-list">
             {dojosSlice.map((dojo) => (
               <div key={dojo.id} className="dojo-row">
-                <img
+                <SiteImage
                   src={dojo.image}
                   alt={dojo.name}
                   className="dojo-row__img"
-                  loading="lazy"
                 />
                 <div className="dojo-row__info">
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "0.4rem",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                    }}
-                  >
+                  <div className="flex-row">
                     <span className="pill pill--gold">{dojo.area}</span>
                     {dojo.disciplines.map((disc) => (
                       <span key={disc} className="pill pill--crimson">

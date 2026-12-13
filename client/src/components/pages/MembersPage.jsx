@@ -12,37 +12,19 @@ function MemberCard({ member, isTop = false, onSelect }) {
     >
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>
-        <div
-          style={{
-            display: "flex",
-            gap: "0.35rem",
-            flexWrap: "wrap",
-            justifyContent: "flex-end",
-          }}
-        >
+        <div className="flex-end-wrap">
           <SampleBadge show={member.sample} />
           <span className="pill pill--gold">{member.tenure}</span>
         </div>
       </div>
       <div>
         <div className="member-node__role">{member.role}</div>
-        <h3 style={{ fontSize: "1.05rem", marginTop: "0.18rem" }}>
-          {member.name}
-        </h3>
+        <h3 className="text-md mt-xs">{member.name}</h3>
       </div>
       <p className="member-node__cred">{member.credentials}</p>
       <div className="member-node__foot">
         <span>📍 {member.location}</span>
-        <span
-          style={{
-            color: "var(--accent)",
-            fontWeight: 700,
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
-        >
-          Profile ↗
-        </span>
+        <span className="member-node__profile-link">Profile ↗</span>
       </div>
     </article>
   );
@@ -91,10 +73,10 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
               </div>
 
               <div className="org-stem" />
-              <span className="org-tier-label" style={{ marginBottom: 0 }}>
+              <span className="org-tier-label mb-0">
                 Tier 2 · Core Office Bearers
               </span>
-              <div className="org-stem" style={{ height: "14px" }} />
+              <div className="org-stem org-stem--sm" />
               <div className="org-row">
                 {tier2.map((m) => (
                   <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
@@ -102,10 +84,10 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
               </div>
 
               <div className="org-stem" />
-              <span className="org-tier-label" style={{ marginBottom: 0 }}>
+              <span className="org-tier-label mb-0">
                 Tier 3 · Technical &amp; District Coordinators
               </span>
-              <div className="org-stem" style={{ height: "14px" }} />
+              <div className="org-stem org-stem--sm" />
               <div className="org-row">
                 {tier3.map((m) => (
                   <MemberCard key={m.id} member={m} onSelect={onOpenMember} />

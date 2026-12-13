@@ -1,5 +1,6 @@
 import EmptyState from "./EmptyState";
 import SampleBadge from "./SampleBadge";
+import SiteImage from "./SiteImage";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
@@ -37,13 +38,13 @@ export default function EventCardsGrid({
             <span className="card__badge-tl">
               <EventStatusPill status={ev.status} />
             </span>
-            <img src={ev.image} alt={ev.title} loading="lazy" />
+            <SiteImage src={ev.image} alt={ev.title} />
           </div>
           <div className="card__body">
             <div className="card__meta">
               <span className="pill pill--crimson">{ev.type}</span>
               <SampleBadge show={ev.sample} />
-              <span style={{ fontWeight: 700 }}>📅 {ev.date}</span>
+              <span className="fw-bold">📅 {ev.date}</span>
             </div>
             <h3>{ev.title}</h3>
             <p className="card__desc">{ev.summary}</p>

@@ -1,3 +1,5 @@
+import { getSiteSettings } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import HeroSection from "./HeroSection";
 import NewsTickerBanner from "./NewsTickerBanner";
 import TrackRecordSection from "./TrackRecordSection";
@@ -14,6 +16,9 @@ export default function VisitorsLandingPage({
   setModal,
   onNavigate,
 }) {
+  const { data: settings } = useAsyncData(getSiteSettings);
+  const show = settings?.showSection || {};
+
   return (
     <>
       <HeroSection onNavigate={onNavigate} />
@@ -21,30 +26,45 @@ export default function VisitorsLandingPage({
         onOpenAnnouncement={(id) => setModal({ type: "announcement", id })}
         onOpenNews={(id) => setModal({ type: "news", id })}
       />
-      <TrackRecordSection />
-      <NewsPreviewSection
-        limit={newsLimit}
-        onOpenNews={(id) => setModal({ type: "news", id })}
-        onNavigate={onNavigate}
-      />
-      <EventsPreviewSection
-        onOpenCircular={(id) => setModal({ type: "circular", id })}
-        onOpenSubEvents={(id) => setModal({ type: "subEvents", id })}
-        onNavigate={onNavigate}
-      />
-      <GalleryPreviewSection
-        onOpenPhoto={(albumId, photoIdx) =>
-          setModal({ type: "photo", albumId, photoIdx })
-        }
-        onOpenVideo={(id) => setModal({ type: "video", id })}
-        onNavigate={onNavigate}
-      />
-      <AchievementsPreviewSection hideIntl={hideIntl} onNavigate={onNavigate} />
-      <DojosPreviewSection
-        onOpenDojo={(id) => setModal({ type: "dojo", id })}
-        onNavigate={onNavigate}
-      />
-      <GovernanceSection onNavigate={onNavigate} />
+      {show.trackRecord !== false && <TrackRecordSection />}
+      {show.news !== false && (
+        <NewsPreviewSection
+          limit={newsLimit}
+          onOpenNews={(id) => setModal({ type: "news", id })}
+          onNavigate={onNavigate}
+        />
+      )}
+      {show.events !== false && (
+        <EventsPreviewSection
+          onOpenCircular={(id) => setModal({ type: "circular", id })}
+          onOpenSubEvents={(id) => setModal({ type: "subEvents", id })}
+          onNavigate={onNavigate}
+        />
+      )}
+      {show.gallery !== false && (
+        <GalleryPreviewSection
+          onOpenPhoto={(albumId, photoIdx) =>
+            setModal({ type: "photo", albumId, photoIdx })
+          }
+          onOpenVideo={(id) => setModal({ type: "video", id })}
+          onNavigate={onNavigate}
+        />
+      )}
+      {show.achievements !== false && (
+        <AchievementsPreviewSection
+          hideIntl={hideIntl}
+          onNavigate={onNavigate}
+        />
+      )}
+      {show.dojos !== false && (
+        <DojosPreviewSection
+          onOpenDojo={(id) => setModal({ type: "dojo", id })}
+          onNavigate={onNavigate}
+        />
+      )}
+      {show.governance !== false && (
+        <GovernanceSection onNavigate={onNavigate} />
+      )}
     </>
   );
 }

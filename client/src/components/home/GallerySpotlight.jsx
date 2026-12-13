@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import SiteImage from "../common/SiteImage";
 
 export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
@@ -43,39 +44,16 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
           className={`gallery-slide${i === activeIdx ? " is-active" : ""}`}
           onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
         >
-          <img src={photo.src} alt={photo.title} loading="lazy" />
+          <SiteImage src={photo.src} alt={photo.title} />
           <div className="gallery-slide__overlay">
-            <div
-              style={{
-                display: "flex",
-                gap: "0.45rem",
-                flexWrap: "wrap",
-                marginBottom: "0.4rem",
-              }}
-            >
+            <div className="flex-row mb-xs">
               <span className="pill pill--gold">Featured Moment</span>
-              <span
-                className="pill"
-                style={{
-                  background: "rgba(255,255,255,0.16)",
-                  color: "#fff",
-                  borderColor: "rgba(255,255,255,0.25)",
-                }}
-              >
+              <span className="pill spotlight-album-pill">
                 {photo.albumTitle}
               </span>
             </div>
-            <h3 style={{ color: "#fff" }}>{photo.title}</h3>
-            <p
-              style={{
-                fontSize: "0.86rem",
-                color: "rgba(255,255,255,0.85)",
-                maxWidth: "620px",
-                marginTop: "0.2rem",
-              }}
-            >
-              {photo.caption}
-            </p>
+            <h3 className="spotlight-title">{photo.title}</h3>
+            <p className="spotlight-caption">{photo.caption}</p>
           </div>
         </div>
       ))}
@@ -83,26 +61,16 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
       <div className="gallery-spotlight__controls">
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn spotlight-arrow"
           aria-label="Previous Slide"
-          style={{
-            background: "rgba(11,15,23,0.72)",
-            color: "#fff",
-            borderColor: "rgba(255,255,255,0.25)",
-          }}
           onClick={(e) => stepSlide(-1, e)}
         >
           ‹
         </button>
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn spotlight-arrow"
           aria-label="Next Slide"
-          style={{
-            background: "rgba(11,15,23,0.72)",
-            color: "#fff",
-            borderColor: "rgba(255,255,255,0.25)",
-          }}
           onClick={(e) => stepSlide(1, e)}
         >
           ›

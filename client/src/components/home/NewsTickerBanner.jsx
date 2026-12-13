@@ -48,9 +48,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
         item.kind === "ann" ? onOpenAnnouncement(item.id) : onOpenNews(item.id)
       }
     >
-      <span className="pill pill--gold" style={{ padding: "0.12rem 0.5rem" }}>
-        {item.tag}
-      </span>
+      <span className="pill pill--gold pill--compact">{item.tag}</span>
       <span>{item.text}</span>
     </button>
   );
@@ -63,7 +61,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
       >
         <div className="container news-ticker__wrap">
           <span className="news-ticker__badge">
-            <span style={{ color: "#ef4444" }}>●</span> Live Updates
+            <span className="live-dot">●</span> Live Updates
           </span>
           <div className="news-ticker__viewport">
             <div className="news-ticker__track">
@@ -83,7 +81,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
               </span>
               <span>{primaryAnn.text}</span>
             </div>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
+            <div className="flex-row">
               <button
                 type="button"
                 className="btn btn--sm btn--primary"

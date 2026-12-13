@@ -1,8 +1,14 @@
 import { getSiteSettings } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import SiteImage from "../common/SiteImage";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer({ onNavigate }) {
   const { data: settings } = useAsyncData(getSiteSettings);
+  const year = CURRENT_YEAR;
+  const footer = settings?.footer || {};
+
   const linkProps = (route) => ({
     href: `#${route}`,
     onClick: (e) => {
@@ -16,45 +22,28 @@ export default function Footer({ onNavigate }) {
       <div className="container">
         <div className="footer__grid">
           <div>
-            <div className="brand" style={{ marginBottom: "0.75rem" }}>
+            <div className="brand footer__brand">
               {settings?.logo && (
-                <img
+                <SiteImage
                   src={settings.logo}
                   alt="Khurda Wushu Logo"
                   className="brand__logo"
                 />
               )}
               <div className="brand__text">
-                <span className="brand__title" style={{ color: "#fff" }}>
-                  KHURDA DISTRICT WUSHU ASSOCIATION
+                <span className="brand__title footer__brand-title">
+                  {footer.brandTitle || "KHURDA DISTRICT WUSHU ASSOCIATION"}
                 </span>
                 <span className="brand__sub">
-                  Affiliated to WAO &amp; WAI · State HQ Hub
+                  {footer.brandSub || "Affiliated to WAO & WAI · State HQ Hub"}
                 </span>
               </div>
             </div>
-            <p
-              style={{
-                fontSize: "0.88rem",
-                color: "#9ca3af",
-                maxWidth: "420px",
-              }}
-            >
-              Promoting disciplined Taolu &amp; Sanda Wushu across Bhubaneswar,
-              Khordha Town, Jatni, and Balugaon.
-            </p>
+            <p className="footer__desc">{footer.summary || ""}</p>
           </div>
 
           <div>
-            <h3
-              style={{
-                fontSize: "0.95rem",
-                color: "#fff",
-                marginBottom: "0.65rem",
-              }}
-            >
-              Quick Navigation
-            </h3>
+            <h3 className="footer__heading">Quick Navigation</h3>
             <div className="footer__links">
               <a {...linkProps("/about")}>
                 About Association &amp; Core Values
@@ -66,15 +55,7 @@ export default function Footer({ onNavigate }) {
           </div>
 
           <div>
-            <h3
-              style={{
-                fontSize: "0.95rem",
-                color: "#fff",
-                marginBottom: "0.65rem",
-              }}
-            >
-              Governance &amp; Support
-            </h3>
+            <h3 className="footer__heading">Governance &amp; Support</h3>
             <div className="footer__links">
               <a {...linkProps("/members")}>Members Hierarchy</a>
               <a {...linkProps("/recognitions")}>
@@ -90,11 +71,13 @@ export default function Footer({ onNavigate }) {
 
         <div className="footer__bottom">
           <span>
-            © 2026{" "}
+            © {year}{" "}
             {settings?.districtName || "Khurda District Wushu Association"} ·{" "}
             {settings?.contactInfo?.footerLocation || ""}
           </span>
-          <span>Affiliated to WAO &amp; WAI · Public Portal</span>
+          <span>
+            {footer.rightNote || "Affiliated to WAO & WAI · Public Portal"}
+          </span>
         </div>
       </div>
     </footer>

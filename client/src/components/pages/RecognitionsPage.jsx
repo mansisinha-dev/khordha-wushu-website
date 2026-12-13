@@ -32,29 +32,12 @@ export default function RecognitionsPage({ onNavigate }) {
             <div className="grid grid--2">
               {recognitions.map((rec) => (
                 <div key={rec.id} className="panel">
-                  <div
-                    className="card__meta"
-                    style={{ marginBottom: "0.5rem" }}
-                  >
+                  <div className="card__meta mb-sm">
                     <span className="pill pill--green">{rec.status}</span>
                   </div>
-                  <h3 style={{ marginBottom: "0.4rem" }}>{rec.body}</h3>
-                  <p
-                    style={{
-                      fontSize: "0.9rem",
-                      color: "var(--text-muted)",
-                      marginBottom: "0.65rem",
-                    }}
-                  >
-                    {rec.summary}
-                  </p>
-                  <div
-                    style={{
-                      marginTop: "auto",
-                      fontSize: "0.8rem",
-                      color: "var(--text-muted)",
-                    }}
-                  >
+                  <h3 className="mb-xs">{rec.body}</h3>
+                  <p className="text-sm text-muted mb-md">{rec.summary}</p>
+                  <div className="mt-auto text-xs text-muted">
                     Official certificate / registration document pending
                     association upload.
                   </div>

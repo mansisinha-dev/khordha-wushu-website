@@ -61,21 +61,12 @@ export default function FaqsPage({ onNavigate }) {
             </div>
           )}
 
-          <div
-            className="panel"
-            style={{ maxWidth: "820px", margin: "1.75rem auto 0" }}
-          >
+          <div className="panel panel--faq-submit">
             <span className="eyebrow">Any Other Question?</span>
-            <h3 style={{ marginBottom: "0.4rem" }}>
+            <h3 className="mb-xs">
               Didn&apos;t find what you were looking for?
             </h3>
-            <p
-              style={{
-                fontSize: "0.88rem",
-                color: "var(--text-muted)",
-                marginBottom: "0.85rem",
-              }}
-            >
+            <p className="text-sm text-muted mb-md">
               Type your question below and our Khurda HQ desk will respond or
               add it to our district FAQ.
             </p>
@@ -89,9 +80,7 @@ export default function FaqsPage({ onNavigate }) {
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
-              <div
-                style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}
-              >
+              <div className="flex-row--md">
                 <button type="submit" className="btn btn--primary btn--sm">
                   Submit Question (Preview)
                 </button>
@@ -106,17 +95,7 @@ export default function FaqsPage({ onNavigate }) {
                   Go to Full Contact Page
                 </a>
               </div>
-              {statusMsg && (
-                <p
-                  style={{
-                    fontSize: "0.84rem",
-                    color: "var(--gold)",
-                    fontWeight: 600,
-                  }}
-                >
-                  {statusMsg}
-                </p>
-              )}
+              {statusMsg && <p className="form-status-note">{statusMsg}</p>}
             </form>
           </div>
         </div>
