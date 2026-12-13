@@ -122,8 +122,10 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                   onClick={() => onOpenVideo(vid.id)}
                 >
                   <div className="card__media">
-                    <span className="pill pill--crimson card__badge-tl">▶ {vid.duration}</span>
-                    <div className="gallery-play-center"><span>▶</span></div>
+                    <span className="pill pill--crimson card__badge-tl">
+                      {vid.videoUrl ? `▶ ${vid.duration}` : "Video coming soon"}
+                    </span>
+                    {vid.videoUrl && <div className="gallery-play-center"><span>▶</span></div>}
                     <img src={vid.thumb} alt={vid.title} loading="lazy" />
                   </div>
                   <div className="card__body">
@@ -135,7 +137,11 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     <h3>{vid.title}</h3>
                     <p className="card__desc">{vid.description}</p>
                     <div className="card__foot">
-                      <span className="btn btn--sm btn--primary">Play Video ▶</span>
+                      {vid.videoUrl ? (
+                        <span className="btn btn--sm btn--primary">Play Video ▶</span>
+                      ) : (
+                        <span className="pill">Video coming soon</span>
+                      )}
                     </div>
                   </div>
                 </article>

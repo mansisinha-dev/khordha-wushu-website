@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FAQS } from "../../data/aboutGovernance";
+import { submitFaqQuestion } from "../../services/enquiryService";
 import PageHero from "../common/PageHero";
 
 export default function FaqsPage({ onNavigate }) {
@@ -7,12 +8,12 @@ export default function FaqsPage({ onNavigate }) {
   const [question, setQuestion] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const cleaned = question.trim();
     if (!cleaned) return;
-    setStatusMsg("✓ Question submitted to Khurda HQ! We will reply shortly.");
-    setQuestion("");
+    const result = await submitFaqQuestion(cleaned);
+    setStatusMsg(result.message);
   };
 
   return (
@@ -67,7 +68,7 @@ export default function FaqsPage({ onNavigate }) {
                 onChange={(e) => setQuestion(e.target.value)}
               />
               <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-                <button type="submit" className="btn btn--primary btn--sm">Submit Question</button>
+                <button type="submit" className="btn btn--primary btn--sm">Submit Question (Preview)</button>
                 <a
                   href="#/contact"
                   className="btn btn--outline btn--sm"
@@ -80,7 +81,7 @@ export default function FaqsPage({ onNavigate }) {
                 </a>
               </div>
               {statusMsg && (
-                <p style={{ fontSize: "0.84rem", color: "var(--success)", fontWeight: 600 }}>
+                <p style={{ fontSize: "0.84rem", color: "var(--gold)", fontWeight: 600 }}>
                   {statusMsg}
                 </p>
               )}

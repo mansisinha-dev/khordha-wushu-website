@@ -60,11 +60,13 @@ export default function GalleryPreviewSection({
             >
               <div className="card__media">
                 <span className="pill pill--crimson card__badge-tl">
-                  ▶ Video · {featuredVideo.duration}
+                  {featuredVideo.videoUrl ? `▶ Video · ${featuredVideo.duration}` : "Video coming soon"}
                 </span>
-                <div className="gallery-play-center">
-                  <span>▶</span>
-                </div>
+                {featuredVideo.videoUrl && (
+                  <div className="gallery-play-center">
+                    <span>▶</span>
+                  </div>
+                )}
                 <img
                   src={featuredVideo.thumb}
                   alt={featuredVideo.title}
@@ -76,9 +78,13 @@ export default function GalleryPreviewSection({
                 <h3>{featuredVideo.title}</h3>
                 <p className="card__desc">{featuredVideo.description}</p>
                 <div className="card__foot">
-                  <span className="btn btn--sm btn--primary">
-                    Watch Highlight ▶
-                  </span>
+                  {featuredVideo.videoUrl ? (
+                    <span className="btn btn--sm btn--primary">
+                      Watch Highlight ▶
+                    </span>
+                  ) : (
+                    <span className="pill">Video coming soon</span>
+                  )}
                 </div>
               </div>
             </article>

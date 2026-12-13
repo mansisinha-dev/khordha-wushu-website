@@ -1,16 +1,10 @@
 import { useState } from "react";
 import { SITE_SETTINGS } from "../../data/siteConfig";
+import { submitEnquiry } from "../../services/enquiryService";
 import { safeUrl } from "../../utils/safeUrl";
 import PageHero from "../common/PageHero";
 
-const TOPICS = [
-  "General Inquiry",
-  "Join a Dojo / Beginner Batch",
-  "Get your dojo featured",
-  "Championship & Camp Information",
-  "Sponsorship & Partners",
-  "Other",
-];
+const TOPICS = SITE_SETTINGS.contactTopics;
 
 export default function ContactPage({ onNavigate }) {
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -20,16 +14,16 @@ export default function ContactPage({ onNavigate }) {
   const [statusMsg, setStatusMsg] = useState("");
   const opts = SITE_SETTINGS.contactOptions;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
-    setStatusMsg(
-      `✓ Inquiry received under "${topic}". Khurda HQ will contact you within 24 hours.`
-    );
-    setName("");
-    setPhone("");
-    setMessage("");
-    setTopic(TOPICS[0]);
+    const result = await submitEnquiry({
+      topic,
+      name: name.trim(),
+      phone: phone.trim(),
+      message: message.trim(),
+    });
+    setStatusMsg(result.message);
   };
 
   return (
@@ -98,9 +92,9 @@ export default function ContactPage({ onNavigate }) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
-                <button type="submit" className="btn btn--primary">Send Inquiry</button>
+                <button type="submit" className="btn btn--primary">Send Inquiry (Preview)</button>
                 {statusMsg && (
-                  <p style={{ fontSize: "0.86rem", color: "var(--success)", fontWeight: 600 }}>
+                  <p style={{ fontSize: "0.86rem", color: "var(--gold)", fontWeight: 600 }}>
                     {statusMsg}
                   </p>
                 )}

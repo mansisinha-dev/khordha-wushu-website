@@ -99,14 +99,30 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
 
   if (modal.type === "video") {
     const vid = HIGHLIGHT_VIDEOS.find((v) => v.id === modal.id) || HIGHLIGHT_VIDEOS[0];
+    const safeVideo = vid.videoUrl ? safeUrl(vid.videoUrl, "") : "";
     return (
       <Modal isOpen eyebrow="Championship Video" title={vid.title} onClose={close}>
         <div style={{ position: "relative", borderRadius: "var(--r-box)", overflow: "hidden", marginBottom: "0.9rem", background: "#000" }}>
-          <img src={vid.thumb} alt={vid.title} style={{ width: "100%", maxHeight: "300px", objectFit: "cover", opacity: 0.72 }} />
-          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", color: "#fff", textAlign: "center", padding: "1rem" }}>
-            <span style={{ width: "62px", height: "62px", borderRadius: "50%", background: "var(--accent)", display: "grid", placeItems: "center", fontSize: "1.4rem", boxShadow: "0 8px 24px rgba(0,0,0,0.45)" }}>▶</span>
-            <span className="pill" style={{ background: "rgba(0,0,0,0.65)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}>YouTube Stream Ready · Duration {vid.duration}</span>
-          </div>
+          {safeVideo ? (
+            <iframe
+              title={vid.title}
+              src={safeVideo}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{ width: "100%", height: "320px", border: 0, display: "block" }}
+            />
+          ) : (
+            <>
+              <img src={vid.thumb} alt={vid.title} loading="lazy" style={{ width: "100%", maxHeight: "300px", objectFit: "cover", opacity: 0.72 }} />
+              <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", color: "#fff", textAlign: "center", padding: "1rem" }}>
+                <span className="pill" style={{ background: "rgba(0,0,0,0.72)", color: "#fff", borderColor: "rgba(255,255,255,0.28)" }}>Video coming soon</span>
+              </div>
+            </>
+          )}
+        </div>
+        <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.5rem", flexWrap: "wrap" }}>
+          <SampleBadge show={vid.sample} />
         </div>
         <p style={{ fontSize: "0.94rem", color: "var(--text-muted)", marginBottom: "0.75rem" }}>{vid.description}</p>
         <div className="panel" style={{ padding: "0.85rem" }}>
