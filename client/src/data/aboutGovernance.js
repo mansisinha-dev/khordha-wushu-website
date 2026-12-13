@@ -7,18 +7,30 @@ export const VISION_MISSION = {
 
 export const CORE_VALUES = [
   {
+    id: "val-1",
+    visible: true,
+    displayOrder: 1,
     title: "Wude (Martial Virtue)",
     desc: "Respect for coaches, opponents, and competition rules.",
   },
   {
+    id: "val-2",
+    visible: true,
+    displayOrder: 2,
     title: "Technical Standard",
     desc: "Training aligned with WAO & WAI Taolu and Sanda safety norms.",
   },
   {
+    id: "val-3",
+    visible: true,
+    displayOrder: 3,
     title: "Grassroots Pathway",
     desc: "Connecting district centres across Khurda to state participation.",
   },
   {
+    id: "val-4",
+    visible: true,
+    displayOrder: 4,
     title: "Open Governance",
     desc: "Clear circulars, fair selections, and transparent communication.",
   },
@@ -26,6 +38,9 @@ export const CORE_VALUES = [
 
 export const TESTIMONIALS = [
   {
+    id: "test-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     name: "Parent Name (Sample)",
     role: "Parent · Khurda District",
@@ -33,6 +48,9 @@ export const TESTIMONIALS = [
       "Sample content, to be replaced by the association with verified feedback from a student's parent.",
   },
   {
+    id: "test-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     name: "Athlete Name (Sample)",
     role: "Wushu Athlete · Khurda District",
@@ -40,6 +58,9 @@ export const TESTIMONIALS = [
       "Sample content, to be replaced by the association with a verified athlete quote.",
   },
   {
+    id: "test-3",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     name: "Coach Name (Sample)",
     role: "Affiliated Coach · Khurda District",
@@ -52,6 +73,8 @@ export const MEMBERS_HIERARCHY = {
   tier1: [
     {
       id: "mem-1",
+      visible: true,
+      displayOrder: 1,
       sample: true,
       initials: "DP",
       name: "District President (To be confirmed)",
@@ -65,6 +88,8 @@ export const MEMBERS_HIERARCHY = {
   tier2: [
     {
       id: "mem-2",
+      visible: true,
+      displayOrder: 1,
       sample: true,
       initials: "GS",
       name: "District General Secretary (To be confirmed)",
@@ -76,6 +101,8 @@ export const MEMBERS_HIERARCHY = {
     },
     {
       id: "mem-3",
+      visible: true,
+      displayOrder: 2,
       sample: true,
       initials: "VP",
       name: "Vice President (Sample Seat)",
@@ -87,6 +114,8 @@ export const MEMBERS_HIERARCHY = {
     },
     {
       id: "mem-4",
+      visible: true,
+      displayOrder: 3,
       sample: true,
       initials: "TR",
       name: "Honorary Treasurer (Sample Seat)",
@@ -100,6 +129,8 @@ export const MEMBERS_HIERARCHY = {
   tier3: [
     {
       id: "mem-5",
+      visible: true,
+      displayOrder: 1,
       sample: true,
       initials: "TC",
       name: "Chief Technical Official (To be confirmed)",
@@ -111,6 +142,8 @@ export const MEMBERS_HIERARCHY = {
     },
     {
       id: "mem-6",
+      visible: true,
+      displayOrder: 2,
       sample: true,
       initials: "SC",
       name: "Squad Coach (Sample Seat)",
@@ -122,6 +155,8 @@ export const MEMBERS_HIERARCHY = {
     },
     {
       id: "mem-7",
+      visible: true,
+      displayOrder: 3,
       sample: true,
       initials: "DC",
       name: "District Coordinator (Sample Seat)",
@@ -137,6 +172,8 @@ export const MEMBERS_HIERARCHY = {
 export const RECOGNITIONS = [
   {
     id: "rec-1",
+    visible: true,
+    displayOrder: 1,
     body: "Wushu Association of Orissa (WAO)",
     status: "Confirmed State Governing Body",
     summary:
@@ -144,6 +181,8 @@ export const RECOGNITIONS = [
   },
   {
     id: "rec-2",
+    visible: true,
+    displayOrder: 2,
     body: "Wushu Association of India (WAI)",
     status: "Confirmed National Federation Link",
     summary:
@@ -153,22 +192,37 @@ export const RECOGNITIONS = [
 
 export const FAQS = [
   {
+    id: "faq-1",
+    visible: true,
+    displayOrder: 1,
     q: "What is the minimum age to join a Wushu dojo in Khurda?",
     a: "Most affiliated dojos in Bhubaneswar, Khordha Town, Jatni, and Balugaon accept beginners starting at age 6–7 in the Sub-Junior foundation batch.",
   },
   {
+    id: "faq-2",
+    visible: true,
+    displayOrder: 2,
     q: "What is the difference between Taolu and Sanda?",
     a: "Taolu consists of non-contact choreographed martial arts forms (barehand and traditional weapons like sword, spear, and staff). Sanda is full-contact combat (punches, kicks, and takedowns) fought with protective gear on an elevated leitai platform.",
   },
   {
+    id: "faq-3",
+    visible: true,
+    displayOrder: 3,
     q: "Is Sanda safe for school students and beginners?",
     a: "Yes. Beginners start with stance, footwork, and pad drills before controlled sparring. Official district Sanda bouts require headgear, chest guards, mouthguards, shin guards, and certified referees.",
   },
   {
+    id: "faq-4",
+    visible: true,
+    displayOrder: 4,
     q: "How do athletes qualify for the Odisha State Wushu Championship?",
     a: "Athletes train at an affiliated Khurda dojo, participate in the Khurda District Annual Wushu Championship, and earn selection into the district squad based on official medal & technical standings.",
   },
   {
+    id: "faq-5",
+    visible: true,
+    displayOrder: 5,
     q: "How can a local dojo or coach get affiliated and featured on this website?",
     a: "Go to Contact Us, select 'Get your dojo featured' in the Topic dropdown, or contact the WAO State Office directly to verify coaching credentials before listing.",
   },

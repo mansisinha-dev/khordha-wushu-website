@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { EVENTS_LIST } from "../../data/landingNewsEvents";
+import { getEvents } from "../../services/eventsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
 import PageHero from "../common/PageHero";
 import EventsCalendar from "./EventsCalendar";
@@ -10,9 +12,19 @@ const STATUS_TABS = ["all", "upcoming", "current", "past"];
 export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const { data: events, loading, error, retry } = useAsyncData(getEvents, []);
 
   if (subEventId) {
-    const ev = EVENTS_LIST.find((e) => e.id === subEventId);
+    if (loading || error) {
+      return (
+        <section className="section">
+          <div className="container">
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          </div>
+        </section>
+      );
+    }
+    const ev = events.find((e) => e.id === subEventId);
     if (ev) {
       return (
         <>
@@ -53,7 +65,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
 
               <div className={getGridClass(ev.subEvents.length)}>
                 {ev.subEvents.map((sub, idx) => (
-                  <div key={sub.name} className="panel">
+                  <div key={sub.id || sub.name} className="panel">
                     <div
                       className="card__meta"
                       style={{ marginBottom: "0.45rem" }}
@@ -91,7 +103,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
     }
   }
 
-  const filtered = EVENTS_LIST.filter((e) => {
+  const filtered = events.filter((e) => {
     if (statusFilter !== "all" && e.status !== statusFilter) return false;
     if (typeFilter !== "all" && e.type !== typeFilter) return false;
     return true;
@@ -139,17 +151,24 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
             </select>
           </div>
 
-          <EventCardsGrid
-            items={filtered}
-            onSelectEvent={(id) => onNavigate(`/events/${id}`)}
-            onOpenCircular={onOpenCircular}
-          />
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : (
+            <>
+              <EventCardsGrid
+                items={filtered}
+                onSelectEvent={(id) => onNavigate(`/events/${id}`)}
+                onOpenCircular={onOpenCircular}
+              />
 
-          <div style={{ marginTop: "2.25rem" }}>
-            <EventsCalendar
-              onSelectEvent={(id) => onNavigate(`/events/${id}`)}
-            />
-          </div>
+              <div style={{ marginTop: "2.25rem" }}>
+                <EventsCalendar
+                  events={events}
+                  onSelectEvent={(id) => onNavigate(`/events/${id}`)}
+                />
+              </div>
+            </>
+          )}
         </div>
       </section>
     </>

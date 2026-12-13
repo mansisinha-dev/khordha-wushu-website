@@ -34,6 +34,16 @@ for (const dir of TARGET_DIRS) {
         issues.push(`${filePath}: matches forbidden ${rule.name}`);
       }
     }
+    const normalized = filePath.replace(/\\/g, "/");
+    const isClientSrc = normalized.startsWith("client/src/");
+    const isServiceOrData =
+      normalized.startsWith("client/src/services/") ||
+      normalized.startsWith("client/src/data/");
+    if (isClientSrc && !isServiceOrData && /from\s+["'][^"']*\/data\//.test(text)) {
+      issues.push(
+        `${filePath}: imports from data/ directly (only client/src/services/ may import data/)`,
+      );
+    }
   }
 }
 

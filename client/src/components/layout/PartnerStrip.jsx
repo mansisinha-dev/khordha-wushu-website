@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { PARTNERS } from "../../data/siteConfig";
+import { getPartners } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 
 export default function PartnerStrip({ isHome }) {
   const [collapsed, setCollapsed] = useState(false);
+  const { data: partners } = useAsyncData(getPartners, []);
   const isCollapsed = !isHome && collapsed;
 
   return (
@@ -21,9 +23,9 @@ export default function PartnerStrip({ isHome }) {
 
         {!isCollapsed && (
           <div className="partner-logos">
-            {PARTNERS.map((partner) => (
+            {(partners || []).map((partner) => (
               <span
-                key={partner.code}
+                key={partner.id || partner.code}
                 className="partner-logo-card"
                 title={`${partner.name} — ${partner.role}`}
               >

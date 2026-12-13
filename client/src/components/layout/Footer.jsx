@@ -1,6 +1,8 @@
-import { SITE_SETTINGS } from "../../data/siteConfig";
+import { getSiteSettings } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 
 export default function Footer({ onNavigate }) {
+  const { data: settings } = useAsyncData(getSiteSettings);
   const linkProps = (route) => ({
     href: `#${route}`,
     onClick: (e) => {
@@ -15,11 +17,13 @@ export default function Footer({ onNavigate }) {
         <div className="footer__grid">
           <div>
             <div className="brand" style={{ marginBottom: "0.75rem" }}>
-              <img
-                src={SITE_SETTINGS.logo}
-                alt="Khurda Wushu Logo"
-                className="brand__logo"
-              />
+              {settings?.logo && (
+                <img
+                  src={settings.logo}
+                  alt="Khurda Wushu Logo"
+                  className="brand__logo"
+                />
+              )}
               <div className="brand__text">
                 <span className="brand__title" style={{ color: "#fff" }}>
                   KHURDA DISTRICT WUSHU ASSOCIATION
@@ -86,8 +90,9 @@ export default function Footer({ onNavigate }) {
 
         <div className="footer__bottom">
           <span>
-            © 2026 {SITE_SETTINGS.districtName} ·{" "}
-            {SITE_SETTINGS.contactInfo.footerLocation}
+            © 2026{" "}
+            {settings?.districtName || "Khurda District Wushu Association"} ·{" "}
+            {settings?.contactInfo?.footerLocation || ""}
           </span>
           <span>Affiliated to WAO &amp; WAI · Public Portal</span>
         </div>

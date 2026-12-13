@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { DOJOS } from "../../data/landingShowcase";
+import { getDojos } from "../../services/dojosService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { safeUrl } from "../../utils/safeUrl";
+import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -9,12 +11,13 @@ const AREAS = ["all", "Bhubaneswar", "Khordha Town", "Jatni", "Balugaon"];
 const DISCIPLINES = ["all", "Taolu", "Sanda"];
 
 export default function DojosPage({ onOpenDojo, onNavigate }) {
+  const { data: dojos, loading, error, retry } = useAsyncData(getDojos, []);
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("all");
   const [discipline, setDiscipline] = useState("all");
 
   const q = search.trim().toLowerCase();
-  const filtered = DOJOS.filter((d) => {
+  const filtered = dojos.filter((d) => {
     if (area !== "all" && !d.area.toLowerCase().includes(area.toLowerCase()))
       return false;
     if (discipline !== "all" && !d.disciplines.includes(discipline))
@@ -72,7 +75,9 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
             ))}
           </div>
 
-          {filtered.length ? (
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : filtered.length ? (
             <div className="dojo-list">
               {filtered.map((dojo) => (
                 <div key={dojo.id} className="dojo-row">

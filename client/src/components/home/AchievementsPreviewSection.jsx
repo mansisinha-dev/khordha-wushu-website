@@ -1,11 +1,20 @@
-import { ACHIEVEMENTS } from "../../data/landingShowcase";
+import { getAchievements } from "../../services/achievementsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 
 export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
+  const {
+    data: achievements,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getAchievements, []);
+
   const rows = hideIntl
-    ? ACHIEVEMENTS.filter((a) => a.level !== "International")
-    : ACHIEVEMENTS;
+    ? achievements.filter((a) => a.level !== "International")
+    : achievements;
 
   const levels = ["International", "National", "State"]
     .map((level) => {
@@ -34,40 +43,44 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
           </p>
         </div>
 
-        {levels.length > 0 && (
-          <div
-            className={getGridClass(levels.length)}
-            style={{ marginBottom: "1.4rem" }}
-          >
-            {levels.map((item) => (
-              <div
-                key={item.level}
-                className="stat-card"
-                style={{ borderColor: "var(--gold-bright)" }}
-              >
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          levels.length > 0 && (
+            <div
+              className={getGridClass(levels.length)}
+              style={{ marginBottom: "1.4rem" }}
+            >
+              {levels.map((item) => (
                 <div
-                  style={{
-                    display: "flex",
-                    gap: "0.35rem",
-                    justifyContent: "center",
-                    flexWrap: "wrap",
-                    marginBottom: "0.4rem",
-                  }}
+                  key={item.level}
+                  className="stat-card"
+                  style={{ borderColor: "var(--gold-bright)" }}
                 >
-                  <span className="pill pill--gold">{item.level} Level</span>
-                  <SampleBadge show={item.hasSample} />
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "0.35rem",
+                      justifyContent: "center",
+                      flexWrap: "wrap",
+                      marginBottom: "0.4rem",
+                    }}
+                  >
+                    <span className="pill pill--gold">{item.level} Level</span>
+                    <SampleBadge show={item.hasSample} />
+                  </div>
+                  <div className="stat-card__num">
+                    {item.hasSample ? "—" : item.count}
+                  </div>
+                  <div className="stat-card__label">
+                    {item.hasSample
+                      ? "Sample Records Pending Confirmation"
+                      : "Athletes & Team Medals"}
+                  </div>
                 </div>
-                <div className="stat-card__num">
-                  {item.hasSample ? "—" : item.count}
-                </div>
-                <div className="stat-card__label">
-                  {item.hasSample
-                    ? "Sample Records Pending Confirmation"
-                    : "Athletes & Team Medals"}
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )
         )}
 
         <div className="section-foot">

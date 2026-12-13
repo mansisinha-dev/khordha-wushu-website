@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { ANNOUNCEMENTS, NEWS_ITEMS } from "../../data/landingNewsEvents";
+import { getNewsFeed } from "../../services/newsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 import PageHero from "../common/PageHero";
@@ -14,9 +16,12 @@ export default function NewsPage({
   onNavigate,
 }) {
   const [search, setSearch] = useState("");
+  const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
+  const announcements = feed?.announcements || [];
+  const allNews = feed?.news || [];
   const query = search.trim().toLowerCase();
 
-  let items = NEWS_ITEMS.filter(
+  let items = allNews.filter(
     (n) =>
       !query ||
       n.title.toLowerCase().includes(query) ||
@@ -56,9 +61,11 @@ export default function NewsPage({
             </p>
           </div>
 
-          {ANNOUNCEMENTS.length ? (
-            <div className={getGridClass(Math.min(ANNOUNCEMENTS.length, 2))}>
-              {ANNOUNCEMENTS.map((ann) => (
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : announcements.length ? (
+            <div className={getGridClass(Math.min(announcements.length, 2))}>
+              {announcements.map((ann) => (
                 <article
                   key={ann.id}
                   className="panel card--clickable"
@@ -129,17 +136,23 @@ export default function NewsPage({
               onChange={(e) => setSearch(e.target.value)}
               style={{ minWidth: "260px" }}
             />
-            <button
-              type="button"
-              className="btn btn--primary btn--sm"
-              style={{ paddingLeft: "0.4rem" }}
-              onClick={() => onOpenNews(NEWS_ITEMS[0].id)}
-            >
-              <span className="emoji-badge">📢</span> Latest Highlight
-            </button>
+            {allNews[0] && (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                style={{ paddingLeft: "0.4rem" }}
+                onClick={() => onOpenNews(allNews[0].id)}
+              >
+                <span className="emoji-badge">📢</span> Latest Highlight
+              </button>
+            )}
           </div>
 
-          <NewsCardsGrid items={items} onOpenNews={onOpenNews} />
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : (
+            <NewsCardsGrid items={items} onOpenNews={onOpenNews} />
+          )}
         </div>
       </section>
     </>

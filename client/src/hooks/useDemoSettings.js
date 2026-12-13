@@ -1,28 +1,30 @@
 import { useState } from "react";
-import { SITE_SETTINGS } from "../data/siteConfig";
+import { getSiteSettings } from "../services/siteService";
+import { useAsyncData } from "./useAsyncData";
 
 export function useDemoSettings() {
-  const [partnerPos, setPartnerPos] = useState(
-    SITE_SETTINGS.partnerStripPosition,
-  );
-  const [newsLimit, setNewsLimit] = useState(SITE_SETTINGS.newsLimit);
-  const [hideIntl, setHideIntl] = useState(SITE_SETTINGS.hideInternational);
+  const { data: settings } = useAsyncData(getSiteSettings);
+  const [overrides, setOverrides] = useState({});
 
-  const resetDemoSettings = () => {
-    setPartnerPos(SITE_SETTINGS.partnerStripPosition);
-    setNewsLimit(SITE_SETTINGS.newsLimit);
-    setHideIntl(SITE_SETTINGS.hideInternational);
-  };
+  const defaultPartnerPos = settings?.partnerStripPosition || "top";
+  const defaultNewsLimit = settings?.newsLimit || "all";
+  const defaultHideIntl = Boolean(settings?.hideInternational);
 
   return {
     partnerPos: import.meta.env.DEV
-      ? partnerPos
-      : SITE_SETTINGS.partnerStripPosition,
-    setPartnerPos,
-    newsLimit: import.meta.env.DEV ? newsLimit : SITE_SETTINGS.newsLimit,
-    setNewsLimit,
-    hideIntl: import.meta.env.DEV ? hideIntl : SITE_SETTINGS.hideInternational,
-    setHideIntl,
-    resetDemoSettings,
+      ? (overrides.partnerPos ?? defaultPartnerPos)
+      : defaultPartnerPos,
+    setPartnerPos: (val) =>
+      setOverrides((prev) => ({ ...prev, partnerPos: val })),
+    newsLimit: import.meta.env.DEV
+      ? (overrides.newsLimit ?? defaultNewsLimit)
+      : defaultNewsLimit,
+    setNewsLimit: (val) =>
+      setOverrides((prev) => ({ ...prev, newsLimit: val })),
+    hideIntl: import.meta.env.DEV
+      ? (overrides.hideIntl ?? defaultHideIntl)
+      : defaultHideIntl,
+    setHideIntl: (val) => setOverrides((prev) => ({ ...prev, hideIntl: val })),
+    resetDemoSettings: () => setOverrides({}),
   };
 }

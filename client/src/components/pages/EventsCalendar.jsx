@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { EVENTS_LIST } from "../../data/landingNewsEvents";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
 
@@ -10,13 +9,13 @@ const MONTHS = [
 ];
 const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 
-export default function EventsCalendar({ onSelectEvent }) {
+export default function EventsCalendar({ events = [], onSelectEvent }) {
   const [monthIdx, setMonthIdx] = useState(1);
   const current = MONTHS[monthIdx];
 
-  const monthEvents = EVENTS_LIST.filter(
-    (e) => e.calendarDay && e.calendarMonth === current.label,
-  ).sort((a, b) => a.calendarDay - b.calendarDay);
+  const monthEvents = events
+    .filter((e) => e.calendarDay && e.calendarMonth === current.label)
+    .sort((a, b) => a.calendarDay - b.calendarDay);
 
   const eventByDay = Object.fromEntries(
     monthEvents.map((e) => [e.calendarDay, e]),

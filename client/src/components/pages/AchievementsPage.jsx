@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { ACHIEVEMENTS } from "../../data/landingShowcase";
+import { getAchievements } from "../../services/achievementsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -19,6 +21,12 @@ function MedalBadge({ medal }) {
 }
 
 export default function AchievementsPage({ hideIntl, onNavigate }) {
+  const {
+    data: achievements,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getAchievements, []);
   const [tournament, setTournament] = useState("all");
   const [category, setCategory] = useState("all");
   const [levelFilter, setLevelFilter] = useState("all");
@@ -27,7 +35,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
   const [search, setSearch] = useState("");
 
   const tournaments = Array.from(
-    new Set(ACHIEVEMENTS.map((a) => a.tournament)),
+    new Set(achievements.map((a) => a.tournament)),
   );
   const q = search.trim().toLowerCase();
 
@@ -52,9 +60,9 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
   };
 
   const activeLevels = ["International", "National", "State"].filter((lvl) =>
-    ACHIEVEMENTS.some((a) => matchesBase(a, true) && a.level === lvl),
+    achievements.some((a) => matchesBase(a, true) && a.level === lvl),
   );
-  const rows = ACHIEVEMENTS.filter((a) => matchesBase(a, false));
+  const rows = achievements.filter((a) => matchesBase(a, false));
 
   const levelSummaries = ["International", "National", "State"]
     .map((lvl) => {
@@ -213,97 +221,108 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
             </div>
           </div>
 
-          {levelSummaries.length > 0 && (
-            <div
-              className={getGridClass(levelSummaries.length)}
-              style={{ marginBottom: "1.4rem" }}
-            >
-              {levelSummaries.map((item) => (
-                <div
-                  key={item.lvl}
-                  className="stat-card"
-                  style={{ borderColor: "var(--gold-bright)" }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "0.35rem",
-                      justifyContent: "center",
-                      flexWrap: "wrap",
-                      marginBottom: "0.4rem",
-                    }}
-                  >
-                    <span className="pill pill--gold">{item.lvl} Level</span>
-                    <SampleBadge show={item.hasSample} />
-                  </div>
-                  <div className="stat-card__num">
-                    {item.hasSample ? "—" : item.count}
-                  </div>
-                  <div className="stat-card__label">
-                    {item.hasSample
-                      ? "Sample Records Pending"
-                      : "Athletes & Team Medals"}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {rows.length ? (
-            <div className="medal-table-wrap">
-              <table className="medal-table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Tournament Name</th>
-                    <th>Athlete / Squad</th>
-                    <th>Event / Weight Class</th>
-                    <th>Discipline</th>
-                    <th>Result</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((a) => (
-                    <tr key={a.id}>
-                      <td
-                        style={{ fontWeight: 700, color: "var(--text-muted)" }}
-                      >
-                        {a.year}
-                      </td>
-                      <td style={{ fontWeight: 700 }}>{a.tournament}</td>
-                      <td>
-                        <div style={{ fontWeight: 700 }}>{a.athlete}</div>
-                        <div
-                          style={{
-                            fontSize: "0.74rem",
-                            color: "var(--text-muted)",
-                          }}
-                        >
-                          {a.level} · {a.ageGroup} · {a.category}
-                        </div>
-                      </td>
-                      <td>{a.eventClass}</td>
-                      <td>
-                        <span
-                          className={`pill ${a.disciplineType.includes("Sanda") ? "pill--crimson" : "pill--gold"}`}
-                        >
-                          {a.disciplineType}
-                        </span>
-                      </td>
-                      <td>
-                        <MedalBadge medal={a.medal} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
           ) : (
-            <EmptyState
-              icon="🏅"
-              title="No Achievements Found"
-              message="No records match this level, age group, discipline, or search filter."
-            />
+            <>
+              {levelSummaries.length > 0 && (
+                <div
+                  className={getGridClass(levelSummaries.length)}
+                  style={{ marginBottom: "1.4rem" }}
+                >
+                  {levelSummaries.map((item) => (
+                    <div
+                      key={item.lvl}
+                      className="stat-card"
+                      style={{ borderColor: "var(--gold-bright)" }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "0.35rem",
+                          justifyContent: "center",
+                          flexWrap: "wrap",
+                          marginBottom: "0.4rem",
+                        }}
+                      >
+                        <span className="pill pill--gold">
+                          {item.lvl} Level
+                        </span>
+                        <SampleBadge show={item.hasSample} />
+                      </div>
+                      <div className="stat-card__num">
+                        {item.hasSample ? "—" : item.count}
+                      </div>
+                      <div className="stat-card__label">
+                        {item.hasSample
+                          ? "Sample Records Pending"
+                          : "Athletes & Team Medals"}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {rows.length ? (
+                <div className="medal-table-wrap">
+                  <table className="medal-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Tournament Name</th>
+                        <th>Athlete / Squad</th>
+                        <th>Event / Weight Class</th>
+                        <th>Discipline</th>
+                        <th>Result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((a) => (
+                        <tr key={a.id}>
+                          <td
+                            style={{
+                              fontWeight: 700,
+                              color: "var(--text-muted)",
+                            }}
+                          >
+                            {a.year}
+                          </td>
+                          <td style={{ fontWeight: 700 }}>{a.tournament}</td>
+                          <td>
+                            <div style={{ fontWeight: 700 }}>{a.athlete}</div>
+                            <div
+                              style={{
+                                fontSize: "0.74rem",
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              {a.level} · {a.ageGroup} · {a.category}
+                            </div>
+                          </td>
+                          <td>{a.eventClass}</td>
+                          <td>
+                            <span
+                              className={`pill ${a.disciplineType.includes("Sanda") ? "pill--crimson" : "pill--gold"}`}
+                            >
+                              {a.disciplineType}
+                            </span>
+                          </td>
+                          <td>
+                            <MedalBadge medal={a.medal} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <EmptyState
+                  icon="🏅"
+                  title="No Achievements Found"
+                  message="No records match this level, age group, discipline, or search filter."
+                />
+              )}
+            </>
           )}
         </div>
       </section>

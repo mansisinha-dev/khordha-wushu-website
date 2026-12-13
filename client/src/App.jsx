@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { LANDING_SECTIONS } from "./data/siteConfig";
+import { getLandingSections } from "./services/siteService";
+import { useAsyncData } from "./hooks/useAsyncData";
 import { useDemoSettings } from "./hooks/useDemoSettings";
 import Navbar from "./components/layout/Navbar";
 import PartnerStrip from "./components/layout/PartnerStrip";
@@ -30,6 +31,7 @@ export default function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("kdwa_theme") || "dark",
   );
+  const { data: sections } = useAsyncData(getLandingSections, []);
   const {
     partnerPos,
     setPartnerPos,
@@ -147,7 +149,7 @@ export default function App() {
 
       {partnerPos !== "bottom" && partnerStrip}
       <main>{renderPage()}</main>
-      <SectionDots activeRoute={route.path} sections={LANDING_SECTIONS} />
+      <SectionDots activeRoute={route.path} sections={sections || []} />
       {partnerPos === "bottom" && partnerStrip}
 
       <Footer onNavigate={navigate} />

@@ -1,6 +1,8 @@
 export const GALLERY_ALBUMS = [
   {
     id: "alb-state-sample",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     title: "Championship Gallery Album (Sample)",
     subtitle:
@@ -48,6 +50,8 @@ export const GALLERY_ALBUMS = [
   },
   {
     id: "alb-camp-sample",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     title: "Training Camp & Dojo Album (Sample)",
     subtitle:
@@ -89,6 +93,8 @@ export const GALLERY_ALBUMS = [
 export const HIGHLIGHT_VIDEOS = [
   {
     id: "vid-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     title: "District Championship Highlights (Sample)",
     duration: "Coming Soon",
@@ -101,6 +107,8 @@ export const HIGHLIGHT_VIDEOS = [
   },
   {
     id: "vid-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     title: "Sanda Bout Highlights (Sample)",
     duration: "Coming Soon",
@@ -113,6 +121,8 @@ export const HIGHLIGHT_VIDEOS = [
   },
   {
     id: "vid-3",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     title: "Affiliated Dojo Overview (Sample)",
     duration: "Coming Soon",
@@ -128,6 +138,8 @@ export const HIGHLIGHT_VIDEOS = [
 export const ACHIEVEMENTS = [
   {
     id: "ach-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     tournament: "State Wushu Championship (Sample)",
     level: "State",
@@ -141,6 +153,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "ach-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     tournament: "State Wushu Championship (Sample)",
     level: "State",
@@ -154,6 +168,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "ach-3",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     tournament: "State Wushu Championship (Sample)",
     level: "State",
@@ -167,6 +183,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "ach-4",
+    visible: true,
+    displayOrder: 4,
     sample: true,
     tournament: "National Wushu Championship (Sample)",
     level: "National",
@@ -180,6 +198,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "ach-5",
+    visible: true,
+    displayOrder: 5,
     sample: true,
     tournament: "National Wushu Championship (Sample)",
     level: "National",
@@ -193,6 +213,8 @@ export const ACHIEVEMENTS = [
   },
   {
     id: "ach-6",
+    visible: true,
+    displayOrder: 6,
     sample: true,
     tournament: "International Wushu Event (Sample)",
     level: "International",
@@ -209,6 +231,8 @@ export const ACHIEVEMENTS = [
 export const DOJOS = [
   {
     id: "dojo-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     name: "WAO State Training HQ — Pumas Sports Complex",
     area: "Bhubaneswar (Unit 6 · Ganga Nagar)",
@@ -225,6 +249,8 @@ export const DOJOS = [
   },
   {
     id: "dojo-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     name: "Bhubaneswar Affiliated Dojo (Sample Centre 2)",
     area: "Bhubaneswar",
@@ -239,6 +265,8 @@ export const DOJOS = [
   },
   {
     id: "dojo-3",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     name: "Bhubaneswar Affiliated Dojo (Sample Centre 3)",
     area: "Bhubaneswar",
@@ -253,6 +281,8 @@ export const DOJOS = [
   },
   {
     id: "dojo-4",
+    visible: true,
+    displayOrder: 4,
     sample: true,
     name: "Khordha Town Training Unit (Sample)",
     area: "Khordha Town",
@@ -267,6 +297,8 @@ export const DOJOS = [
   },
   {
     id: "dojo-5",
+    visible: true,
+    displayOrder: 5,
     sample: true,
     name: "Jatni Training Unit (Sample)",
     area: "Jatni",
@@ -281,6 +313,8 @@ export const DOJOS = [
   },
   {
     id: "dojo-6",
+    visible: true,
+    displayOrder: 6,
     sample: true,
     name: "Balugaon Training Unit (Sample)",
     area: "Balugaon",

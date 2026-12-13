@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { NAV_MORE, NAV_PRIMARY, SITE_SETTINGS } from "../../data/siteConfig";
+import { getNavigation } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 
 export default function Navbar({
   activeRoute,
@@ -8,9 +9,13 @@ export default function Navbar({
   onShare,
   onNavigate,
 }) {
+  const { data: navData } = useAsyncData(getNavigation);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
+  const settings = navData?.settings;
+  const primaryLinks = navData?.primary || [];
+  const moreLinks = navData?.more || [];
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -40,14 +45,20 @@ export default function Navbar({
             handleLinkClick("/");
           }}
         >
-          <img
-            src={SITE_SETTINGS.logo}
-            alt="Khurda Wushu Emblem"
-            className="brand__logo"
-          />
+          {settings?.logo && (
+            <img
+              src={settings.logo}
+              alt="Khurda Wushu Emblem"
+              className="brand__logo"
+            />
+          )}
           <span className="brand__text">
-            <span className="brand__title">{SITE_SETTINGS.shortName}</span>
-            <span className="brand__sub">{SITE_SETTINGS.hqBadge}</span>
+            <span className="brand__title">
+              {settings?.shortName || "KHURDA DISTRICT WUSHU"}
+            </span>
+            <span className="brand__sub">
+              {settings?.hqBadge || "Affiliated to WAO & WAI"}
+            </span>
           </span>
         </a>
 
@@ -55,9 +66,9 @@ export default function Navbar({
           className={`nav-links${mobileOpen ? " is-open" : ""}`}
           aria-label="Primary Navigation"
         >
-          {NAV_PRIMARY.map((item) => (
+          {primaryLinks.map((item) => (
             <a
-              key={item.route}
+              key={item.id || item.route}
               href={`#${item.route}`}
               className={`nav-link${activeRoute === item.route ? " is-active" : ""}`}
               onClick={(e) => {
@@ -76,7 +87,7 @@ export default function Navbar({
             <button
               type="button"
               className={`nav-link${
-                NAV_MORE.some((m) => m.route === activeRoute)
+                moreLinks.some((m) => m.route === activeRoute)
                   ? " is-active"
                   : ""
               }`}
@@ -89,9 +100,9 @@ export default function Navbar({
               More ▾
             </button>
             <div className="nav-dropdown__menu">
-              {NAV_MORE.map((item) => (
+              {moreLinks.map((item) => (
                 <a
-                  key={item.route}
+                  key={item.id || item.route}
                   href={`#${item.route}`}
                   className={activeRoute === item.route ? "is-active" : ""}
                   onClick={(e) => {

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { FAQS } from "../../data/aboutGovernance";
+import { getFaqs } from "../../services/faqService";
 import { submitFaqQuestion } from "../../services/enquiryService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 
 export default function FaqsPage({ onNavigate }) {
+  const { data: faqs, loading, error, retry } = useAsyncData(getFaqs, []);
   const [openIdx, setOpenIdx] = useState(0);
   const [question, setQuestion] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -31,28 +34,32 @@ export default function FaqsPage({ onNavigate }) {
         style={{ backgroundImage: "url('/assets/hero-wushu.webp')" }}
       >
         <div className="container">
-          <div className="faq-list">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openIdx === idx;
-              return (
-                <div
-                  key={faq.q}
-                  className={`faq-item${isOpen ? " is-open" : ""}`}
-                >
-                  <button
-                    type="button"
-                    className="faq-q"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : (
+            <div className="faq-list">
+              {faqs.map((faq, idx) => {
+                const isOpen = openIdx === idx;
+                return (
+                  <div
+                    key={faq.id}
+                    className={`faq-item${isOpen ? " is-open" : ""}`}
                   >
-                    <span>{faq.q}</span>
-                    <span>{isOpen ? "−" : "+"}</span>
-                  </button>
-                  {isOpen && <div className="faq-a">{faq.a}</div>}
-                </div>
-              );
-            })}
-          </div>
+                    <button
+                      type="button"
+                      className="faq-q"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
+                    >
+                      <span>{faq.q}</span>
+                      <span>{isOpen ? "−" : "+"}</span>
+                    </button>
+                    {isOpen && <div className="faq-a">{faq.a}</div>}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <div
             className="panel"

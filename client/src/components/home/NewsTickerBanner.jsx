@@ -1,25 +1,43 @@
-import { ANNOUNCEMENTS, NEWS_ITEMS } from "../../data/landingNewsEvents";
+import { getNewsFeed } from "../../services/newsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 
 export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
+  const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
+  const announcements = feed?.announcements || [];
+  const news = feed?.news || [];
+
+  if (loading || error) {
+    return (
+      <section className="announce-bar" aria-label="District Updates Status">
+        <div className="container">
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        </div>
+      </section>
+    );
+  }
+
   const tickerItems = [
-    ...ANNOUNCEMENTS.map((a) => ({
+    ...announcements.map((a) => ({
       key: `ann-${a.id}`,
       kind: "ann",
       id: a.id,
       tag: a.badge,
       text: a.text,
     })),
-    ...NEWS_ITEMS.filter((n) => n.isRecent).map((n) => ({
-      key: `news-${n.id}`,
-      kind: "news",
-      id: n.id,
-      tag: "Latest News",
-      text: `${n.title} (${n.date})`,
-    })),
+    ...news
+      .filter((n) => n.isRecent)
+      .map((n) => ({
+        key: `news-${n.id}`,
+        kind: "news",
+        id: n.id,
+        tag: "Latest News",
+        text: `${n.title} (${n.date})`,
+      })),
   ];
 
-  const primaryAnn = ANNOUNCEMENTS[0];
-  const latestNews = NEWS_ITEMS[0];
+  const primaryAnn = announcements[0];
+  const latestNews = news[0];
 
   const renderTickerButton = (item, copyKey) => (
     <button
@@ -56,32 +74,36 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
         </div>
       </div>
 
-      <section className="announce-bar" aria-label="Urgent District Notice">
-        <div className="container announce-bar__inner">
-          <div className="announce-bar__left">
-            <span className="announce-tag">
-              <span className="emoji-badge">📢</span> {primaryAnn.badge}
-            </span>
-            <span>{primaryAnn.text}</span>
+      {primaryAnn && (
+        <section className="announce-bar" aria-label="Urgent District Notice">
+          <div className="container announce-bar__inner">
+            <div className="announce-bar__left">
+              <span className="announce-tag">
+                <span className="emoji-badge">📢</span> {primaryAnn.badge}
+              </span>
+              <span>{primaryAnn.text}</span>
+            </div>
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <button
+                type="button"
+                className="btn btn--sm btn--primary"
+                onClick={() => onOpenAnnouncement(primaryAnn.id)}
+              >
+                Read Notice
+              </button>
+              {latestNews && (
+                <button
+                  type="button"
+                  className="btn btn--sm btn--outline"
+                  onClick={() => onOpenNews(latestNews.id)}
+                >
+                  Latest News
+                </button>
+              )}
+            </div>
           </div>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button
-              type="button"
-              className="btn btn--sm btn--primary"
-              onClick={() => onOpenAnnouncement(primaryAnn.id)}
-            >
-              Read Notice
-            </button>
-            <button
-              type="button"
-              className="btn btn--sm btn--outline"
-              onClick={() => onOpenNews(latestNews.id)}
-            >
-              Latest News
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

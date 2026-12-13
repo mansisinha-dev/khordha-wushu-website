@@ -1,36 +1,35 @@
 import { useEffect, useState } from "react";
-import { GALLERY_ALBUMS } from "../../data/landingShowcase";
 
-const SPOTLIGHT_PHOTOS = GALLERY_ALBUMS.flatMap((album) =>
-  album.photos.map((photo, photoIdx) => ({
-    ...photo,
-    albumId: album.id,
-    photoIdx,
-    albumTitle: album.title,
-  })),
-);
-
-export default function GallerySpotlight({ onOpenPhoto }) {
+export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
+  const photos = albums.flatMap((album) =>
+    album.photos.map((photo, photoIdx) => ({
+      ...photo,
+      albumId: album.id,
+      photoIdx,
+      albumTitle: album.title,
+    })),
+  );
+
   useEffect(() => {
-    if (paused || SPOTLIGHT_PHOTOS.length < 2) return undefined;
+    if (paused || photos.length < 2) return undefined;
     const timer = setInterval(() => {
-      setIdx((prev) => (prev + 1) % SPOTLIGHT_PHOTOS.length);
+      setIdx((prev) => (prev + 1) % photos.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, photos.length]);
 
+  if (photos.length === 0) return null;
+
+  const activeIdx = idx % photos.length;
   const stepSlide = (delta, e) => {
     e.stopPropagation();
-    setIdx(
-      (prev) =>
-        (prev + delta + SPOTLIGHT_PHOTOS.length) % SPOTLIGHT_PHOTOS.length,
-    );
+    setIdx((prev) => (prev + delta + photos.length) % photos.length);
   };
 
-  const progressPct = Math.round(((idx + 1) / SPOTLIGHT_PHOTOS.length) * 100);
+  const progressPct = Math.round(((activeIdx + 1) / photos.length) * 100);
 
   return (
     <div
@@ -38,13 +37,13 @@ export default function GallerySpotlight({ onOpenPhoto }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {SPOTLIGHT_PHOTOS.map((photo, i) => (
+      {photos.map((photo, i) => (
         <div
           key={photo.id}
-          className={`gallery-slide${i === idx ? " is-active" : ""}`}
+          className={`gallery-slide${i === activeIdx ? " is-active" : ""}`}
           onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
         >
-          <img src={photo.src} alt={photo.title} />
+          <img src={photo.src} alt={photo.title} loading="lazy" />
           <div className="gallery-slide__overlay">
             <div
               style={{
@@ -111,11 +110,11 @@ export default function GallerySpotlight({ onOpenPhoto }) {
       </div>
 
       <div className="gallery-spotlight__dots">
-        {SPOTLIGHT_PHOTOS.map((photo, i) => (
+        {photos.map((photo, i) => (
           <button
             key={photo.id}
             type="button"
-            className={`g-dot${i === idx ? " is-active" : ""}`}
+            className={`g-dot${i === activeIdx ? " is-active" : ""}`}
             aria-label={`Slide ${i + 1}`}
             onClick={(e) => {
               e.stopPropagation();

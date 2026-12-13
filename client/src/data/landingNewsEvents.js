@@ -1,6 +1,8 @@
 export const ANNOUNCEMENTS = [
   {
     id: "ann-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     badge: "Sample Notice",
     text: "Sample announcement placeholder — official district notices will appear here once published by the association.",
@@ -12,6 +14,8 @@ export const ANNOUNCEMENTS = [
   },
   {
     id: "ann-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     badge: "Sample Update",
     text: "Sample bulletin placeholder — selection updates and coaching camp circulars will be posted after confirmation.",
@@ -26,6 +30,8 @@ export const ANNOUNCEMENTS = [
 export const NEWS_ITEMS = [
   {
     id: "news-1",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     isRecent: true,
     title: "District Championship Update (Sample Post)",
@@ -37,6 +43,8 @@ export const NEWS_ITEMS = [
   },
   {
     id: "news-2",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     isRecent: true,
     title: "Training Equipment & Facility Update (Sample Post)",
@@ -48,6 +56,8 @@ export const NEWS_ITEMS = [
   },
   {
     id: "news-3",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     isRecent: false,
     title: "Grassroots Dojo Outreach Update (Sample Post)",
@@ -59,6 +69,8 @@ export const NEWS_ITEMS = [
   },
   {
     id: "news-4",
+    visible: true,
+    displayOrder: 4,
     sample: true,
     isRecent: false,
     title: "Referee & Coaching Seminar Update (Sample Post)",
@@ -73,6 +85,8 @@ export const NEWS_ITEMS = [
 export const EVENTS_LIST = [
   {
     id: "evt-sample-championship",
+    visible: true,
+    displayOrder: 1,
     sample: true,
     type: "Event",
     status: "upcoming",
@@ -89,18 +103,21 @@ export const EVENTS_LIST = [
       "Sample content, to be replaced by the association with verified weigh-in times, eligibility rules, and registration steps.",
     subEvents: [
       {
+        id: "sub-champ-1",
         name: "Sub-Junior Taolu Division (Sample)",
         division: "Division TBA",
         schedule: "Schedule TBA",
         mat: "Mat TBA",
       },
       {
+        id: "sub-champ-2",
         name: "Junior Taolu Division (Sample)",
         division: "Division TBA",
         schedule: "Schedule TBA",
         mat: "Mat TBA",
       },
       {
+        id: "sub-champ-3",
         name: "Senior Sanda Leitai Division (Sample)",
         division: "Division TBA",
         schedule: "Schedule TBA",
@@ -110,6 +127,8 @@ export const EVENTS_LIST = [
   },
   {
     id: "evt-sample-camp",
+    visible: true,
+    displayOrder: 2,
     sample: true,
     type: "Camp",
     status: "current",
@@ -126,12 +145,14 @@ export const EVENTS_LIST = [
       "Sample content, to be replaced by the association with confirmed morning and evening session timings.",
     subEvents: [
       {
+        id: "sub-camp-1",
         name: "Conditioning & Stance Session (Sample)",
         division: "Squad Batch",
         schedule: "Schedule TBA",
         mat: "Main Hall",
       },
       {
+        id: "sub-camp-2",
         name: "Sanda Drills Session (Sample)",
         division: "Sanda Batch",
         schedule: "Schedule TBA",
@@ -141,6 +162,8 @@ export const EVENTS_LIST = [
   },
   {
     id: "evt-sample-outreach",
+    visible: true,
+    displayOrder: 3,
     sample: true,
     type: "Other Activity",
     status: "upcoming",
@@ -157,6 +180,7 @@ export const EVENTS_LIST = [
       "Sample content, to be replaced by the association when school outreach dates are finalized.",
     subEvents: [
       {
+        id: "sub-outreach-1",
         name: "Group Taolu Showcase (Sample)",
         division: "Demo Team",
         schedule: "Schedule TBA",
@@ -166,6 +190,8 @@ export const EVENTS_LIST = [
   },
   {
     id: "evt-sample-past-camp",
+    visible: true,
+    displayOrder: 4,
     sample: true,
     type: "Camp",
     status: "past",
@@ -181,6 +207,7 @@ export const EVENTS_LIST = [
     circularNotes: "Sample content, to be replaced by the association.",
     subEvents: [
       {
+        id: "sub-past-1",
         name: "Taolu Dress Rehearsal (Sample)",
         division: "Taolu Batch",
         schedule: "Schedule TBA",

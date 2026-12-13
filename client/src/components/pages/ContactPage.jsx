@@ -1,18 +1,28 @@
 import { useState } from "react";
-import { SITE_SETTINGS } from "../../data/siteConfig";
+import { getSiteSettings } from "../../services/siteService";
 import { submitEnquiry } from "../../services/enquiryService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { safeUrl } from "../../utils/safeUrl";
+import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 
-const TOPICS = SITE_SETTINGS.contactTopics;
-
 export default function ContactPage({ onNavigate }) {
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const {
+    data: settings,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getSiteSettings);
+  const topics = settings?.contactTopics || ["General Inquiry"];
+  const [selectedTopic, setSelectedTopic] = useState("");
+  const topic = selectedTopic || topics[0];
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
-  const opts = SITE_SETTINGS.contactOptions;
+
+  const opts = settings?.contactOptions || {};
+  const info = settings?.contactInfo || {};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -63,9 +73,9 @@ export default function ContactPage({ onNavigate }) {
                     className="select"
                     required
                     value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
+                    onChange={(e) => setSelectedTopic(e.target.value)}
                   >
-                    {TOPICS.map((t) => (
+                    {topics.map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
@@ -121,95 +131,102 @@ export default function ContactPage({ onNavigate }) {
               <h2 style={{ marginBottom: "0.75rem" }}>
                 Official Contact &amp; Location
               </h2>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.55rem",
-                  fontSize: "0.9rem",
-                }}
-              >
-                {opts.office && (
-                  <>
-                    <div>
-                      <strong>📍 WAO State Training HQ:</strong>{" "}
-                      {SITE_SETTINGS.contactInfo.stateTrainingHq}
-                    </div>
-                    <div>
-                      <strong>🏛️ WAO State Office:</strong>{" "}
-                      {SITE_SETTINGS.contactInfo.stateOffice}
-                    </div>
-                    <div>
-                      <strong>📮 Correspondence Office:</strong>{" "}
-                      {SITE_SETTINGS.contactInfo.correspondence}
-                    </div>
-                  </>
-                )}
-                {opts.phone &&
-                  SITE_SETTINGS.contactInfo.statePhones.length > 0 && (
-                    <div>
-                      <strong>📞 WAO State Phone:</strong>{" "}
-                      {SITE_SETTINGS.contactInfo.statePhones.join(", ")}
-                    </div>
-                  )}
-                {opts.email && SITE_SETTINGS.contactInfo.email && (
-                  <div>
-                    <strong>✉️ WAO Email:</strong>{" "}
-                    {SITE_SETTINGS.contactInfo.email}
-                  </div>
-                )}
-                <div
-                  style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}
-                >
-                  District-specific desk number &amp; WhatsApp contact will be
-                  added once confirmed by Khurda District Association.
-                </div>
-              </div>
-
-              {opts.maps && (
-                <div
-                  style={{
-                    position: "relative",
-                    marginTop: "0.85rem",
-                    borderRadius: "var(--r-box)",
-                    overflow: "hidden",
-                    border: "1px solid var(--border)",
-                    background: "var(--surface-soft)",
-                  }}
-                >
-                  <iframe
-                    className="map-frame"
-                    title="WAO State Training HQ Google Map"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={SITE_SETTINGS.contactInfo.mapEmbedUrl}
-                  />
+              {loading || error || !settings ? (
+                <AsyncState loading={loading} error={error} onRetry={retry} />
+              ) : (
+                <>
                   <div
                     style={{
-                      padding: "0.65rem 0.85rem",
                       display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: "0.5rem",
-                      borderTop: "1px solid var(--border)",
-                      fontSize: "0.8rem",
+                      flexDirection: "column",
+                      gap: "0.55rem",
+                      fontSize: "0.9rem",
                     }}
                   >
-                    <span>
-                      <strong>Google Maps Pin:</strong>{" "}
-                      {SITE_SETTINGS.contactInfo.stateTrainingHq}
-                    </span>
-                    <a
-                      href={safeUrl(SITE_SETTINGS.contactInfo.mapQueryUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--sm btn--outline"
+                    {opts.office && (
+                      <>
+                        <div>
+                          <strong>📍 WAO State Training HQ:</strong>{" "}
+                          {info.stateTrainingHq}
+                        </div>
+                        <div>
+                          <strong>🏛️ WAO State Office:</strong>{" "}
+                          {info.stateOffice}
+                        </div>
+                        <div>
+                          <strong>📮 Correspondence Office:</strong>{" "}
+                          {info.correspondence}
+                        </div>
+                      </>
+                    )}
+                    {opts.phone && info.statePhones?.length > 0 && (
+                      <div>
+                        <strong>📞 WAO State Phone:</strong>{" "}
+                        {info.statePhones.join(", ")}
+                      </div>
+                    )}
+                    {opts.email && info.email && (
+                      <div>
+                        <strong>✉️ WAO Email:</strong> {info.email}
+                      </div>
+                    )}
+                    <div
+                      style={{
+                        fontSize: "0.82rem",
+                        color: "var(--text-muted)",
+                      }}
                     >
-                      Open Google Maps ↗
-                    </a>
+                      District-specific desk number &amp; WhatsApp contact will
+                      be added once confirmed by Khurda District Association.
+                    </div>
                   </div>
-                </div>
+
+                  {opts.maps && (
+                    <div
+                      style={{
+                        position: "relative",
+                        marginTop: "0.85rem",
+                        borderRadius: "var(--r-box)",
+                        overflow: "hidden",
+                        border: "1px solid var(--border)",
+                        background: "var(--surface-soft)",
+                      }}
+                    >
+                      <iframe
+                        className="map-frame"
+                        title="WAO State Training HQ Google Map"
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        src={info.mapEmbedUrl}
+                      />
+                      <div
+                        style={{
+                          padding: "0.65rem 0.85rem",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "0.5rem",
+                          borderTop: "1px solid var(--border)",
+                          fontSize: "0.8rem",
+                        }}
+                      >
+                        <span>
+                          <strong>Google Maps Pin:</strong>{" "}
+                          {info.stateTrainingHq}
+                        </span>
+                        <a
+                          href={safeUrl(info.mapQueryUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn--sm btn--outline"
+                        >
+                          Open Google Maps ↗
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>

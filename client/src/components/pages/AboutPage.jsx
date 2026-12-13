@@ -1,13 +1,16 @@
-import { STATS } from "../../data/siteConfig";
-import {
-  CORE_VALUES,
-  TESTIMONIALS,
-  VISION_MISSION,
-} from "../../data/aboutGovernance";
+import { getAboutContent } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 
 export default function AboutPage({ onNavigate }) {
+  const { data: about, loading, error, retry } = useAsyncData(getAboutContent);
+  const stats = about?.stats || [];
+  const visionMission = about?.visionMission || {};
+  const coreValues = about?.coreValues || [];
+  const testimonials = about?.testimonials || [];
+
   return (
     <>
       <PageHero
@@ -60,39 +63,43 @@ export default function AboutPage({ onNavigate }) {
               </div>
               <div className="card__body">
                 <h3>Athletes Number Track</h3>
-                <div className="grid grid--2" style={{ marginTop: "0.4rem" }}>
-                  {STATS.map((s) => (
-                    <div
-                      key={s.label}
-                      style={{
-                        background: "var(--surface-soft)",
-                        padding: "0.65rem",
-                        borderRadius: "var(--r-sm)",
-                        textAlign: "center",
-                      }}
-                    >
-                      <SampleBadge show={s.sample} />
-                      <strong
-                        style={{
-                          color: "var(--accent)",
-                          fontSize: "1.25rem",
-                          display: "block",
-                          marginTop: "0.2rem",
-                        }}
-                      >
-                        {s.num}
-                      </strong>
+                {loading || error ? (
+                  <AsyncState loading={loading} error={error} onRetry={retry} />
+                ) : (
+                  <div className="grid grid--2" style={{ marginTop: "0.4rem" }}>
+                    {stats.map((s) => (
                       <div
+                        key={s.id}
                         style={{
-                          fontSize: "0.74rem",
-                          color: "var(--text-muted)",
+                          background: "var(--surface-soft)",
+                          padding: "0.65rem",
+                          borderRadius: "var(--r-sm)",
+                          textAlign: "center",
                         }}
                       >
-                        {s.label}
+                        <SampleBadge show={s.sample} />
+                        <strong
+                          style={{
+                            color: "var(--accent)",
+                            fontSize: "1.25rem",
+                            display: "block",
+                            marginTop: "0.2rem",
+                          }}
+                        >
+                          {s.num}
+                        </strong>
+                        <div
+                          style={{
+                            fontSize: "0.74rem",
+                            color: "var(--text-muted)",
+                          }}
+                        >
+                          {s.label}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -136,7 +143,7 @@ export default function AboutPage({ onNavigate }) {
                   lineHeight: 1.6,
                 }}
               >
-                {VISION_MISSION.vision}
+                {visionMission.vision || ""}
               </p>
             </div>
             <div
@@ -164,7 +171,7 @@ export default function AboutPage({ onNavigate }) {
                   lineHeight: 1.6,
                 }}
               >
-                {VISION_MISSION.mission}
+                {visionMission.mission || ""}
               </p>
             </div>
           </div>
@@ -185,9 +192,9 @@ export default function AboutPage({ onNavigate }) {
             </p>
           </div>
           <div className="grid grid--4">
-            {CORE_VALUES.map((val, idx) => (
+            {coreValues.map((val, idx) => (
               <div
-                key={val.title}
+                key={val.id}
                 className="panel"
                 style={{ textAlign: "center" }}
               >
@@ -223,8 +230,8 @@ export default function AboutPage({ onNavigate }) {
             </p>
           </div>
           <div className="grid grid--3">
-            {TESTIMONIALS.map((t) => (
-              <div key={t.name} className="panel">
+            {testimonials.map((t) => (
+              <div key={t.id} className="panel">
                 <div style={{ marginBottom: "0.5rem" }}>
                   <SampleBadge show={t.sample} />
                 </div>

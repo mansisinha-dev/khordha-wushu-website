@@ -1,4 +1,6 @@
-import { MEMBERS_HIERARCHY } from "../../data/aboutGovernance";
+import { getMembersHierarchy } from "../../services/membersService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 
@@ -47,6 +49,16 @@ function MemberCard({ member, isTop = false, onSelect }) {
 }
 
 export default function MembersPage({ onOpenMember, onNavigate }) {
+  const {
+    data: hierarchy,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getMembersHierarchy);
+  const tier1 = hierarchy?.tier1 || [];
+  const tier2 = hierarchy?.tier2 || [];
+  const tier3 = hierarchy?.tier3 || [];
+
   return (
     <>
       <PageHero
@@ -62,41 +74,45 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
         style={{ backgroundImage: "url('/assets/hero-wushu.webp')" }}
       >
         <div className="container">
-          <div className="org-tree">
-            <span className="org-tier-label">Tier 1 · Executive Head</span>
-            <div className="org-apex">
-              {MEMBERS_HIERARCHY.tier1.map((m) => (
-                <MemberCard
-                  key={m.id}
-                  member={m}
-                  isTop
-                  onSelect={onOpenMember}
-                />
-              ))}
-            </div>
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : (
+            <div className="org-tree">
+              <span className="org-tier-label">Tier 1 · Executive Head</span>
+              <div className="org-apex">
+                {tier1.map((m) => (
+                  <MemberCard
+                    key={m.id}
+                    member={m}
+                    isTop
+                    onSelect={onOpenMember}
+                  />
+                ))}
+              </div>
 
-            <div className="org-stem" />
-            <span className="org-tier-label" style={{ marginBottom: 0 }}>
-              Tier 2 · Core Office Bearers
-            </span>
-            <div className="org-stem" style={{ height: "14px" }} />
-            <div className="org-row">
-              {MEMBERS_HIERARCHY.tier2.map((m) => (
-                <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
-              ))}
-            </div>
+              <div className="org-stem" />
+              <span className="org-tier-label" style={{ marginBottom: 0 }}>
+                Tier 2 · Core Office Bearers
+              </span>
+              <div className="org-stem" style={{ height: "14px" }} />
+              <div className="org-row">
+                {tier2.map((m) => (
+                  <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
+                ))}
+              </div>
 
-            <div className="org-stem" />
-            <span className="org-tier-label" style={{ marginBottom: 0 }}>
-              Tier 3 · Technical &amp; District Coordinators
-            </span>
-            <div className="org-stem" style={{ height: "14px" }} />
-            <div className="org-row">
-              {MEMBERS_HIERARCHY.tier3.map((m) => (
-                <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
-              ))}
+              <div className="org-stem" />
+              <span className="org-tier-label" style={{ marginBottom: 0 }}>
+                Tier 3 · Technical &amp; District Coordinators
+              </span>
+              <div className="org-stem" style={{ height: "14px" }} />
+              <div className="org-row">
+                {tier3.map((m) => (
+                  <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </>

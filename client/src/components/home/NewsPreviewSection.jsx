@@ -1,15 +1,19 @@
-import { NEWS_ITEMS } from "../../data/landingNewsEvents";
+import { getNewsItems } from "../../services/newsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 
 export default function NewsPreviewSection({ limit, onOpenNews, onNavigate }) {
+  const { data: news, loading, error, retry } = useAsyncData(getNewsItems, []);
+
   const items =
     limit === "0"
       ? []
       : limit === "1"
-        ? NEWS_ITEMS.slice(0, 1)
+        ? news.slice(0, 1)
         : limit === "2"
-          ? NEWS_ITEMS.slice(0, 2)
-          : NEWS_ITEMS.slice(0, 3);
+          ? news.slice(0, 2)
+          : news.slice(0, 3);
 
   return (
     <section
@@ -27,7 +31,11 @@ export default function NewsPreviewSection({ limit, onOpenNews, onNavigate }) {
           </p>
         </div>
 
-        <NewsCardsGrid items={items} onOpenNews={onOpenNews} />
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          <NewsCardsGrid items={items} onOpenNews={onOpenNews} />
+        )}
 
         <div className="section-foot">
           <a

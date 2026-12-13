@@ -1,8 +1,11 @@
-import { EVENTS_LIST } from "../../data/landingNewsEvents";
+import { getEvents } from "../../services/eventsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
 
 export default function EventsPreviewSection({ onOpenCircular, onNavigate }) {
-  const items = EVENTS_LIST.slice(0, 3);
+  const { data: events, loading, error, retry } = useAsyncData(getEvents, []);
+  const items = events.slice(0, 3);
 
   return (
     <section
@@ -20,11 +23,15 @@ export default function EventsPreviewSection({ onOpenCircular, onNavigate }) {
           </p>
         </div>
 
-        <EventCardsGrid
-          items={items}
-          onSelectEvent={(id) => onNavigate(`/events/${id}`)}
-          onOpenCircular={onOpenCircular}
-        />
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          <EventCardsGrid
+            items={items}
+            onSelectEvent={(id) => onNavigate(`/events/${id}`)}
+            onOpenCircular={onOpenCircular}
+          />
+        )}
 
         <div className="section-foot">
           <a

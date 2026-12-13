@@ -43,50 +43,143 @@ export const SITE_SETTINGS = {
 };
 
 export const NAV_PRIMARY = [
-  { label: "Home", route: "/" },
-  { label: "About Us", route: "/about" },
-  { label: "News", route: "/news" },
-  { label: "Events", route: "/events" },
-  { label: "Gallery", route: "/gallery" },
-  { label: "Achievements", route: "/achievements" },
-  { label: "Explore Dojos", route: "/dojos" },
+  { id: "nav-home", label: "Home", route: "/", visible: true, displayOrder: 1 },
+  {
+    id: "nav-about",
+    label: "About Us",
+    route: "/about",
+    visible: true,
+    displayOrder: 2,
+  },
+  {
+    id: "nav-news",
+    label: "News",
+    route: "/news",
+    visible: true,
+    displayOrder: 3,
+  },
+  {
+    id: "nav-events",
+    label: "Events",
+    route: "/events",
+    visible: true,
+    displayOrder: 4,
+  },
+  {
+    id: "nav-gallery",
+    label: "Gallery",
+    route: "/gallery",
+    visible: true,
+    displayOrder: 5,
+  },
+  {
+    id: "nav-achievements",
+    label: "Achievements",
+    route: "/achievements",
+    visible: true,
+    displayOrder: 6,
+  },
+  {
+    id: "nav-dojos",
+    label: "Explore Dojos",
+    route: "/dojos",
+    visible: true,
+    displayOrder: 7,
+  },
 ];
 
 export const NAV_MORE = [
-  { label: "Association Members", route: "/members" },
-  { label: "Official Recognitions", route: "/recognitions" },
-  { label: "FAQs", route: "/faqs" },
+  {
+    id: "nav-members",
+    label: "Association Members",
+    route: "/members",
+    visible: true,
+    displayOrder: 1,
+  },
+  {
+    id: "nav-recognitions",
+    label: "Official Recognitions",
+    route: "/recognitions",
+    visible: true,
+    displayOrder: 2,
+  },
+  {
+    id: "nav-faqs",
+    label: "FAQs",
+    route: "/faqs",
+    visible: true,
+    displayOrder: 3,
+  },
 ];
 
 export const PARTNERS = [
   {
+    id: "partner-wao",
     code: "WAO",
     name: "Wushu Association of Orissa",
     role: "State Governing Body",
     logo: "/assets/logo-wao.webp",
+    visible: true,
+    displayOrder: 1,
   },
   {
+    id: "partner-wai",
     code: "WAI",
     name: "Wushu Association of India",
     role: "National Federation",
     logo: "/assets/logo-wai.webp",
+    visible: true,
+    displayOrder: 2,
   },
 ];
 
 export const STATS = [
-  { sample: true, num: "—", label: "Active District Athletes (Pending)" },
-  { sample: true, num: "—", label: "Affiliated Dojos (Pending)" },
-  { sample: true, num: "—", label: "Certified Coaches (Pending)" },
-  { sample: true, num: "—", label: "Recorded Medals (Pending)" },
+  {
+    id: "stat-athletes",
+    sample: true,
+    num: "—",
+    label: "Active District Athletes (Pending)",
+    visible: true,
+    displayOrder: 1,
+  },
+  {
+    id: "stat-dojos",
+    sample: true,
+    num: "—",
+    label: "Affiliated Dojos (Pending)",
+    visible: true,
+    displayOrder: 2,
+  },
+  {
+    id: "stat-coaches",
+    sample: true,
+    num: "—",
+    label: "Certified Coaches (Pending)",
+    visible: true,
+    displayOrder: 3,
+  },
+  {
+    id: "stat-medals",
+    sample: true,
+    num: "—",
+    label: "Recorded Medals (Pending)",
+    visible: true,
+    displayOrder: 4,
+  },
 ];
 
 export const LANDING_SECTIONS = [
-  { id: "sec-home", label: "Home" },
-  { id: "sec-track", label: "Track Record" },
-  { id: "sec-news", label: "News" },
-  { id: "sec-events", label: "Events" },
-  { id: "sec-gallery", label: "Gallery" },
-  { id: "sec-achievements", label: "Achievements" },
-  { id: "sec-dojos", label: "Dojos" },
-  { id: "sec-governance", label: "Governance" },
+  { id: "sec-home", label: "Home", visible: true, displayOrder: 1 },
+  { id: "sec-track", label: "Track Record", visible: true, displayOrder: 2 },
+  { id: "sec-news", label: "News", visible: true, displayOrder: 3 },
+  { id: "sec-events", label: "Events", visible: true, displayOrder: 4 },
+  { id: "sec-gallery", label: "Gallery", visible: true, displayOrder: 5 },
+  {
+    id: "sec-achievements",
+    label: "Achievements",
+    visible: true,
+    displayOrder: 6,
+  },
+  { id: "sec-dojos", label: "Dojos", visible: true, displayOrder: 7 },
+  { id: "sec-governance", label: "Governance", visible: true, displayOrder: 8 },
 ];
