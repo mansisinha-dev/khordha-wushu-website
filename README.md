@@ -2,16 +2,16 @@
 
 Official web platform for **Khurda District Wushu Association** (*Odisha State HQ Hub*), affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).
 
-> **Current Milestone:** Complete Visitor-Side Portal (all 11 public pages built with modular React 19 components; Admin CMS & authenticated Express CRUD follow in the next phase).
+> **Current Milestone:** Complete Visitor-Side Portal (all 11 public pages built with modular React 19 components, async `services/`, CI checks, and hardened security/accessibility; Admin CMS & Express API endpoints follow in the next phase).
 
 ---
 
 ## 1. Architecture Overview
 
-The repository uses a clean two-folder **Client → Server → Database** separation:
+The repository uses a clean **Client → Server → Database** separation:
 
-- **`client/`** (React 19 + Vite, `http://localhost:5173`): Public-facing SPA with modular components, responsive CSS design system (warm sandstone Light mode + Dark mode), and static PRD-aligned seed data.
-- **`server/`** (Express 5 + Mongoose, `http://localhost:4000`): REST API backend holding database secrets in `.env` and exposing `/api/health` (`{"status":"ok","db":"connected"}`). React **never** connects directly to MongoDB.
+- **`client/`** (React 19 + Vite, `http://localhost:5173`): Public-facing SPA with lazy-loaded subpages, modular CSS design system (Light & Dark modes honoring `prefers-color-scheme` and `prefers-reduced-motion`), async `services/` adapters, and `sample: true` seeded placeholders.
+- **`server/`** (Express 5 + Mongoose, `http://localhost:4000`): REST API backend holding database secrets in `server/.env`, configured with CORS (`CLIENT_URL`) and `100kb` JSON body limits, and exposing `GET /api/health` (`{"status":"ok","db":"connected"}`). React **never** connects directly to MongoDB.
 
 ---
 
@@ -31,50 +31,49 @@ khordha-wushu-website/
 ├── package.json                    # Root CI orchestration (`npm run ci`)
 ├── scripts/
 │   ├── check-file-size.mjs         # Enforces <= 400 lines per source/CSS file
-│   └── check-security.mjs          # Static hygiene check (dangerous APIs, data boundaries)
+│   └── check-security.mjs          # Enforces no unsafe HTML APIs and data boundary
+├── docs/
+│   ├── CONFLICTS_LOG.md            # Open & resolved content/design confirmations
+│   ├── IMAGE_PLACEHOLDERS.md       # Asset inventory & confirmation status
+│   └── requirements/               # Finalized Data Fields & Permissions PDFs
 ├── README.md                       # Project architecture, conventions, and setup guide
 ├── client/
-│   ├── index.html                  # App entry HTML + saved/system theme bootstrap
+│   ├── index.html                  # App entry HTML + safe theme/color-scheme bootstrap
+│   ├── README.md                   # Pointer to root documentation
 │   ├── package.json                # React 19, Vite, oxlint, prettier, test scripts
 │   ├── .oxlintrc.json              # Linter configuration
 │   ├── .prettierignore             # Prettier exclusions
 │   ├── vite.config.js              # Vite configuration
-│   ├── public/assets/              # Khurda emblem, WAO/WAI logos, and Wushu photography (.webp)
-│   ├── tests/                      # Client `node:test` unit tests
+│   ├── public/assets/              # Lightweight favicon.png, logos & Wushu .webp media
+│   ├── tests/                      # Client `node:test` suites (dates, URLs, grid, data IDs)
 │   └── src/
 │       ├── main.jsx                # React root mount
 │       ├── index.css               # Modular stylesheet imports
-│       ├── App.jsx                 # Hash router, theme state, shell & modal orchestrator
+│       ├── App.jsx                 # Hash router, lazy subpages, theme, skip-link & shell
 │       ├── hooks/
-│       │   └── useDemoSettings.js  # Dev-only preview state hook
-│       ├── services/
-│       │   └── enquiryService.js   # Preview submission adapter (Milestone 2 API target)
+│       │   ├── useAsyncData.js     # Async loading / error / retry state hook
+│       │   ├── useDemoSettings.js  # Dev-only preview state hook
+│       │   └── useDocumentTitle.js # Dynamic per-route page title updater
+│       ├── services/               # Async content & submission adapters (sole importers of data/)
 │       ├── utils/
+│       │   ├── dates.js            # ISO YYYY-MM-DD parser, formatter, status & calendar math
 │       │   ├── gridClass.js        # Symmetric 1/2/3-column grid layout helper
-│       │   └── safeUrl.js          # Protocol allowlist sanitizer for external links
+│       │   ├── safeUrl.js          # HTTPS/mailto/tel allowlist & YouTube-nocookie helper
+│       │   └── storage.js          # Safe try/catch localStorage wrapper
 │       ├── data/                   # Typed seed data aligned with Khurda Data Fields spec
-│       │   ├── siteConfig.js
-│       │   ├── landingNewsEvents.js
-│       │   ├── landingShowcase.js
-│       │   └── aboutGovernance.js
-│       ├── styles/                 # Modular CSS (each file <= 400 lines)
-│       │   ├── tokens.css          # Light & dark palette tokens, buttons, pills, base typography
-│       │   ├── layout.css          # Navbar, partner strip, section dots, footer
-│       │   ├── landing.css         # Hero, live news ticker, urgent notice bar, spotlight, stats
-│       │   ├── cards.css           # Differentiated News, Event (ticket), Gallery (album), Dojo rows
-│       │   ├── calendar.css        # Interactive monthly Events Calendar & agenda list
-│       │   ├── subpages.css        # Medal archive table, 3-tier org tree, FAQs, Contact
-│       │   └── overlays.css        # Modals, preview dock, responsive breakpoints (1120/980/640px)
+│       ├── styles/                 # Modular CSS sheets (each file <= 400 lines)
 │       └── components/
-│           ├── common/             # Shared UI reused across Home & subpages
-│           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, modals/, PreviewDock)
+│           ├── common/             # Shared UI (SiteImage, AsyncState, SampleBadge, cards, 404)
+│           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, Modal, modals/)
 │           ├── home/               # Visitors' Landing Page sections
-│           └── pages/              # 10 full visitor subpages (About .. Contact)
+│           └── pages/              # 10 lazy-loaded visitor subpages (About .. Contact)
 └── server/
     ├── .env.example                # Safe environment variable template
-    ├── tests/                      # Express `node:test` integration tests
+    ├── package.json                # Express server scripts (`start`, `dev`, `test`)
+    ├── tests/                      # Express `node:test` integration tests (`health.test.js`)
     └── src/
-        ├── index.js                # Express server startup + /api/health mount
+        ├── app.js                  # Express app, CORS (CLIENT_URL), JSON limit & routes
+        ├── index.js                # Database connection & server listener startup
         ├── config/db.js            # Mongoose connection helper
         └── routes/health.js        # GET /api/health database connectivity check
 ```
@@ -85,30 +84,29 @@ khordha-wushu-website/
 
 | Route | Component | Highlights |
 |---|---|---|
-| `#/` | `VisitorsLandingPage` | Hero, Revolving News Ticker, Urgent Notice Bar, Track Record Stats, Latest News (top 3), Events & Camps (top 3), Gallery Spotlight + Albums/Video, Achievements Summary, Dojos (top 3), Governance Links |
+| `#/` | `VisitorsLandingPage` | Hero, Revolving News Ticker (Pause/Resume), Urgent Notice Bar, Track Record Stats, Latest News, Events & Camps, Gallery Spotlight + Albums/Video, Achievements Summary, Dojos, Governance |
 | `#/about` | `AboutPage` | Story, Stats Card, Vision & Mission, 4 Core Values, Community Testimonials |
 | `#/news` | `NewsPage` | Two clear segments on one page: **Announcements** + searchable **District News** |
-| `#/events` | `EventsPage` | Status/Type filters (`Event`, `Camp`, `Other Activity`), interactive Month Calendar + Agenda, `#/events/:id` **Sub Events** drill-down |
-| `#/gallery` | `GalleryPage` | Spotlight carousel, Photo Albums & Videos tabs, `#/gallery/:id` Sub-Gallery photo viewer |
+| `#/events` | `EventsPage` | Dynamic ISO-computed Status (`upcoming`, `ongoing`, `completed`) & Type filters, dynamic Month Calendar + Agenda, `#/events/:id` **Sub Events** drill-down |
+| `#/gallery` | `GalleryPage` | Spotlight carousel, Photo Albums & Videos tabs (`Video coming soon` / validated YouTube embed), `#/gallery/:id` Sub-Gallery photo viewer |
 | `#/achievements` | `AchievementsPage` | Level, Age Group, Tournament, Discipline, Individual/Team & Search filters, zero-count auto-hide summary cards, Medal Archive table |
 | `#/dojos` | `DojosPage` | Search + Area (`Bhubaneswar`, `Khordha Town`, `Jatni`, `Balugaon`) + Discipline filters + Maps links |
 | `#/members` | `MembersPage` | Interactive 3-Tier Leadership & Coaching Hierarchy Tree with profile popups |
 | `#/recognitions` | `RecognitionsPage` | Confirmed WAO & WAI affiliation cards (documents pending official upload) |
-| `#/faqs` | `FaqsPage` | Accordion FAQs + custom question submission form |
-| `#/contact` | `ContactPage` | Topic-driven inquiry form (`Get your dojo featured`, etc.), HQ office info & Google Map embed |
+| `#/faqs` | `FaqsPage` | Accordion FAQs + preview question form (preserves typed text) |
+| `#/contact` | `ContactPage` | Topic-driven preview inquiry form, HQ office info & Google Map embed |
 
 ---
 
-## 4. Coding Standards & Frontend Security
+## 4. Coding Standards, CI & Security
 
-- **Max 400 Lines Per File:** Every file in `client/src/` and `server/src/` is modularized to stay well under 400 lines.
-- **No Duplicated Card Logic:** `NewsCardsGrid` and `EventCardsGrid` under `components/common/` power both landing page previews and dedicated subpages.
-- **Linting:** Enforced via `oxlint` (`npm run lint` inside `client/`) with 0 warnings and 0 errors.
-- **Frontend Security:**
-  - Zero credentials, database strings, or secrets in `client/` (`server/.env` is strictly gitignored).
-  - Zero `dangerouslySetInnerHTML`, `innerHTML`, or dynamic code execution; all data renders via React JSX auto-escaping.
-  - External links pass through `safeUrl()` (`http:` / `https:` / `/` allowlist) and open with `rel="noopener noreferrer"`.
-  - Visitor forms include `required` and `maxLength` validation; authorization checks will be enforced server-side in Express when Admin APIs are added.
+- **One CI Command:** Run `npm run ci` from the repository root (`format:check`, `lint`, `check:size`, `check:security`, client & server `node:test`, and `vite build`).
+- **Max 400 Lines Per File:** Every `.js`, `.jsx`, and `.css` file in `client/src/` and `server/src/` stays `<= 400` lines (`npm run check:size`).
+- **Services Adapter Boundary:** Components & hooks never import `data/` directly; all data resolves asynchronously through `client/src/services/` (`npm run check:security`).
+- **Security & Privacy:**
+  - Zero credentials, database strings, or secrets in `client/` (`server/.env` stays gitignored).
+  - Zero `dangerouslySetInnerHTML`, `innerHTML`, or `eval()`.
+  - Dynamic URLs pass through `safeUrl()` (`https:`, `mailto:`, `tel:`, `/`, `#` only) and YouTube embeds through `getYouTubeEmbedUrl()` (`youtube-nocookie.com`).
 
 ---
 
@@ -127,6 +125,11 @@ npm run dev
 # Terminal 2 — React Vite Client (port 5173)
 cd client
 npm install
-npm run lint
 npm run dev
+```
+
+Run the full repository verification suite anytime from the root:
+
+```powershell
+npm run ci
 ```
