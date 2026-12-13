@@ -1,13 +1,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import express from "express";
-import healthRouter from "../src/routes/health.js";
+import app from "../src/app.js";
 
 describe("GET /api/health", () => {
   it("returns ok status and current db connection state", async (t) => {
-    const app = express();
-    app.use("/api/health", healthRouter);
-
     const server = await new Promise((resolve) => {
       const s = app.listen(0, "127.0.0.1", () => resolve(s));
     });

@@ -9,8 +9,5 @@
     "test": "npm test --prefix client && npm test --prefix server",
     "build": "npm run build --prefix client",
     "ci": "npm run format:check && npm run lint && npm run check:size && npm run check:security && npm test && npm run build"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
   }
 }
