@@ -10,10 +10,22 @@
     />
     <link rel="icon" type="image/webp" href="/assets/khurda-logo.webp" />
     <script>
-      document.documentElement.setAttribute(
-        "data-theme",
-        localStorage.getItem("kdwa_theme") || "dark"
-      );
+      (function () {
+        var theme = null;
+        try {
+          theme = window.localStorage.getItem("kdwa_theme");
+        } catch (e) {
+          theme = null;
+        }
+        if (theme !== "light" && theme !== "dark") {
+          theme =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
     </script>
   </head>
   <body>

@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { getLandingSections } from "./services/siteService";
 import { useAsyncData } from "./hooks/useAsyncData";
 import { useDemoSettings } from "./hooks/useDemoSettings";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
+import { getStorageItem, setStorageItem } from "./utils/storage";
+import AsyncState from "./components/common/AsyncState";
+import NotFoundPage from "./components/common/NotFoundPage";
 import Navbar from "./components/layout/Navbar";
 import PartnerStrip from "./components/layout/PartnerStrip";
 import Footer from "./components/layout/Footer";
@@ -9,16 +13,21 @@ import SectionDots from "./components/layout/SectionDots";
 import LandingModals from "./components/layout/LandingModals";
 import PreviewDock from "./components/layout/PreviewDock";
 import VisitorsLandingPage from "./components/home/VisitorsLandingPage";
-import AboutPage from "./components/pages/AboutPage";
-import NewsPage from "./components/pages/NewsPage";
-import EventsPage from "./components/pages/EventsPage";
-import GalleryPage from "./components/pages/GalleryPage";
-import AchievementsPage from "./components/pages/AchievementsPage";
-import DojosPage from "./components/pages/DojosPage";
-import MembersPage from "./components/pages/MembersPage";
-import RecognitionsPage from "./components/pages/RecognitionsPage";
-import FaqsPage from "./components/pages/FaqsPage";
-import ContactPage from "./components/pages/ContactPage";
+
+const AboutPage = lazy(() => import("./components/pages/AboutPage"));
+const NewsPage = lazy(() => import("./components/pages/NewsPage"));
+const EventsPage = lazy(() => import("./components/pages/EventsPage"));
+const GalleryPage = lazy(() => import("./components/pages/GalleryPage"));
+const AchievementsPage = lazy(
+  () => import("./components/pages/AchievementsPage"),
+);
+const DojosPage = lazy(() => import("./components/pages/DojosPage"));
+const MembersPage = lazy(() => import("./components/pages/MembersPage"));
+const RecognitionsPage = lazy(
+  () => import("./components/pages/RecognitionsPage"),
+);
+const FaqsPage = lazy(() => import("./components/pages/FaqsPage"));
+const ContactPage = lazy(() => import("./components/pages/ContactPage"));
 
 function readHashRoute() {
   const raw = (window.location.hash || "#/").replace(/^#/, "");
@@ -26,11 +35,21 @@ function readHashRoute() {
   return { path: `/${parts[0] || ""}`, param: parts[1] || null };
 }
 
+function getInitialTheme() {
+  const saved = getStorageItem("kdwa_theme");
+  if (saved === "light" || saved === "dark") return saved;
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: light)")?.matches
+  ) {
+    return "light";
+  }
+  return "dark";
+}
+
 export default function App() {
   const [route, setRoute] = useState(readHashRoute);
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("kdwa_theme") || "dark",
-  );
+  const [theme, setTheme] = useState(getInitialTheme);
   const { data: sections } = useAsyncData(getLandingSections, []);
   const {
     partnerPos,
@@ -43,9 +62,11 @@ export default function App() {
   } = useDemoSettings();
   const [modal, setModal] = useState(null);
 
+  useDocumentTitle(route.path);
+
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("kdwa_theme", theme);
+    setStorageItem("kdwa_theme", theme);
   }, [theme]);
 
   useEffect(() => {
@@ -70,6 +91,15 @@ export default function App() {
 
   const renderPage = () => {
     switch (route.path) {
+      case "/":
+        return (
+          <VisitorsLandingPage
+            newsLimit={newsLimit}
+            hideIntl={hideIntl}
+            setModal={setModal}
+            onNavigate={navigate}
+          />
+        );
       case "/about":
         return <AboutPage onNavigate={navigate} />;
       case "/news":
@@ -123,14 +153,7 @@ export default function App() {
       case "/contact":
         return <ContactPage onNavigate={navigate} />;
       default:
-        return (
-          <VisitorsLandingPage
-            newsLimit={newsLimit}
-            hideIntl={hideIntl}
-            setModal={setModal}
-            onNavigate={navigate}
-          />
-        );
+        return <NotFoundPage onNavigate={navigate} />;
     }
   };
 
@@ -139,6 +162,10 @@ export default function App() {
 
   return (
     <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+
       <Navbar
         activeRoute={route.path}
         theme={theme}
@@ -148,7 +175,19 @@ export default function App() {
       />
 
       {partnerPos !== "bottom" && partnerStrip}
-      <main>{renderPage()}</main>
+      <main id="main" tabIndex={-1}>
+        <Suspense
+          fallback={
+            <section className="section">
+              <div className="container">
+                <AsyncState loading loadingText="Loading page..." />
+              </div>
+            </section>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+      </main>
       <SectionDots activeRoute={route.path} sections={sections || []} />
       {partnerPos === "bottom" && partnerStrip}
 

@@ -155,7 +155,7 @@ export default function ContactPage({ onNavigate }) {
                         className="map-frame"
                         title="WAO State Training HQ Google Map"
                         loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
+                        referrerPolicy="strict-origin-when-cross-origin"
                         src={info.mapEmbedUrl}
                       />
                       <div className="map-card__bar">

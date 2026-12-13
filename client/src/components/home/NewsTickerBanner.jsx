@@ -1,8 +1,17 @@
+import { useState } from "react";
 import { getNewsFeed } from "../../services/newsService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+  );
+}
+
 export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
+  const [paused, setPaused] = useState(prefersReducedMotion);
   const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
   const announcements = feed?.announcements || [];
   const news = feed?.news || [];
@@ -56,7 +65,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
   return (
     <>
       <div
-        className="news-ticker"
+        className={`news-ticker${paused ? " news-ticker--paused" : ""}`}
         aria-label="Revolving Latest News and Notices"
       >
         <div className="container news-ticker__wrap">
@@ -69,6 +78,15 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
               {tickerItems.map((it) => renderTickerButton(it, "b"))}
             </div>
           </div>
+          <button
+            type="button"
+            className="news-ticker__toggle"
+            aria-pressed={paused}
+            aria-label={paused ? "Resume live updates" : "Pause live updates"}
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? "▶ Play" : "❚❚ Pause"}
+          </button>
         </div>
       </div>
 

@@ -13,6 +13,7 @@ export default function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
+  const moreButtonRef = useRef(null);
   const settings = navData?.settings;
   const primaryLinks = navData?.primary || [];
   const moreLinks = navData?.more || [];
@@ -23,9 +24,22 @@ export default function Navbar({
         setMoreOpen(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (moreOpen) {
+          setMoreOpen(false);
+          moreButtonRef.current?.focus();
+        }
+        if (mobileOpen) setMobileOpen(false);
+      }
+    };
     document.addEventListener("click", handleOutside);
-    return () => document.removeEventListener("click", handleOutside);
-  }, []);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [moreOpen, mobileOpen]);
 
   const handleLinkClick = (route) => {
     setMobileOpen(false);
@@ -85,6 +99,7 @@ export default function Navbar({
             className={`nav-dropdown${moreOpen ? " is-open" : ""}`}
           >
             <button
+              ref={moreButtonRef}
               type="button"
               className={`nav-link${
                 moreLinks.some((m) => m.route === activeRoute)

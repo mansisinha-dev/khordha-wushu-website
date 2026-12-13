@@ -3,7 +3,7 @@ import {
   getHighlightVideos,
 } from "../../../services/galleryService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
-import { safeUrl } from "../../../utils/safeUrl";
+import { getYouTubeEmbedUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
 import SiteImage from "../../common/SiteImage";
@@ -72,7 +72,7 @@ export function VideoModal({ id, onClose }) {
     retry,
   } = useAsyncData(getHighlightVideos, []);
   const vid = videos.find((v) => v.id === id) || videos[0];
-  const safeVideo = vid?.videoUrl ? safeUrl(vid.videoUrl, "") : "";
+  const safeVideo = vid?.videoUrl ? getYouTubeEmbedUrl(vid.videoUrl) : "";
 
   return (
     <Modal

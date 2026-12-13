@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
 import SiteImage from "../common/SiteImage";
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+  );
+}
+
 export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(prefersReducedMotion);
 
   const photos = albums.flatMap((album) =>
     album.photos.map((photo, photoIdx) => ({
@@ -15,7 +22,19 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   );
 
   useEffect(() => {
-    if (paused || photos.length < 2) return undefined;
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq?.addEventListener) return undefined;
+    const onChange = (e) => {
+      if (e.matches) setPaused(true);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion() || photos.length < 2) {
+      return undefined;
+    }
     const timer = setInterval(() => {
       setIdx((prev) => (prev + 1) % photos.length);
     }, 3200);
