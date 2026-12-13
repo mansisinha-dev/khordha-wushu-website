@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>Khurda District Wushu Association — Odisha State HQ</title>
+    <meta
+      name="description"
+      content="Official public portal of Khurda District Wushu Association (Odisha). Explore affiliated dojos, Taolu & Sanda events, camps, news, gallery, achievements, and official recognitions."
+    />
+    <link rel="icon" type="image/webp" href="/assets/khurda-logo.webp" />
+    <script>
+      document.documentElement.setAttribute(
+        "data-theme",
+        localStorage.getItem("kdwa_theme") || "dark"
+      );
+    </script>
   </head>
   <body>
     <div id="root"></div>

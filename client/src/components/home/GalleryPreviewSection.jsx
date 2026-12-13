@@ -1,0 +1,100 @@
+import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../../data/landingShowcase";
+import GallerySpotlight from "./GallerySpotlight";
+
+export default function GalleryPreviewSection({
+  onOpenPhoto,
+  onOpenVideo,
+  onNavigate,
+}) {
+  const featuredVideo = HIGHLIGHT_VIDEOS[0];
+
+  return (
+    <section
+      id="sec-gallery"
+      className="section section--alt section--bg"
+      style={{ backgroundImage: "url('/assets/hero-wushu.webp')" }}
+    >
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Visual Archive</span>
+          <h2>Championship Gallery &amp; Videos</h2>
+          <p>
+            Continuously rotating showcase, sub-galleries, and Khurda HQ
+            highlight reels.
+          </p>
+        </div>
+
+        <GallerySpotlight onOpenPhoto={onOpenPhoto} />
+
+        <div className="grid grid--3">
+          {GALLERY_ALBUMS.map((album) => (
+            <article
+              key={album.id}
+              className="card card--clickable card--gallery"
+              onClick={() => onOpenPhoto(album.id, 0)}
+            >
+              <div className="card__media">
+                <span className="pill pill--gold card__badge-tl">
+                  {album.count} Photos
+                </span>
+                <img src={album.cover} alt={album.title} loading="lazy" />
+              </div>
+              <div className="card__body">
+                <h3>{album.title}</h3>
+                <p className="card__desc">{album.subtitle}</p>
+                <div className="card__foot">
+                  <span className="btn btn--sm btn--outline">
+                    Open Sub Gallery →
+                  </span>
+                </div>
+              </div>
+            </article>
+          ))}
+
+          {featuredVideo && (
+            <article
+              className="card card--clickable card--gallery"
+              onClick={() => onOpenVideo(featuredVideo.id)}
+            >
+              <div className="card__media">
+                <span className="pill pill--crimson card__badge-tl">
+                  ▶ Video · {featuredVideo.duration}
+                </span>
+                <div className="gallery-play-center">
+                  <span>▶</span>
+                </div>
+                <img
+                  src={featuredVideo.thumb}
+                  alt={featuredVideo.title}
+                  loading="lazy"
+                />
+              </div>
+              <div className="card__body">
+                <h3>{featuredVideo.title}</h3>
+                <p className="card__desc">{featuredVideo.description}</p>
+                <div className="card__foot">
+                  <span className="btn btn--sm btn--primary">
+                    Watch Highlight ▶
+                  </span>
+                </div>
+              </div>
+            </article>
+          )}
+        </div>
+
+        <div className="section-foot">
+          <a
+            href="#/gallery"
+            className="btn btn--primary"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("/gallery");
+            }}
+          >
+            View More in Gallery →
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

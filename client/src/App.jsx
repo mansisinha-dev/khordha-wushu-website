@@ -1,122 +1,161 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from "react";
+import { LANDING_SECTIONS, SITE_SETTINGS } from "./data/siteConfig";
+import Navbar from "./components/layout/Navbar";
+import PartnerStrip from "./components/layout/PartnerStrip";
+import Footer from "./components/layout/Footer";
+import SectionDots from "./components/layout/SectionDots";
+import LandingModals from "./components/layout/LandingModals";
+import PreviewDock from "./components/layout/PreviewDock";
+import VisitorsLandingPage from "./components/home/VisitorsLandingPage";
+import AboutPage from "./components/pages/AboutPage";
+import NewsPage from "./components/pages/NewsPage";
+import EventsPage from "./components/pages/EventsPage";
+import GalleryPage from "./components/pages/GalleryPage";
+import AchievementsPage from "./components/pages/AchievementsPage";
+import DojosPage from "./components/pages/DojosPage";
+import MembersPage from "./components/pages/MembersPage";
+import RecognitionsPage from "./components/pages/RecognitionsPage";
+import FaqsPage from "./components/pages/FaqsPage";
+import ContactPage from "./components/pages/ContactPage";
 
-function App() {
-  const [count, setCount] = useState(0)
+function readHashRoute() {
+  const raw = (window.location.hash || "#/").replace(/^#/, "");
+  const parts = raw.split("/").filter(Boolean);
+  return { path: `/${parts[0] || ""}`, param: parts[1] || null };
+}
+
+export default function App() {
+  const [route, setRoute] = useState(readHashRoute);
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("kdwa_theme") || "dark"
+  );
+  const [partnerPos, setPartnerPos] = useState(SITE_SETTINGS.partnerStripPosition);
+  const [hideWhiteBar, setHideWhiteBar] = useState(false);
+  const [newsLimit, setNewsLimit] = useState("all");
+  const [hideIntl, setHideIntl] = useState(false);
+  const [modal, setModal] = useState(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("kdwa_theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    const onHashChange = () => {
+      setRoute(readHashRoute());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const navigate = useCallback((nextPath) => {
+    const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
+    window.location.hash = `#${target}`;
+    const parts = target.split("/").filter(Boolean);
+    setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
+    window.scrollTo(0, 0);
+  }, []);
+
+  const resetDemoSettings = () => {
+    setPartnerPos("top");
+    setNewsLimit("all");
+    setHideIntl(false);
+    setHideWhiteBar(false);
+  };
+
+  const renderPage = () => {
+    switch (route.path) {
+      case "/about":
+        return <AboutPage onNavigate={navigate} />;
+      case "/news":
+        return (
+          <NewsPage
+            newsLimit={newsLimit}
+            onOpenAnnouncement={(id) => setModal({ type: "announcement", id })}
+            onOpenNews={(id) => setModal({ type: "news", id })}
+            onNavigate={navigate}
+          />
+        );
+      case "/events":
+        return (
+          <EventsPage
+            subEventId={route.param}
+            onOpenCircular={(id) => setModal({ type: "circular", id })}
+            onNavigate={navigate}
+          />
+        );
+      case "/gallery":
+        return (
+          <GalleryPage
+            albumId={route.param}
+            onOpenPhoto={(albumId, photoIdx) => setModal({ type: "photo", albumId, photoIdx })}
+            onOpenVideo={(id) => setModal({ type: "video", id })}
+            onNavigate={navigate}
+          />
+        );
+      case "/achievements":
+        return <AchievementsPage hideIntl={hideIntl} onNavigate={navigate} />;
+      case "/dojos":
+        return <DojosPage onOpenDojo={(id) => setModal({ type: "dojo", id })} onNavigate={navigate} />;
+      case "/members":
+        return <MembersPage onOpenMember={(id) => setModal({ type: "member", id })} onNavigate={navigate} />;
+      case "/recognitions":
+        return <RecognitionsPage onOpenRecognition={(id) => setModal({ type: "recognition", id })} onNavigate={navigate} />;
+      case "/faqs":
+        return <FaqsPage onNavigate={navigate} />;
+      case "/contact":
+        return <ContactPage onNavigate={navigate} />;
+      default:
+        return (
+          <VisitorsLandingPage
+            newsLimit={newsLimit}
+            hideIntl={hideIntl}
+            setModal={setModal}
+            onNavigate={navigate}
+          />
+        );
+    }
+  };
+
+  const isHome = route.path === "/";
+  const partnerStrip = (
+    <PartnerStrip
+      isHome={isHome}
+      collapsed={hideWhiteBar}
+      onToggleCollapse={() => setHideWhiteBar((prev) => !prev)}
+    />
+  );
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Navbar
+        activeRoute={route.path}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+        onShare={() => setModal({ type: "share" })}
+        onNavigate={navigate}
+      />
 
-      <div className="ticks"></div>
+      {partnerPos !== "bottom" && partnerStrip}
+      <main>{renderPage()}</main>
+      <SectionDots activeRoute={route.path} sections={LANDING_SECTIONS} />
+      {partnerPos === "bottom" && partnerStrip}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <Footer onNavigate={navigate} />
+      <LandingModals modal={modal} setModal={setModal} onNavigate={navigate} />
+      <PreviewDock
+        partnerPos={partnerPos}
+        onChangePartnerPos={setPartnerPos}
+        newsLimit={newsLimit}
+        onChangeNewsLimit={setNewsLimit}
+        hideIntl={hideIntl}
+        onChangeHideIntl={setHideIntl}
+        onReset={resetDemoSettings}
+      />
     </>
-  )
+  );
 }
-
-export default App

@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../../data/landingShowcase";
+import PageHero from "../common/PageHero";
+import GallerySpotlight from "../home/GallerySpotlight";
+
+export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavigate }) {
+  const [tab, setTab] = useState("albums");
+
+  if (albumId) {
+    const album = GALLERY_ALBUMS.find((a) => a.id === albumId);
+    if (album) {
+      return (
+        <>
+          <PageHero
+            crumb="Gallery / Sub Gallery"
+            title={album.title}
+            subtitle={`${album.subtitle} · Click any photo to inspect full details.`}
+            bgImage={album.cover}
+            onNavigate={onNavigate}
+          />
+          <section className="section">
+            <div className="container">
+              <div className="toolbar" style={{ justifyContent: "flex-start" }}>
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() => onNavigate("/gallery")}
+                >
+                  ← Back to Gallery Albums
+                </button>
+              </div>
+              <div className="grid grid--2">
+                {album.photos.map((photo, idx) => (
+                  <article
+                    key={photo.id}
+                    className="card card--clickable card--gallery"
+                    onClick={() => onOpenPhoto(album.id, idx)}
+                  >
+                    <div className="card__media">
+                      <span className="pill pill--gold card__badge-tl">{photo.date}</span>
+                      <img src={photo.src} alt={photo.title} loading="lazy" />
+                    </div>
+                    <div className="card__body">
+                      <div className="card__meta"><span>{photo.event}</span></div>
+                      <h3>{photo.title}</h3>
+                      <p className="card__desc">{photo.caption}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      );
+    }
+  }
+
+  return (
+    <>
+      <PageHero
+        crumb="Gallery"
+        title="Championship Gallery & Videos"
+        subtitle="Explore tournament photo albums, event highlights, and official Khurda Wushu videos."
+        bgImage="/assets/taolu-action.webp"
+        onNavigate={onNavigate}
+      />
+
+      <section
+        className="section section--bg"
+        style={{ backgroundImage: "url('/assets/hero-wushu.webp')" }}
+      >
+        <div className="container">
+          <GallerySpotlight onOpenPhoto={onOpenPhoto} />
+
+          <div className="toolbar">
+            <button
+              type="button"
+              className={`tab-btn${tab === "albums" ? " is-active" : ""}`}
+              onClick={() => setTab("albums")}
+            >
+              📷 Photo Sub Galleries ({GALLERY_ALBUMS.length})
+            </button>
+            <button
+              type="button"
+              className={`tab-btn${tab === "videos" ? " is-active" : ""}`}
+              onClick={() => setTab("videos")}
+            >
+              🎥 Videos ({HIGHLIGHT_VIDEOS.length})
+            </button>
+          </div>
+
+          {tab === "albums" ? (
+            <div className="grid grid--2">
+              {GALLERY_ALBUMS.map((alb) => (
+                <article
+                  key={alb.id}
+                  className="card card--clickable card--gallery"
+                  onClick={() => onNavigate(`/gallery/${alb.id}`)}
+                >
+                  <div className="card__media">
+                    <span className="pill pill--gold card__badge-tl">{alb.count} Photos</span>
+                    <img src={alb.cover} alt={alb.title} loading="lazy" />
+                  </div>
+                  <div className="card__body">
+                    <h3>{alb.title}</h3>
+                    <p className="card__desc">{alb.subtitle}</p>
+                    <div className="card__foot">
+                      <span className="btn btn--sm btn--outline">Open Sub Gallery →</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid--3">
+              {HIGHLIGHT_VIDEOS.map((vid) => (
+                <article
+                  key={vid.id}
+                  className="card card--clickable card--gallery"
+                  onClick={() => onOpenVideo(vid.id)}
+                >
+                  <div className="card__media">
+                    <span className="pill pill--crimson card__badge-tl">▶ {vid.duration}</span>
+                    <div className="gallery-play-center"><span>▶</span></div>
+                    <img src={vid.thumb} alt={vid.title} loading="lazy" />
+                  </div>
+                  <div className="card__body">
+                    <div className="card__meta">
+                      <span>🎥 Highlight Video</span>
+                      <span>{vid.date}</span>
+                    </div>
+                    <h3>{vid.title}</h3>
+                    <p className="card__desc">{vid.description}</p>
+                    <div className="card__foot">
+                      <span className="btn btn--sm btn--primary">Play Video ▶</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

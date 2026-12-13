@@ -1,0 +1,59 @@
+import { PARTNERS } from "../../data/siteConfig";
+
+export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
+  const isCollapsed = !isHome && collapsed;
+
+  return (
+    <div
+      className={`partner-strip${isCollapsed ? " partner-strip--collapsed" : ""}`}
+    >
+      <div className="container partner-strip__inner">
+        <div className="partner-strip__label">
+          <span className="partner-strip__kicker">
+            Official Affiliations &amp; Sponsors
+          </span>
+          <span className="partner-strip__sub">
+            {isCollapsed
+              ? "Partner banner hidden on this page"
+              : "Khurda District Wushu · State HQ Hub"}
+          </span>
+        </div>
+
+        {!isCollapsed && (
+          <div className="partner-logos">
+            {PARTNERS.map((partner) => (
+              <span
+                key={partner.code}
+                className="partner-logo-card"
+                title={`${partner.name} — ${partner.role}`}
+              >
+                <img src={partner.logo} alt={`${partner.name} logo`} />
+              </span>
+            ))}
+          </div>
+        )}
+
+        {isHome ? (
+          <span
+            className="pill"
+            style={{
+              background: "#faf9f6",
+              color: "#525b6c",
+              borderColor: "rgba(20,24,32,0.12)",
+            }}
+          >
+            District Unit #01 · Odisha
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="partner-toggle-btn"
+            onClick={onToggleCollapse}
+          >
+            {isCollapsed ? "👁 Show Partners Strip" : "✕ Hide White Strip"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
