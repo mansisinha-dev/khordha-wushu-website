@@ -10,12 +10,12 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
       <div className="container partner-strip__inner">
         <div className="partner-strip__label">
           <span className="partner-strip__kicker">
-            Official Affiliations &amp; Sponsors
+            Official Affiliations
           </span>
           <span className="partner-strip__sub">
             {isCollapsed
-              ? "Partner banner hidden on this page"
-              : "Khurda District Wushu Association"}
+              ? "Affiliation banner hidden on this page"
+              : "Khurda District Wushu Association · Pending partner confirmations"}
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
               borderColor: "rgba(20,24,32,0.12)",
             }}
           >
-            Affiliated Bodies: WAO &amp; WAI
+            Affiliated: WAO &amp; WAI (Additional logos pending permission)
           </span>
         ) : (
           <button
