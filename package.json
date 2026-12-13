@@ -1,4 +1,15 @@
 {
+  "name": "khordha-wushu-website",
+  "private": true,
+  "scripts": {
+    "format:check": "npm run format:check --prefix client",
+    "lint": "npm run lint --prefix client",
+    "check:size": "node scripts/check-file-size.mjs",
+    "check:security": "node scripts/check-security.mjs",
+    "test": "npm test --prefix client && npm test --prefix server",
+    "build": "npm run build --prefix client",
+    "ci": "npm run format:check && npm run lint && npm run check:size && npm run check:security && npm test && npm run build"
+  },
   "devDependencies": {
     "nodemon": "^3.1.14"
   }
