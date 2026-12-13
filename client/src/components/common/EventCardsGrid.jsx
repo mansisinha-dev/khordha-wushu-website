@@ -1,4 +1,5 @@
 import EmptyState from "./EmptyState";
+import SampleBadge from "./SampleBadge";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
@@ -39,6 +40,7 @@ export default function EventCardsGrid({
           <div className="card__body">
             <div className="card__meta">
               <span className="pill pill--crimson">{ev.type}</span>
+              <SampleBadge show={ev.sample} />
               <span style={{ fontWeight: 700 }}>📅 {ev.date}</span>
             </div>
             <h3>{ev.title}</h3>

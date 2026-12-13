@@ -2,8 +2,9 @@ import { useState } from "react";
 import { SITE_SETTINGS } from "../../data/siteConfig";
 import { ANNOUNCEMENTS, EVENTS_LIST, NEWS_ITEMS } from "../../data/landingNewsEvents";
 import { DOJOS, GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../../data/landingShowcase";
-import { MEMBERS_HIERARCHY, RECOGNITIONS } from "../../data/aboutGovernance";
+import { MEMBERS_HIERARCHY } from "../../data/aboutGovernance";
 import { safeUrl } from "../../utils/safeUrl";
+import SampleBadge from "../common/SampleBadge";
 import Modal from "./Modal";
 
 export default function LandingModals({ modal, setModal, onNavigate }) {
@@ -22,6 +23,7 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
         <div className="cert-sheet" style={{ textAlign: "left" }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.65rem" }}>
             <span className="pill pill--crimson">Ref: {ann.docCode}</span>
+            <SampleBadge show={ann.sample} />
             <span className="pill">{ann.date}</span>
           </div>
           <p style={{ fontWeight: 700, marginBottom: "0.5rem" }}>{ann.text}</p>
@@ -38,7 +40,8 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
         <img src={item.image} alt={item.title} className="modal__img" />
         <div className="card__meta" style={{ marginBottom: "0.7rem" }}>
           <span className="pill pill--gold">Published: {item.date}</span>
-          <span className="pill">Khurda District Wushu HQ</span>
+          <SampleBadge show={item.sample} />
+          <span className="pill">Khurda District Wushu</span>
         </div>
         <p style={{ lineHeight: 1.65, color: "var(--text)" }}>{item.body}</p>
       </Modal>
@@ -53,6 +56,7 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
         <div className="cert-sheet" style={{ textAlign: "left" }}>
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
             <span className="pill pill--gold">{ev.circularCode}</span>
+            <SampleBadge show={ev.sample} />
             <span className="pill pill--crimson">{ev.type} · {ev.status.toUpperCase()}</span>
           </div>
           <p style={{ marginBottom: "0.45rem" }}><strong>Dates:</strong> {ev.date}</p>
@@ -119,17 +123,22 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
     const dojo = DOJOS.find((d) => d.id === modal.id) || DOJOS[0];
     return (
       <Modal isOpen eyebrow={dojo.area} title={dojo.name} onClose={close}>
-        <img src={dojo.image} alt={dojo.name} className="modal__img" />
+        <img src={dojo.image} alt={dojo.name} className="modal__img" loading="lazy" />
         <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
           {dojo.disciplines.map((x) => <span key={x} className="pill pill--crimson">{x}</span>)}
           <span className="pill pill--gold">{dojo.ageGroup}</span>
+          <SampleBadge show={dojo.sample} />
         </div>
         <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}><strong>Head Coach:</strong> {dojo.coach}</p>
         <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}><strong>Batch Timings:</strong> {dojo.timings}</p>
         <p style={{ fontSize: "0.92rem", marginBottom: "0.35rem" }}><strong>Address:</strong> {dojo.address}</p>
-        <p style={{ fontSize: "0.92rem", marginBottom: "0.95rem" }}><strong>Contact Phone:</strong> {dojo.phone}</p>
-        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-          <a href={safeUrl(dojo.mapUrl)} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--sm">📍 Open in Google Maps</a>
+        {dojo.phone && (
+          <p style={{ fontSize: "0.92rem", marginBottom: "0.95rem" }}><strong>Contact Phone:</strong> {dojo.phone}</p>
+        )}
+        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
+          {dojo.mapUrl && (
+            <a href={safeUrl(dojo.mapUrl)} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--sm">📍 Open in Google Maps</a>
+          )}
           <button type="button" className="btn btn--outline btn--sm" onClick={() => { close(); onNavigate("/contact"); }}>Inquire About Joining</button>
         </div>
       </Modal>
@@ -144,7 +153,10 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
           <div className="member-avatar" style={{ margin: 0, width: "68px", height: "68px", fontSize: "1.25rem" }}>{m.initials}</div>
           <div>
-            <div className="pill pill--gold" style={{ marginBottom: "0.35rem" }}>Tenure: {m.tenure}</div>
+            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "0.35rem" }}>
+              <span className="pill pill--gold">Tenure: {m.tenure}</span>
+              <SampleBadge show={m.sample} />
+            </div>
             <div style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>📍 {m.location}</div>
           </div>
         </div>
@@ -152,28 +164,6 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
         <div className="panel" style={{ padding: "0.85rem", background: "var(--surface-soft)" }}>
           <strong style={{ fontSize: "0.82rem", color: "var(--gold)" }}>Credentials &amp; Standing</strong>
           <p style={{ fontSize: "0.88rem", marginTop: "0.25rem" }}>{m.credentials}</p>
-        </div>
-      </Modal>
-    );
-  }
-
-  if (modal.type === "recognition") {
-    const rec = RECOGNITIONS.find((r) => r.id === modal.id) || RECOGNITIONS[0];
-    return (
-      <Modal isOpen eyebrow="Official Recognition Document" title={rec.body} onClose={close}>
-        <div className="cert-sheet">
-          <img src={SITE_SETTINGS.logo} alt="Official Seal" style={{ width: "62px", height: "62px", borderRadius: "50%", margin: "0 auto 0.65rem", border: "2px solid var(--gold-bright)" }} />
-          <div style={{ fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--gold)" }}>Certificate of Affiliation &amp; Recognition</div>
-          <h3 style={{ margin: "0.4rem 0" }}>{rec.body}</h3>
-          <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", maxWidth: "520px", margin: "0.5rem auto" }}>
-            This certifies that <strong>Khurda District Wushu Association</strong> is officially recognized as an active district governing unit in good standing.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "0.6rem", marginTop: "1rem", textAlign: "left", background: "var(--surface)", padding: "0.85rem", borderRadius: "var(--r-box)", border: "1px solid var(--border)" }}>
-            <div><span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Registration / Ref No.</span><br /><strong>{rec.regNo}</strong></div>
-            <div><span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Issued Date</span><br /><strong>{rec.issuedDate}</strong></div>
-            <div><span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Valid Until</span><br /><strong>{rec.validTill}</strong></div>
-            <div><span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Authorized Signatory</span><br /><strong>{rec.signatory}</strong></div>
-          </div>
         </div>
       </Modal>
     );

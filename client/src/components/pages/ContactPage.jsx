@@ -36,8 +36,8 @@ export default function ContactPage({ onNavigate }) {
     <>
       <PageHero
         crumb="Contact Us"
-        title="Contact Khurda District Wushu HQ"
-        subtitle="Reach association officials, ask to get your dojo featured, or locate our Kalinga Stadium headquarters."
+        title="Contact Khurda District Wushu"
+        subtitle="Reach official state channels, inquire about joining a dojo, or request to feature a training centre."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />
@@ -108,51 +108,52 @@ export default function ContactPage({ onNavigate }) {
             </div>
 
             <div className="panel">
-              <span className="eyebrow">HQ Channels</span>
-              <h2 style={{ marginBottom: "0.75rem" }}>Khurda HQ Office &amp; Map</h2>
+              <span className="eyebrow">WAO &amp; District Channels</span>
+              <h2 style={{ marginBottom: "0.75rem" }}>Official Contact &amp; Location</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", fontSize: "0.9rem" }}>
                 {opts.office && (
                   <>
                     <div>
-                      <strong>📍 Khurda HQ / Training Centre:</strong> Pumas Sports Complex, Road 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001
+                      <strong>📍 WAO State Training HQ:</strong> {SITE_SETTINGS.contactInfo.stateTrainingHq}
                     </div>
                     <div>
-                      <strong>🏛️ WAO State Office:</strong> B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001
+                      <strong>🏛️ WAO State Office:</strong> {SITE_SETTINGS.contactInfo.stateOffice}
+                    </div>
+                    <div>
+                      <strong>📮 Correspondence Office:</strong> {SITE_SETTINGS.contactInfo.correspondence}
                     </div>
                   </>
                 )}
-                {opts.phone && (
+                {opts.phone && SITE_SETTINGS.contactInfo.statePhones.length > 0 && (
                   <div>
-                    <strong>📞 Phone:</strong> +91 94370 11204 (Sample Desk · Mon–Sat, 9 AM – 6 PM)
+                    <strong>📞 WAO State Phone:</strong> {SITE_SETTINGS.contactInfo.statePhones.join(", ")}
                   </div>
                 )}
-                {opts.whatsapp && (
+                {opts.email && SITE_SETTINGS.contactInfo.email && (
                   <div>
-                    <strong>💬 WhatsApp Desk:</strong> +91 94370 11204 (Sample)
+                    <strong>✉️ WAO Email:</strong> {SITE_SETTINGS.contactInfo.email}
                   </div>
                 )}
-                {opts.email && (
-                  <div>
-                    <strong>✉️ Email:</strong> wushuodisha@gmail.com (WAO Official)
-                  </div>
-                )}
+                <div style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                  District-specific desk number &amp; WhatsApp contact will be added once confirmed by Khurda District Association.
+                </div>
               </div>
 
               {opts.maps && (
                 <div style={{ position: "relative", marginTop: "0.85rem", borderRadius: "var(--r-box)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--surface-soft)" }}>
                   <iframe
                     className="map-frame"
-                    title="Khurda District Wushu HQ Google Map"
+                    title="WAO State Training HQ Google Map"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
-                    src="https://maps.google.com/maps?q=Unit%206%20Ganga%20Nagar%20Bhubaneswar&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                    src={SITE_SETTINGS.contactInfo.mapEmbedUrl}
                   />
                   <div style={{ padding: "0.65rem 0.85rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", borderTop: "1px solid var(--border)", fontSize: "0.8rem" }}>
                     <span>
-                      <strong>Google Maps Pin:</strong> Pumas Sports Complex, Unit 6, Ganga Nagar, Bhubaneswar
+                      <strong>Google Maps Pin:</strong> {SITE_SETTINGS.contactInfo.stateTrainingHq}
                     </span>
                     <a
-                      href={safeUrl("https://maps.google.com/?q=Ganga+Nagar+Unit+6+Bhubaneswar")}
+                      href={safeUrl(SITE_SETTINGS.contactInfo.mapQueryUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn--sm btn--outline"

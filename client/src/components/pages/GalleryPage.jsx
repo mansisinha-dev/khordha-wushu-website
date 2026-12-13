@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../../data/landingShowcase";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 import GallerySpotlight from "../home/GallerySpotlight";
 
 export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavigate }) {
@@ -102,6 +103,7 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                     <img src={alb.cover} alt={alb.title} loading="lazy" />
                   </div>
                   <div className="card__body">
+                    <SampleBadge show={alb.sample} />
                     <h3>{alb.title}</h3>
                     <p className="card__desc">{alb.subtitle}</p>
                     <div className="card__foot">
@@ -127,6 +129,7 @@ export default function GalleryPage({ albumId, onOpenPhoto, onOpenVideo, onNavig
                   <div className="card__body">
                     <div className="card__meta">
                       <span>🎥 Highlight Video</span>
+                      <SampleBadge show={vid.sample} />
                       <span>{vid.date}</span>
                     </div>
                     <h3>{vid.title}</h3>

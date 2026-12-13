@@ -9,6 +9,7 @@ Follow these rules in every session for `khordha-wushu-website`:
 ## 1. Milestone & Scope Order
 - **Visitor Side First:** Build and verify all 11 public visitor pages (`Home`, `About Us`, `News`, `Events`, `Gallery`, `Achievements`, `Explore Dojos`, `Association Members`, `Official Recognitions`, `FAQs`, `Contact Us`) before starting any Admin CMS or authentication UI.
 - **No Unapproved Admin Scope:** Keep visitor routes strictly read-only until Admin APIs and role/permission middleware are implemented on Express.
+- **Honest Content Only:** Never invent people, phone numbers, registration numbers, certificates, quotes, medal counts, or news claims. Unconfirmed entries must carry `sample: true`, display a visible `"Sample content"` label, and use clear placeholders. Only display logos and affiliations confirmed by the association.
 
 ## 2. Folder & Component Architecture
 - Keep frontend (`client/`) and backend (`server/`) cleanly separated in one repository.

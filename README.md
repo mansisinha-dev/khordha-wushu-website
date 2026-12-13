@@ -29,7 +29,7 @@ khordha-wushu-website/
 │   ├── package.json                # React 19, Vite, oxlint scripts
 │   ├── .oxlintrc.json              # Linter configuration
 │   ├── vite.config.js              # Vite configuration
-│   ├── public/assets/              # Verified Khurda emblem, 10 affiliation logos, Wushu photography (.webp)
+│   ├── public/assets/              # Khurda emblem, WAO/WAI logos, and Wushu photography (.webp)
 │   └── src/
 │       ├── main.jsx                # React root mount
 │       ├── index.css               # Modular stylesheet imports
@@ -77,7 +77,7 @@ khordha-wushu-website/
 | `#/achievements` | `AchievementsPage` | Level, Age Group, Tournament, Discipline, Individual/Team & Search filters, zero-count auto-hide summary cards, Medal Archive table |
 | `#/dojos` | `DojosPage` | Search + Area (`Bhubaneswar`, `Khordha Town`, `Jatni`, `Balugaon`) + Discipline filters + Maps links |
 | `#/members` | `MembersPage` | Interactive 3-Tier Leadership & Coaching Hierarchy Tree with profile popups |
-| `#/recognitions` | `RecognitionsPage` | Verified WAO, WAI, DSO & IOA affiliation cards with official certificate modal |
+| `#/recognitions` | `RecognitionsPage` | Confirmed WAO & WAI affiliation cards (documents pending official upload) |
 | `#/faqs` | `FaqsPage` | Accordion FAQs + custom question submission form |
 | `#/contact` | `ContactPage` | Topic-driven inquiry form (`Get your dojo featured`, etc.), HQ office info & Google Map embed |
 

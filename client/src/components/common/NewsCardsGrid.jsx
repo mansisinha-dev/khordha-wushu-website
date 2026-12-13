@@ -1,4 +1,5 @@
 import EmptyState from "./EmptyState";
+import SampleBadge from "./SampleBadge";
 import { getGridClass } from "../../utils/gridClass";
 
 export default function NewsCardsGrid({ items, onOpenNews }) {
@@ -31,6 +32,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
           <div className="card__body">
             <div className="card__meta">
               <span>📅 {item.date}</span>
+              <SampleBadge show={item.sample} />
             </div>
             <h3>{item.title}</h3>
             <p className="card__desc">{item.summary}</p>

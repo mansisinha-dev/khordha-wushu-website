@@ -27,13 +27,13 @@ export default function GovernanceSection({ onNavigate }) {
           </div>
 
           <div className="panel" style={{ textAlign: "center" }}>
-            <span className="eyebrow">Verified Standing</span>
+            <span className="eyebrow">Affiliations</span>
             <h3>Official Recognitions</h3>
             <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: "0.5rem 0 1rem" }}>
-              Inspect WAO, WAI &amp; District Sports Office recognition documents.
+              View confirmed WAO and WAI affiliation details for Khurda District.
             </p>
             <a {...linkAction("/recognitions")} className="btn btn--sm btn--outline">
-              View Documents →
+              View Affiliations →
             </a>
           </div>
 

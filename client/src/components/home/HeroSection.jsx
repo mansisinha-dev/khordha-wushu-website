@@ -9,7 +9,7 @@ export default function HeroSection({ onNavigate }) {
     >
       <div className="container home-hero__box fade-in">
         <div className="home-hero__pill">
-          ★ {SITE_SETTINGS.hqBadge} · Affiliated to WAO &amp; WAI
+          ★ {SITE_SETTINGS.districtName} · {SITE_SETTINGS.hqBadge}
         </div>
         <h1>{SITE_SETTINGS.tagline}</h1>
         <p className="home-hero__desc">{SITE_SETTINGS.heroSummary}</p>

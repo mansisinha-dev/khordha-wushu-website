@@ -3,6 +3,7 @@ import { ACHIEVEMENTS } from "../../data/landingShowcase";
 import { getGridClass } from "../../utils/gridClass";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 
 const AGE_GROUPS = ["Junior", "Sub-Junior", "Senior"];
 const CATEGORIES = ["all", "Individual", "Team"];
@@ -43,7 +44,10 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
   const rows = ACHIEVEMENTS.filter((a) => matchesBase(a, false));
 
   const levelSummaries = ["International", "National", "State"]
-    .map((lvl) => ({ lvl, count: rows.filter((r) => r.level === lvl).length }))
+    .map((lvl) => {
+      const matched = rows.filter((r) => r.level === lvl);
+      return { lvl, count: matched.length, hasSample: matched.some((r) => r.sample) };
+    })
     .filter((x) => x.count > 0);
 
   return (
@@ -115,9 +119,14 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
             <div className={getGridClass(levelSummaries.length)} style={{ marginBottom: "1.4rem" }}>
               {levelSummaries.map((item) => (
                 <div key={item.lvl} className="stat-card" style={{ borderColor: "var(--gold-bright)" }}>
-                  <span className="pill pill--gold" style={{ marginBottom: "0.4rem" }}>{item.lvl} Level</span>
-                  <div className="stat-card__num">{item.count}</div>
-                  <div className="stat-card__label">Athletes &amp; Team Medals</div>
+                  <div style={{ display: "flex", gap: "0.35rem", justifyContent: "center", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+                    <span className="pill pill--gold">{item.lvl} Level</span>
+                    <SampleBadge show={item.hasSample} />
+                  </div>
+                  <div className="stat-card__num">{item.hasSample ? "—" : item.count}</div>
+                  <div className="stat-card__label">
+                    {item.hasSample ? "Sample Records Pending" : "Athletes & Team Medals"}
+                  </div>
                 </div>
               ))}
             </div>

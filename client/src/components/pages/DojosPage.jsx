@@ -3,6 +3,7 @@ import { DOJOS } from "../../data/landingShowcase";
 import { safeUrl } from "../../utils/safeUrl";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 
 const AREAS = ["all", "Bhubaneswar", "Khordha Town", "Jatni", "Balugaon"];
 const DISCIPLINES = ["all", "Taolu", "Sanda"];
@@ -84,6 +85,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                       {dojo.disciplines.map((disc) => (
                         <span key={disc} className="pill pill--crimson">{disc}</span>
                       ))}
+                      <SampleBadge show={dojo.sample} />
                     </div>
                     <h3>{dojo.name}</h3>
                     <div className="dojo-row__meta">
@@ -93,14 +95,16 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                     </div>
                   </div>
                   <div className="dojo-row__actions">
-                    <a
-                      href={safeUrl(dojo.mapUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--sm btn--outline"
-                    >
-                      Map
-                    </a>
+                    {dojo.mapUrl && (
+                      <a
+                        href={safeUrl(dojo.mapUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn--sm btn--outline"
+                      >
+                        Map
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="btn btn--sm btn--primary"

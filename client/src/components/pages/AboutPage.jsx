@@ -1,6 +1,7 @@
 import { STATS } from "../../data/siteConfig";
 import { CORE_VALUES, TESTIMONIALS, VISION_MISSION } from "../../data/aboutGovernance";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 
 export default function AboutPage({ onNavigate }) {
   return (
@@ -19,23 +20,24 @@ export default function AboutPage({ onNavigate }) {
               <span className="eyebrow">Our Story</span>
               <h2 style={{ marginBottom: "0.65rem" }}>Leading Odisha&apos;s Wushu Movement From Khurda HQ</h2>
               <p style={{ color: "var(--text-muted)", fontSize: "0.95rem", marginBottom: "0.75rem" }}>
-                Operating under the <strong>Wushu Association of Orissa (WAO)</strong>—established in <strong>1992</strong> (Reg. No. 3951–627 of 1991–92) and aligned with the <strong>Wushu Association of India (WAI)</strong>—Khurda serves as Odisha&apos;s flagship training and championship hub across Bhubaneswar city, Khordha Town, Jatni, and Balugaon.
+                Affiliated to the <strong>Wushu Association of Orissa (WAO)</strong> and aligned with the <strong>Wushu Association of India (WAI)</strong>, Khurda District Wushu Association promotes structured Taolu &amp; Sanda training across Bhubaneswar, Khordha Town, Jatni, and Balugaon.
               </p>
               <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
-                From first-time Sub-Junior learners mastering basic stances at Pumas Sports Complex to Senior athletes competing on national Sanda leitai platforms, every affiliated dojo upholds verified WAO &amp; WAI safety and technical standards.
+                From Sub-Junior beginners learning foundational stances to senior competitors preparing for state selection, affiliated training units follow WAO &amp; WAI safety and technical standards.
               </p>
             </div>
 
             <div className="card">
               <div className="card__media">
-                <img src="/assets/taolu-action.webp" alt="Khurda Wushu Training Session" />
+                <img src="/assets/taolu-action.webp" alt="Khurda Wushu Training Session" loading="lazy" />
               </div>
               <div className="card__body">
                 <h3>Athletes Number Track</h3>
                 <div className="grid grid--2" style={{ marginTop: "0.4rem" }}>
                   {STATS.map((s) => (
                     <div key={s.label} style={{ background: "var(--surface-soft)", padding: "0.65rem", borderRadius: "var(--r-sm)", textAlign: "center" }}>
-                      <strong style={{ color: "var(--accent)", fontSize: "1.25rem" }}>{s.num}</strong>
+                      <SampleBadge show={s.sample} />
+                      <strong style={{ color: "var(--accent)", fontSize: "1.25rem", display: "block", marginTop: "0.2rem" }}>{s.num}</strong>
                       <div style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>{s.label}</div>
                     </div>
                   ))}
@@ -51,16 +53,22 @@ export default function AboutPage({ onNavigate }) {
           <div className="section-head">
             <span className="eyebrow">Purpose &amp; Direction</span>
             <h2>Vision &amp; Mission</h2>
-            <p>Guided by WAO&apos;s state-level sporting mandate since 1992 for Khurda District.</p>
+            <p>Affiliated with WAO &amp; WAI for Wushu development across Khurda District.</p>
           </div>
           <div className="grid grid--2">
             <div className="panel" style={{ borderLeft: "4px solid var(--gold-bright)" }}>
-              <span className="pill pill--gold" style={{ alignSelf: "flex-start", marginBottom: "0.55rem" }}>Our Vision</span>
-              <h3 style={{ marginBottom: "0.45rem" }}>Odisha&apos;s Flagship Wushu Hub</h3>
+              <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.55rem", flexWrap: "wrap" }}>
+                <span className="pill pill--gold">Our Vision</span>
+                <SampleBadge show />
+              </div>
+              <h3 style={{ marginBottom: "0.45rem" }}>District Wushu Vision</h3>
               <p style={{ fontSize: "0.94rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{VISION_MISSION.vision}</p>
             </div>
             <div className="panel" style={{ borderLeft: "4px solid var(--accent)" }}>
-              <span className="pill pill--crimson" style={{ alignSelf: "flex-start", marginBottom: "0.55rem" }}>Our Mission</span>
+              <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.55rem", flexWrap: "wrap" }}>
+                <span className="pill pill--crimson">Our Mission</span>
+                <SampleBadge show />
+              </div>
               <h3 style={{ marginBottom: "0.45rem" }}>Athletes, Coaches &amp; Officials</h3>
               <p style={{ fontSize: "0.94rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{VISION_MISSION.mission}</p>
             </div>
@@ -97,6 +105,9 @@ export default function AboutPage({ onNavigate }) {
           <div className="grid grid--3">
             {TESTIMONIALS.map((t) => (
               <div key={t.name} className="panel">
+                <div style={{ marginBottom: "0.5rem" }}>
+                  <SampleBadge show={t.sample} />
+                </div>
                 <p style={{ fontSize: "0.93rem", fontStyle: "italic", marginBottom: "0.9rem" }}>&ldquo;{t.quote}&rdquo;</p>
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: "0.65rem", marginTop: "auto" }}>
                   <strong style={{ fontSize: "0.9rem" }}>{t.name}</strong>

@@ -80,10 +80,9 @@ export default function Footer({ onNavigate }) {
 
         <div className="footer__bottom">
           <span>
-            © 2026 Khurda District Wushu Association · Gate 4, Kalinga Stadium,
-            Bhubaneswar, Odisha
+            © 2026 {SITE_SETTINGS.districtName} · {SITE_SETTINGS.contactInfo.footerLocation}
           </span>
-          <span>Khurda State HQ Hub · Visitors Landing Page</span>
+          <span>Affiliated to WAO &amp; WAI · Public Portal</span>
         </div>
       </div>
     </footer>

@@ -15,7 +15,7 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
           <span className="partner-strip__sub">
             {isCollapsed
               ? "Partner banner hidden on this page"
-              : "Khurda District Wushu · State HQ Hub"}
+              : "Khurda District Wushu Association"}
           </span>
         </div>
 
@@ -42,7 +42,7 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
               borderColor: "rgba(20,24,32,0.12)",
             }}
           >
-            District Unit #01 · Odisha
+            Affiliated Bodies: WAO &amp; WAI
           </span>
         ) : (
           <button

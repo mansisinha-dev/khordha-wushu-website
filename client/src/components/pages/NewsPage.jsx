@@ -4,6 +4,7 @@ import { getGridClass } from "../../utils/gridClass";
 import EmptyState from "../common/EmptyState";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 import NewsTickerBanner from "../home/NewsTickerBanner";
 
 export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, onNavigate }) {
@@ -57,6 +58,7 @@ export default function NewsPage({ newsLimit, onOpenAnnouncement, onOpenNews, on
                 >
                   <div className="card__meta" style={{ marginBottom: "0.5rem" }}>
                     <span className="pill pill--crimson">{ann.badge}</span>
+                    <SampleBadge show={ann.sample} />
                     <span className="pill pill--gold">{ann.docCode}</span>
                   </div>
                   <h3 style={{ marginBottom: "0.4rem" }}>{ann.docTitle}</h3>

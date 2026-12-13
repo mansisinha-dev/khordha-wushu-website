@@ -104,7 +104,7 @@ export default function App() {
       case "/members":
         return <MembersPage onOpenMember={(id) => setModal({ type: "member", id })} onNavigate={navigate} />;
       case "/recognitions":
-        return <RecognitionsPage onOpenRecognition={(id) => setModal({ type: "recognition", id })} onNavigate={navigate} />;
+        return <RecognitionsPage onNavigate={navigate} />;
       case "/faqs":
         return <FaqsPage onNavigate={navigate} />;
       case "/contact":

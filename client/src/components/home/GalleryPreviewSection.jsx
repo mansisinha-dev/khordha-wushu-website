@@ -1,4 +1,5 @@
 import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../../data/landingShowcase";
+import SampleBadge from "../common/SampleBadge";
 import GallerySpotlight from "./GallerySpotlight";
 
 export default function GalleryPreviewSection({
@@ -40,6 +41,7 @@ export default function GalleryPreviewSection({
                 <img src={album.cover} alt={album.title} loading="lazy" />
               </div>
               <div className="card__body">
+                <SampleBadge show={album.sample} />
                 <h3>{album.title}</h3>
                 <p className="card__desc">{album.subtitle}</p>
                 <div className="card__foot">
@@ -70,6 +72,7 @@ export default function GalleryPreviewSection({
                 />
               </div>
               <div className="card__body">
+                <SampleBadge show={featuredVideo.sample} />
                 <h3>{featuredVideo.title}</h3>
                 <p className="card__desc">{featuredVideo.description}</p>
                 <div className="card__foot">

@@ -318,3 +318,11 @@ p {
   border-color: transparent;
   color: var(--success);
 }
+
+.pill--sample {
+  background: rgba(100, 116, 139, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+

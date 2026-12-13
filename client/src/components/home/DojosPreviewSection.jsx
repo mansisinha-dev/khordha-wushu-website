@@ -1,4 +1,5 @@
 import { DOJOS } from "../../data/landingShowcase";
+import SampleBadge from "../common/SampleBadge";
 
 export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
   const dojosSlice = DOJOS.slice(0, 3);
@@ -14,8 +15,8 @@ export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
           <span className="eyebrow">Training Centres</span>
           <h2>Explore Affiliated Dojos in Khurda</h2>
           <p>
-            Find verified Taolu and Sanda centres across Bhubaneswar, Khordha
-            Town, Jatni, and Balugaon.
+            District Taolu and Sanda centres across Bhubaneswar, Khordha Town,
+            Jatni, and Balugaon.
           </p>
         </div>
 
@@ -43,12 +44,13 @@ export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
                       {disc}
                     </span>
                   ))}
+                  <SampleBadge show={dojo.sample} />
                 </div>
                 <h3>{dojo.name}</h3>
                 <div className="dojo-row__meta">
                   <span>🥋 {dojo.coach}</span>
                   <span>🕒 {dojo.timings}</span>
-                  <span>📞 {dojo.phone}</span>
+                  {dojo.phone && <span>📞 {dojo.phone}</span>}
                 </div>
               </div>
               <div className="dojo-row__actions">

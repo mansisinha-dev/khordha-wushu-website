@@ -1,10 +1,6 @@
 import { ACHIEVEMENTS } from "../../data/landingShowcase";
-
-function getGridClass(count) {
-  if (count === 1) return "grid grid--1";
-  if (count === 2 || count === 4) return "grid grid--2";
-  return "grid grid--3";
-}
+import { getGridClass } from "../../utils/gridClass";
+import SampleBadge from "../common/SampleBadge";
 
 export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
   const rows = hideIntl
@@ -12,10 +8,14 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
     : ACHIEVEMENTS;
 
   const levels = ["International", "National", "State"]
-    .map((level) => ({
-      level,
-      count: rows.filter((r) => r.level === level).length,
-    }))
+    .map((level) => {
+      const matched = rows.filter((r) => r.level === level);
+      return {
+        level,
+        count: matched.length,
+        hasSample: matched.some((r) => r.sample),
+      };
+    })
     .filter((entry) => entry.count > 0);
 
   return (
@@ -29,8 +29,8 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
           <span className="eyebrow">Podium Track Record</span>
           <h2>District Achievements</h2>
           <p>
-            State, National, and International medals won by Khurda athletes
-            and squads.
+            State, National, and International achievement slots for Khurda
+            athletes and squads.
           </p>
         </div>
 
@@ -42,11 +42,14 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
                 className="stat-card"
                 style={{ borderColor: "var(--gold-bright)" }}
               >
-                <span className="pill pill--gold" style={{ marginBottom: "0.4rem" }}>
-                  {item.level} Level
-                </span>
-                <div className="stat-card__num">{item.count}</div>
-                <div className="stat-card__label">Athletes &amp; Team Medals</div>
+                <div style={{ display: "flex", gap: "0.35rem", justifyContent: "center", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+                  <span className="pill pill--gold">{item.level} Level</span>
+                  <SampleBadge show={item.hasSample} />
+                </div>
+                <div className="stat-card__num">{item.hasSample ? "—" : item.count}</div>
+                <div className="stat-card__label">
+                  {item.hasSample ? "Sample Records Pending Confirmation" : "Athletes & Team Medals"}
+                </div>
               </div>
             ))}
           </div>

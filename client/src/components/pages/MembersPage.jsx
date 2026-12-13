@@ -1,5 +1,6 @@
 import { MEMBERS_HIERARCHY } from "../../data/aboutGovernance";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
 
 function MemberCard({ member, isTop = false, onSelect }) {
   return (
@@ -9,7 +10,10 @@ function MemberCard({ member, isTop = false, onSelect }) {
     >
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>
-        <span className="pill pill--gold">{member.tenure}</span>
+        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <SampleBadge show={member.sample} />
+          <span className="pill pill--gold">{member.tenure}</span>
+        </div>
       </div>
       <div>
         <div className="member-node__role">{member.role}</div>
