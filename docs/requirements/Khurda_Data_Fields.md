@@ -1,7 +1,7 @@
-# Homework: Data Fields â€” Khurda District Wushu Association Website
+# Homework: Data Fields — Khurda District Wushu Association Website
 
 **District:** Khurda (Odisha State HQ Hub)  
-**Target Discussion:** Thursday 10 December 2026, 9:30 PM Â· Google Meet  
+**Target Discussion:** Thursday 10 December 2026, 9:30 PM · Google Meet  
 **Based on:** Khurda District Wushu Association Design (`index.html`) + Requirements v0.1
 
 ---
@@ -28,7 +28,7 @@
 
 ### 1. Global / Site-Wide Chrome & District Settings *(Appears on Every Page)*
 
-#### Global â†’ Navbar & District Identity â†’ One
+#### Global → Navbar & District Identity → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -42,17 +42,17 @@
 | Enable Light/Dark Visitor Toggle (`?`) | Yes/No | Yes | Yes |
 | Enable Share Website Button (`?`) | Yes/No | Yes | Yes |
 
-#### Global â†’ Official Affiliations & Sponsors ("White Part" Settings) â†’ One
+#### Global → Official Affiliations & Sponsors ("White Part" Settings) → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Strip Kicker Heading | Text | Yes | Official Affiliations & Sponsors |
-| Strip Subheading | Text | No | Khurda District Wushu Â· State HQ Hub |
+| Strip Subheading | Text | No | Khurda District Wushu · State HQ Hub |
 | Strip Position on Site | Choice: Top / Bottom / Hidden | Yes | Top |
-| Show Right-Side District Tag on Home (`?`) | Text | No | District Unit #01 Â· Odisha |
+| Show Right-Side District Tag on Home (`?`) | Text | No | District Unit #01 · Odisha |
 | Allow Visitors to Hide/Show Strip on Subpages (`?`) | Yes/No | Yes | Yes |
 
-#### Global â†’ Official Affiliations & Sponsors ("White Part" Logos) â†’ Many
+#### Global → Official Affiliations & Sponsors ("White Part" Logos) → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -61,30 +61,30 @@
 | Logo Image | Image | Yes | logo-wao.webp |
 | Website Link (`?`) | Link | No | https://www.wushuodisha.com |
 
-#### Global â†’ Footer â†’ One
+#### Global → Footer → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Footer Summary Line | Long text | Yes | Promoting disciplined Taolu & Sanda Wushu across Bhubaneswar, Khordha Town, Jatni, and Balugaon. |
 | Footer Office Line | Text | Yes | Pumas Sports Complex, Road 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha |
-| Copyright Text | Text | Yes | Â© 2026 Khurda District Wushu Association |
+| Copyright Text | Text | Yes | © 2026 Khurda District Wushu Association |
 
 ---
 
 ### 2. Home Page *(Summary of Sections; Most Lists Pull Automatically from Dedicated Pages)*
 
-#### Home â†’ Hero Section â†’ One
+#### Home → Hero Section → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
-| HQ / Affiliation Pill Text | Text | No | Odisha State HQ Hub Â· Affiliated to WAO & WAI |
+| HQ / Affiliation Pill Text | Text | No | Odisha State HQ Hub · Affiliated to WAO & WAI |
 | Main Tagline / Headline | Text | Yes | Forging Odisha's Champions in Taolu & Sanda |
-| Short Association Intro (2â€“3 lines) | Long text | Yes | Affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI), Wushu Association of Khurda serves as Odisha's State HQ hub... |
+| Short Association Intro (2–3 lines) | Long text | Yes | Affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI), Wushu Association of Khurda serves as Odisha's State HQ hub... |
 | Hero Background Image | Image | Yes | hero-wushu.webp |
 
-#### Home â†’ Revolving Live Updates Ticker & Urgent Notice Bar â†’ One *(Display Controls)*
+#### Home → Revolving Live Updates Ticker & Urgent Notice Bar → One *(Display Controls)*
 
-> *(Individual notices and news stories come from **News & Announcements Page â†’ Segment 1 & Segment 2** below.)*
+> *(Individual notices and news stories come from **News & Announcements Page → Segment 1 & Segment 2** below.)*
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -92,7 +92,7 @@
 | Ticker Label | Text | Yes | Live Updates |
 | Show Urgent Notice Bar (`?`) | Yes/No | Yes | Yes |
 
-#### Home â†’ Athletes Number Track â†’ Many *(Shared with About Us Page)*
+#### Home → Athletes Number Track → Many *(Shared with About Us Page)*
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -100,7 +100,7 @@
 | Stat Label | Text | Yes | Active District Athletes |
 | Auto-Count Affiliated Dojos Instead (`?`) | Yes/No | No | No |
 
-#### Home â†’ Section Summary Headers (News, Events, Gallery, Achievements, Dojos) â†’ One *(Per Section?)*
+#### Home → Section Summary Headers (News, Events, Gallery, Achievements, Dojos) → One *(Per Section?)*
 
 > *(The Top 3 News, Top 3 Events, Gallery Spotlight, Achievements Counters, and Top 3 Dojos pull automatically from their own pages below. Ask in Thursday's meeting whether admins should also edit each Home section's title/subtitle or keep them fixed.)*
 
@@ -115,7 +115,7 @@
 
 ### 3. About Us Page
 
-#### About Us â†’ Page Hero Banner â†’ One
+#### About Us → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -123,7 +123,7 @@
 | Page Subtitle | Text | Yes | Odisha's state-capital Wushu headquarters advancing Taolu and Sanda excellence across every block. |
 | Banner Background Image | Image | Yes | hero-wushu.webp |
 
-#### About Us â†’ Our Story â†’ One
+#### About Us → Our Story → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -131,37 +131,37 @@
 | Story Paragraph(s) | Long text | Yes | Operating under the Wushu Association of Orissa (WAO) and aligned with WAI, Wushu Association of Khurda coordinates 18 affiliated dojos... |
 | Feature Photo | Image | Yes | taolu-action.webp |
 
-> *(Note: **Athletes Number Track** on About Us displays the same metrics defined under Home â†’ Athletes Number Track.)*
+> *(Note: **Athletes Number Track** on About Us displays the same metrics defined under Home → Athletes Number Track.)*
 
-#### About Us â†’ Vision & Mission â†’ One
+#### About Us → Vision & Mission → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Vision Heading | Text | Yes | Odisha's Flagship Wushu Hub |
-| Vision Statement | Long text | Yes | To establish Khurda as Odisha's benchmark Wushu headquartersâ€”building an inclusive grassroots-to-podium pathway across Bhubaneswar, Khordha Town, Jatni, and Balugaon. |
+| Vision Statement | Long text | Yes | To establish Khurda as Odisha's benchmark Wushu headquarters—building an inclusive grassroots-to-podium pathway across Bhubaneswar, Khordha Town, Jatni, and Balugaon. |
 | Mission Heading | Text | Yes | Athletes, Coaches & Officials |
-| Mission Statement | Long text | Yes | Operating under the Wushu Association of Orissa (est. 1992, Reg. No. 3951â€“627 of 1991â€“92), our mission is to nurture athletes, coaches, and accredited referees through safe Taolu & Sanda training. |
+| Mission Statement | Long text | Yes | Operating under the Wushu Association of Orissa (est. 1992, Reg. No. 3951–627 of 1991–92), our mission is to nurture athletes, coaches, and accredited referees through safe Taolu & Sanda training. |
 
-#### About Us â†’ Our Core Values â†’ Many
+#### About Us → Our Core Values → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Value Title | Text | Yes | Wude (Martial Virtue) |
 | Value Description | Long text | Yes | Respect for coaches, opponents, and rules comes before every medal or belt. |
 
-#### About Us â†’ Testimonials â†’ Many
+#### About Us → Testimonials → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Person Name | Text | Yes | Sujata Nayak |
-| Role / Context | Text | Yes | Parent of Junior Taolu Medalist Â· Sahid Nagar |
+| Role / Context | Text | Yes | Parent of Junior Taolu Medalist · Sahid Nagar |
 | Quote | Long text | Yes | Finding a verified, WAO-affiliated dojo with safe mats and disciplined coaches gave us complete confidence. |
 
 ---
 
 ### 4. News & Announcements Page *(2 Distinct Segments on Same Page)*
 
-#### News & Announcements â†’ Page Hero Banner â†’ One
+#### News & Announcements → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -169,20 +169,20 @@
 | Page Subtitle | Text | Yes | Official notices, circulars, and tournament news from Khurda Wushu HQ. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### News & Announcements â†’ Segment 1: Announcements â†’ Many
+#### News & Announcements → Segment 1: Announcements → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Badge Label | Text | Yes | Urgent Notice |
 | Reference / Circular Code | Text | No | KDWA/CIR/2026-14 |
-| Notice Title | Text | Yes | Official Circular â€” 24th Khurda District Championship & Winter Camp |
+| Notice Title | Text | Yes | Official Circular — 24th Khurda District Championship & Winter Camp |
 | Short Ticker / Summary Line | Text | Yes | Entries open for 24th Khurda District Annual Wushu Championship & Winter Coaching Camp (Closes Dec 20, 2026). |
 | Notice Date | Date | Yes | 08 December 2026 |
 | Full Notice Details | Long text | Yes | All 18 affiliated dojos in Khurda district must submit Sub-Junior, Junior, and Senior athlete entry lists before Dec 20, 2026... |
 | Pin to Top Urgent Notice Bar (`?`) | Yes/No | No | Yes |
 | Show in Revolving Live Ticker (`?`) | Yes/No | No | Yes |
 
-#### News & Announcements â†’ Segment 2: District News â†’ Many
+#### News & Announcements → Segment 2: District News → Many
 
 > *(Note: Per design rules, there is **no News Category** field.)*
 
@@ -199,7 +199,7 @@
 
 ### 5. Events Page *(Events, Camps & Other Activities + Sub Events + Calendar)*
 
-#### Events â†’ Page Hero Banner â†’ One
+#### Events → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -207,9 +207,9 @@
 | Page Subtitle | Text | Yes | Track Past, Current, and Upcoming Khurda Wushu championships, camps, and community displays. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### Events â†’ Events, Camps & Other Activities Cards â†’ Many
+#### Events → Events, Camps & Other Activities Cards → Many
 
-> *(Note: Activity Type excludes Trials and Workshops per agreed scope. Status could be selected by admin or auto-calculated from Start/End Dates â€” marked `?`.)*
+> *(Note: Activity Type excludes Trials and Workshops per agreed scope. Status could be selected by admin or auto-calculated from Start/End Dates — marked `?`.)*
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -218,7 +218,7 @@
 | Status (`?`) | Choice: Upcoming / Current / Past | Yes | Upcoming |
 | Start Date | Date | Yes | 26 December 2026 |
 | End Date | Date | No | 28 December 2026 |
-| Display Date Label (`?`) | Text | No | Dec 26â€“28, 2026 |
+| Display Date Label (`?`) | Text | No | Dec 26–28, 2026 |
 | Venue | Text | Yes | Kalinga Stadium Indoor Hall, Bhubaneswar |
 | Cover Image | Image | Yes | hero-wushu.webp |
 | Short Summary | Long text | Yes | Flagship district championship featuring Sub-Junior, Junior, and Senior Taolu & Sanda bouts for State selection. |
@@ -226,23 +226,23 @@
 | Circular Rules / Notes | Long text | No | Weigh-in for Sanda begins Dec 26 at 7:30 AM. Carry valid age proof, medical fitness certificate, and WAO registration ID. |
 | Circular PDF / File (`?`) | Link | No | https://cdn.example.com/circulars/24th-khurda-championship.pdf |
 
-#### Events â†’ Sub Events (Inside an Event) â†’ Many
+#### Events → Sub Events (Inside an Event) → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Parent Event | Choice: *(Pick from Events list)* | Yes | 24th Khurda District Annual Wushu Championship |
 | Sub Event Name | Text | Yes | Sub-Junior Taolu (Barehand & Short Weapon) |
-| Division / Eligibility | Text | Yes | Boys & Girls Â· Under 14 |
-| Schedule Time | Text | Yes | Dec 26 Â· 9:30 AM â€“ 1:00 PM |
+| Division / Eligibility | Text | Yes | Boys & Girls · Under 14 |
+| Schedule Time | Text | Yes | Dec 26 · 9:30 AM – 1:00 PM |
 | Mat / Ring Location | Text | No | Mat A & B |
 
-> *(Note: **Upcoming Events Calendar** automatically plots Events on their **Start Date** â€” no separate form needed.)*
+> *(Note: **Upcoming Events Calendar** automatically plots Events on their **Start Date** — no separate form needed.)*
 
 ---
 
 ### 6. Gallery Page *(Spotlight Carousel + Sub Galleries + Photos + Videos)*
 
-#### Gallery â†’ Page Hero Banner â†’ One
+#### Gallery → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -250,7 +250,7 @@
 | Page Subtitle | Text | Yes | Explore tournament photo albums, event highlights, and official Khurda Wushu videos. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### Gallery â†’ Photo Albums (Sub Galleries) â†’ Many
+#### Gallery → Photo Albums (Sub Galleries) → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -258,7 +258,7 @@
 | Album Subtitle | Text | No | 18-Medal Triumph by Team Khurda |
 | Cover Image | Image | Yes | taolu-action.webp |
 
-#### Gallery â†’ Photos (Inside a Sub Gallery & Spotlight Carousel) â†’ Many
+#### Gallery → Photos (Inside a Sub Gallery & Spotlight Carousel) → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -270,23 +270,23 @@
 | Caption / Details | Long text | No | Khurda Junior Taolu gold medalist executing an aerial straight-sword sequence. |
 | Show in Rotating Spotlight (`?`) | Yes/No | No | Yes |
 
-#### Gallery â†’ Championship Videos â†’ Many
+#### Gallery → Championship Videos → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
-| Video Title | Text | Yes | Khurda Taolu Highlights â€” 22nd Odisha State Wushu Championship |
+| Video Title | Text | Yes | Khurda Taolu Highlights — 22nd Odisha State Wushu Championship |
 | Video Link (YouTube Embed) | Link | Yes | https://www.youtube.com/watch?v=example123 |
 | Thumbnail Image | Image | Yes | taolu-action.webp |
 | Duration | Text | No | 03:42 |
 | Video Date | Date | Yes | 06 December 2026 |
 | Description | Long text | No | Compiled highlight reel of Khurda's Gold medal Changquan, Jian Shu, and Nanquan routines. |
-| Highlight Timestamps (`?`) | Long text | No | 0:18 â€” Junior Men's Jian Shu Aerial Sequence; 1:45 â€” Women's Changquan Finish |
+| Highlight Timestamps (`?`) | Long text | No | 0:18 — Junior Men's Jian Shu Aerial Sequence; 1:45 — Women's Changquan Finish |
 
 ---
 
 ### 7. Achievements Page *(Auto-Hiding State / National / International Levels)*
 
-#### Achievements â†’ Page Hero Banner â†’ One
+#### Achievements → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -294,9 +294,9 @@
 | Page Subtitle | Text | Yes | State, National, and International honours earned by Khurda athletes and squads. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### Achievements â†’ Achievement Records â†’ Many
+#### Achievements → Achievement Records → Many
 
-> *(Note: The **State / National / International** summary counters and zero-count hiding calculate automatically from this list â€” no separate counter form is needed.)*
+> *(Note: The **State / National / International** summary counters and zero-count hiding calculate automatically from this list — no separate counter form is needed.)*
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -314,7 +314,7 @@
 
 ### 8. Explore Dojos Page *(All Locations in List)*
 
-#### Explore Dojos â†’ Page Hero Banner â†’ One
+#### Explore Dojos → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -322,16 +322,16 @@
 | Page Subtitle | Text | Yes | All Khurda district locations listed cleanly with coach, timings, disciplines, and direct map links. |
 | Banner Background Image | Image | Yes | athlete-emerald.webp |
 
-#### Explore Dojos â†’ Affiliated Dojos List â†’ Many
+#### Explore Dojos → Affiliated Dojos List → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
-| Dojo / Centre Name | Text | Yes | Pumas Sports Complex â€” WAO & Khurda HQ Centre |
-| Area / Block | Choice: Bhubaneswar / Khordha Town / Jatni / Balugaon / Other (`?`) | Yes | Bhubaneswar (Unit 6 Â· Ganga Nagar) |
+| Dojo / Centre Name | Text | Yes | Pumas Sports Complex — WAO & Khurda HQ Centre |
+| Area / Block | Choice: Bhubaneswar / Khordha Town / Jatni / Balugaon / Other (`?`) | Yes | Bhubaneswar (Unit 6 · Ganga Nagar) |
 | Head Coach Name | Text | Yes | Pradyumna Behera (SAI Diploma Topper & IWUF Judge) |
-| Batch Timings | Text | Yes | Monâ€“Sat Â· 6:00â€“8:00 AM & 4:30â€“6:30 PM |
+| Batch Timings | Text | Yes | Mon–Sat · 6:00–8:00 AM & 4:30–6:30 PM |
 | Disciplines Offered | Choice: Taolu / Sanda / Both | Yes | Both |
-| Age Group | Text | No | Ages 7â€“25 (Beginner to National Squad) |
+| Age Group | Text | No | Ages 7–25 (Beginner to National Squad) |
 | Contact Phone | Text | Yes | <District Phone Placeholder> |
 | Full Address | Long text | Yes | Pumas Sports Complex, Road 4, Unit 6, Ganga Nagar, Bhubaneswar 751001 |
 | Google Maps Link | Link | No | https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar |
@@ -341,7 +341,7 @@
 
 ### 9. Association Members Page *(3-Tier Leadership Hierarchy Tree)*
 
-#### Association Members â†’ Page Hero Banner â†’ One
+#### Association Members → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -349,7 +349,7 @@
 | Page Subtitle | Text | Yes | Executive committee, technical officials, and head coaches leading Khurda District Wushu. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### Association Members â†’ Leadership Hierarchy Members â†’ Many
+#### Association Members → Leadership Hierarchy Members → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -358,7 +358,7 @@
 | Hierarchy Tier | Choice: Tier 1 Executive Head / Tier 2 Core Office Bearers / Tier 3 Technical & District Coordinators | Yes | Tier 1 Executive Head |
 | Tenure / Roster Label | Text | No | Official WAO Roster |
 | Location | Text | Yes | Unit 6, Ganga Nagar, Bhubaneswar |
-| Credentials Summary | Text | No | Listed Official Â· Wushu Association of Orissa (wushuodisha.com) |
+| Credentials Summary | Text | No | Listed Official · Wushu Association of Orissa (wushuodisha.com) |
 | Full Bio (Shown in Popup) | Long text | No | Serves as President of Wushu Association of Khurda under WAO, guiding district governance and championship infrastructure. |
 | Portrait Photo (`?`) | Image | No | *(Optional; falls back to initials badge if empty)* |
 
@@ -366,7 +366,7 @@
 
 ### 10. Official Recognitions Page *(With Official Document Popup)*
 
-#### Official Recognitions â†’ Page Hero Banner â†’ One
+#### Official Recognitions → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -374,7 +374,7 @@
 | Page Subtitle | Text | Yes | Official state, national, and district sports recognitions. Click any card to inspect the official certificate document. |
 | Banner Background Image | Image | Yes | athlete-crimson.webp |
 
-#### Official Recognitions â†’ Recognition Cards & Documents â†’ Many
+#### Official Recognitions → Recognition Cards & Documents → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -391,23 +391,23 @@
 
 ### 11. FAQs Page
 
-#### FAQs â†’ Page Hero Banner â†’ One
+#### FAQs → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Page Title | Text | Yes | Frequently Asked Questions |
-| Page Subtitle | Text | Yes | Quick answers for parents, students, and coachesâ€”plus an option to submit any other question. |
+| Page Subtitle | Text | Yes | Quick answers for parents, students, and coaches—plus an option to submit any other question. |
 | Banner Background Image | Image | Yes | athlete-emerald.webp |
 
-#### FAQs â†’ Preset FAQs Accordion â†’ Many
+#### FAQs → Preset FAQs Accordion → Many
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
 | Question | Text | Yes | What is the minimum age to join a Wushu dojo in Khurda? |
-| Answer | Long text | Yes | Most affiliated dojos in Bhubaneswar, Khordha Town, Jatni, and Balugaon accept beginners starting at age 6â€“7 in the Sub-Junior foundation batch. |
+| Answer | Long text | Yes | Most affiliated dojos in Bhubaneswar, Khordha Town, Jatni, and Balugaon accept beginners starting at age 6–7 in the Sub-Junior foundation batch. |
 | Display Order (`?`) | Number | No | 1 |
 
-#### FAQs â†’ Any Other Question Box â†’ One
+#### FAQs → Any Other Question Box → One
 
 > *(Visitor types their own question; no admin-edited Q&A rows here except optional heading/receiver email.)*
 
@@ -421,7 +421,7 @@
 
 ### 12. Contact Us Page
 
-#### Contact Us â†’ Page Hero Banner â†’ One
+#### Contact Us → Page Hero Banner → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -429,7 +429,7 @@
 | Page Subtitle | Text | Yes | Reach association officials, ask to get your dojo featured, or locate our headquarters. |
 | Banner Background Image | Image | Yes | taolu-action.webp |
 
-#### Contact Us â†’ Inquiry Form & Topic Options â†’ Many *(Topics List)*
+#### Contact Us → Inquiry Form & Topic Options → Many *(Topics List)*
 
 > *(Visitor fills Name, Phone/WhatsApp, Message, and picks a Topic. Admin configures the allowed Topic options below.)*
 
@@ -438,7 +438,7 @@
 | Topic Option Label | Text | Yes | Get your dojo featured |
 | Inquiry Receiver Email (`?`) | Text | Yes | wushuodisha@gmail.com |
 
-#### Contact Us â†’ HQ Contact Channels & Google Map â†’ One
+#### Contact Us → HQ Contact Channels & Google Map → One
 
 | Field | Type | Required | Example |
 | :--- | :--- | :--- | :--- |
@@ -447,7 +447,7 @@
 | Contact Phone | Text | No | <District Phone Placeholder> |
 | WhatsApp Number | Text | No | <District Phone Placeholder> |
 | Official Email | Text | No | wushuodisha@gmail.com |
-| Office Hours | Text | No | Monâ€“Sat, 9 AM â€“ 6 PM |
+| Office Hours | Text | No | Mon–Sat, 9 AM – 6 PM |
 | Google Maps Pin Label | Text | No | Pumas Sports Complex, Unit 6, Ganga Nagar, Bhubaneswar |
 | Google Maps Embed / Share Link | Link | No | https://maps.google.com/?q=Ganga+Nagar+Unit+6+Bhubaneswar |
 | Show Office Address | Yes/No | Yes | Yes |
