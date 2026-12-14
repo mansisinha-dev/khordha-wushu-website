@@ -58,13 +58,29 @@ describe("Server security, error handlers, and validation", () => {
   });
 
   it("validates enquiry and FAQ payloads against schema limits", () => {
-    const ok = enquirySchema.safeParse({
+    const okPlain = enquirySchema.safeParse({
       topic: "General Inquiry",
       name: "Asha Nayak",
       phone: "9437000000",
       message: "Looking for beginner batch timings.",
     });
-    assert.equal(ok.success, true);
+    assert.equal(okPlain.success, true);
+
+    const okCountryCode = enquirySchema.safeParse({
+      topic: "General Inquiry",
+      name: "Asha Nayak",
+      phone: "+91 94370 00000",
+      message: "Looking for beginner batch timings.",
+    });
+    assert.equal(okCountryCode.success, true);
+
+    const tooManyDigits = enquirySchema.safeParse({
+      topic: "General Inquiry",
+      name: "Asha Nayak",
+      phone: "87657809-09079868798",
+      message: "Hello",
+    });
+    assert.equal(tooManyDigits.success, false);
 
     const tooLongName = enquirySchema.safeParse({
       topic: "General Inquiry",

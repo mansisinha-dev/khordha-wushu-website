@@ -109,8 +109,10 @@ export default function ContactPage({ onNavigate }) {
                   type="tel"
                   className="input"
                   required
-                  maxLength={20}
-                  placeholder="Phone / WhatsApp Number"
+                  maxLength={16}
+                  pattern="^(\+[1-9][0-9]{0,2}[\s-]?)?([0-9][\s-]?){9}[0-9]$"
+                  title="Enter 10 digits or a country code (+91) followed by 10 digits"
+                  placeholder="10 digits or +91 followed by 10 digits"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                 />
