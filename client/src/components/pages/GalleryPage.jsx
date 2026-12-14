@@ -86,7 +86,7 @@ export default function GalleryPage({
       <PageHero
         crumb="Gallery"
         title="Championship Gallery & Videos"
-        subtitle="Explore tournament photo albums, event highlights, and official Khurda Wushu videos."
+        subtitle="Sample photo albums and video placeholders — district event media will appear once provided."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />

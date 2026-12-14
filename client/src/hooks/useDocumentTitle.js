@@ -9,7 +9,7 @@ const PAGE_TITLES = {
   "/achievements": "Achievements",
   "/dojos": "Explore Dojos",
   "/members": "Association Members",
-  "/recognitions": "Official Recognitions",
+  "/recognitions": "Affiliations & Recognitions",
   "/faqs": "FAQs",
   "/contact": "Contact Us",
 };
@@ -20,8 +20,6 @@ export function useDocumentTitle(path) {
   useEffect(() => {
     const label = PAGE_TITLES[path] || "Page Not Found";
     document.title =
-      path === "/"
-        ? `${BASE_TITLE} — Odisha State HQ`
-        : `${label} · ${BASE_TITLE}`;
+      path === "/" ? `${BASE_TITLE} — Odisha` : `${label} · ${BASE_TITLE}`;
   }, [path]);
 }

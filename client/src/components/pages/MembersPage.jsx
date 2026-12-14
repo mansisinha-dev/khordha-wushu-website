@@ -47,7 +47,7 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
       <PageHero
         crumb="Association Members"
         title="Association Leadership Hierarchy"
-        subtitle="Executive committee, technical officials, and head coaches leading Khurda District Wushu."
+        subtitle="Sample committee and coaching hierarchy pending confirmation from the association."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />

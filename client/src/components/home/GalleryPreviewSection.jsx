@@ -26,8 +26,8 @@ export default function GalleryPreviewSection({
           <span className="eyebrow">Visual Archive</span>
           <h2>Championship Gallery &amp; Videos</h2>
           <p>
-            Continuously rotating showcase, sub-galleries, and Khurda HQ
-            highlight reels.
+            Sample gallery preview — tournament photos and highlight videos will
+            appear here once provided.
           </p>
         </div>
 

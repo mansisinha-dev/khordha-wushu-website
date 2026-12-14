@@ -74,7 +74,9 @@ export function EventCircularModal({ id, mode, onClose }) {
   const ev = events.find((e) => e.id === id) || events[0];
   const eyebrow =
     mode === "circular"
-      ? "Official Circular Document"
+      ? ev?.sample
+        ? "Sample Circular Document"
+        : "Event Circular Document"
       : "Event & Sub-Events Schedule";
 
   return (

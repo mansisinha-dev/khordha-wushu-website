@@ -35,7 +35,7 @@ export default function Footer({ onNavigate }) {
                   {footer.brandTitle || "KHURDA DISTRICT WUSHU ASSOCIATION"}
                 </span>
                 <span className="brand__sub">
-                  {footer.brandSub || "Affiliated to WAO & WAI · State HQ Hub"}
+                  {footer.brandSub || "Public Information Portal"}
                 </span>
               </div>
             </div>
@@ -59,7 +59,7 @@ export default function Footer({ onNavigate }) {
             <div className="footer__links">
               <a {...linkProps("/members")}>Members Hierarchy</a>
               <a {...linkProps("/recognitions")}>
-                Official Recognitions &amp; Docs
+                Affiliations &amp; Recognitions
               </a>
               <a {...linkProps("/faqs")}>FAQs &amp; Ask a Question</a>
               <a {...linkProps("/contact")}>

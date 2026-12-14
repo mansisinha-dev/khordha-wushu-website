@@ -26,8 +26,8 @@ export default function NewsPreviewSection({ limit, onOpenNews, onNavigate }) {
           <span className="eyebrow">District Updates</span>
           <h2>Latest News</h2>
           <p>
-            Verified news and official updates from Khurda District Wushu
-            Association.
+            Sample news updates — district stories and association notices will
+            appear here once confirmed.
           </p>
         </div>
 

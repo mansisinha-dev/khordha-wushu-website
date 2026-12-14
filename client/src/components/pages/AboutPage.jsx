@@ -116,7 +116,7 @@ export default function AboutPage({ onNavigate }) {
             <span className="eyebrow">Foundation</span>
             <h2>Our Core Values</h2>
             <p>
-              The principles guiding every coach, official, and dojo across
+              Core Wushu training principles guiding coaches and learners across
               Khurda District.
             </p>
           </div>

@@ -50,7 +50,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
                   className="btn btn--outline btn--sm"
                   onClick={() => onOpenCircular(ev.id)}
                 >
-                  📄 View Official Circular
+                  📄 {ev.sample ? "View Sample Circular" : "View Circular"}
                 </button>
               </div>
 

@@ -42,7 +42,7 @@ export default function ContactPage({ onNavigate }) {
       <PageHero
         crumb="Contact Us"
         title="Contact Khurda District Wushu"
-        subtitle="Reach official state channels, inquire about joining a dojo, or request to feature a training centre."
+        subtitle="Reach state contact channels listed on wushuodisha.com, inquire about a dojo, or request a centre listing."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />
@@ -111,7 +111,7 @@ export default function ContactPage({ onNavigate }) {
 
             <div className="panel">
               <span className="eyebrow">WAO &amp; District Channels</span>
-              <h2 className="mb-md">Official Contact &amp; Location</h2>
+              <h2 className="mb-md">Contact Details &amp; Location</h2>
               {loading || error || !settings ? (
                 <AsyncState loading={loading} error={error} onRetry={retry} />
               ) : (
@@ -120,7 +120,9 @@ export default function ContactPage({ onNavigate }) {
                     {opts.office && (
                       <>
                         <div>
-                          <strong>📍 WAO State Training HQ:</strong>{" "}
+                          <strong>
+                            📍 WAO State Training Centre (per wushuodisha.com):
+                          </strong>{" "}
                           {info.stateTrainingHq}
                         </div>
                         <div>
@@ -146,7 +148,7 @@ export default function ContactPage({ onNavigate }) {
                     )}
                     <div className="text-xs text-muted">
                       District-specific desk number &amp; WhatsApp contact will
-                      be added once confirmed by Khurda District Association.
+                      appear once provided by Khurda District Association.
                     </div>
                   </div>
 
@@ -154,7 +156,7 @@ export default function ContactPage({ onNavigate }) {
                     <div className="map-card">
                       <iframe
                         className="map-frame"
-                        title="WAO State Training HQ Google Map"
+                        title="WAO State Training Centre Google Map"
                         loading="lazy"
                         referrerPolicy="strict-origin-when-cross-origin"
                         src={safeMapEmbed}

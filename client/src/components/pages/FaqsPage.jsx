@@ -67,8 +67,8 @@ export default function FaqsPage({ onNavigate }) {
               Didn&apos;t find what you were looking for?
             </h3>
             <p className="text-sm text-muted mb-md">
-              Type your question below and our Khurda HQ desk will respond or
-              add it to our district FAQ.
+              Question submissions are currently in preview mode and are not
+              saved or sent yet.
             </p>
             <form className="form-stack" onSubmit={handleSubmit}>
               <input

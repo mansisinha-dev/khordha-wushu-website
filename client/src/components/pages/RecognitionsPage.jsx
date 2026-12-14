@@ -14,9 +14,9 @@ export default function RecognitionsPage({ onNavigate }) {
   return (
     <>
       <PageHero
-        crumb="Official Recognitions"
+        crumb="Affiliations & Recognitions"
         title="Affiliations & Recognition Status"
-        subtitle="Confirmed governing body affiliations for Khurda District Wushu Association. Official registration documents will be displayed here once provided by the association."
+        subtitle="Governing body links listed from wushuodisha.com; formal district documents and confirmations are pending."
         bgImage="/assets/athlete-crimson.webp"
         onNavigate={onNavigate}
       />
@@ -38,8 +38,8 @@ export default function RecognitionsPage({ onNavigate }) {
                   <h3 className="mb-xs">{rec.body}</h3>
                   <p className="text-sm text-muted mb-md">{rec.summary}</p>
                   <div className="mt-auto text-xs text-muted">
-                    Official certificate / registration document pending
-                    association upload.
+                    Supporting registration documents pending association
+                    confirmation and upload.
                   </div>
                 </div>
               ))}

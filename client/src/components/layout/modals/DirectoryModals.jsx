@@ -88,7 +88,7 @@ export function MemberModal({ id, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow={m?.role || "Official Profile"}
+      eyebrow={m?.role || "Member Profile"}
       title={m?.name || "Member Profile"}
       onClose={onClose}
     >
@@ -153,8 +153,8 @@ export function ShareModal({ onClose }) {
       }}
     >
       <p className="text-md text-muted mb-lg">
-        Share Khurda&apos;s official Wushu portal with students, parents,
-        coaches, and sports officials.
+        Share this Khurda District Wushu Association portal link with students,
+        parents, and coaches.
       </p>
       <div className="flex-row mb-lg">
         <input

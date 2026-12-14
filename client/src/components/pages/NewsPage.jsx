@@ -38,7 +38,7 @@ export default function NewsPage({
       <PageHero
         crumb="News & Announcements"
         title="District News & Announcements"
-        subtitle="Official notices, circulars, and tournament news from Khurda Wushu HQ."
+        subtitle="Sample notices and district news placeholders pending updates from the association."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />
@@ -54,11 +54,11 @@ export default function NewsPage({
       >
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Segment 1 · Official Notices</span>
+            <span className="eyebrow">Segment 1 · District Notices</span>
             <h2>Announcements</h2>
             <p>
-              Time-sensitive championship notices, squad call-ups, and
-              association directives.
+              Sample announcement cards — district notices and camp bulletins
+              will appear here once published.
             </p>
           </div>
 
