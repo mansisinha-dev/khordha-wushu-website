@@ -117,5 +117,5 @@ export function eventMatchesMonth(ev, year, monthIndex) {
   ).padStart(2, "0")}`;
   const evStart = ev.startDate;
   const evEnd = ev.endDate || ev.startDate;
-  return !(evEnd < monthStart || evStart > monthEnd) && start && end;
+  return Boolean(start && end && !(evEnd < monthStart || evStart > monthEnd));
 }

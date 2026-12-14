@@ -59,19 +59,21 @@ describe("ISO date helpers", () => {
     assert.equal(dec.days, 31);
     assert.equal(dec.offset, 2);
 
-    assert.ok(
+    assert.strictEqual(
       eventMatchesMonth(
         { startDate: "2026-12-26", endDate: "2026-12-28" },
         2026,
         11,
       ),
+      true,
     );
-    assert.ok(
-      !eventMatchesMonth(
+    assert.strictEqual(
+      eventMatchesMonth(
         { startDate: "2027-01-10", endDate: "2027-01-10" },
         2026,
         11,
       ),
+      false,
     );
   });
 });
