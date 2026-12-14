@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { getAchievements } from "../../services/achievementsService";
+import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
+import SectionBackground from "../common/SectionBackground";
 
 const AGE_GROUPS = ["Junior", "Sub-Junior", "Senior"];
 const CATEGORIES = ["all", "Individual", "Team"];
@@ -75,200 +77,197 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
     })
     .filter((x) => x.count > 0);
 
+  const { data: content } = useAsyncData(() => getPageContent("achievements"));
+  const hero = content?.hero;
+  const listSection = content?.sections?.list;
+
   return (
     <>
       <PageHero
-        crumb="Achievements"
-        title="Khurda District Achievements"
-        subtitle="International, National, and State honours earned by Khurda athletes and squads."
-        bgImage="/assets/taolu-action.webp"
+        crumb={hero?.crumb}
+        title={hero?.title}
+        subtitle={hero?.subtitle}
+        bgImage={hero?.bgImage}
         onNavigate={onNavigate}
       />
 
-      <section
-        className="section section--bg"
-        style={{ backgroundImage: "url('/assets/athlete-crimson.webp')" }}
-      >
-        <div className="container">
-          <div className="panel mb-lg">
-            <div className="filter-eyebrow">Explore Achievements</div>
-            <div className="flex-col">
-              <div className="flex-row">
+      <SectionBackground bgImage={listSection?.bgImage}>
+        <div className="panel mb-lg">
+          <div className="filter-eyebrow">{listSection?.eyebrow || ""}</div>
+          <div className="flex-col">
+            <div className="flex-row">
+              <button
+                type="button"
+                className={`tab-btn${levelFilter === "all" ? " is-active" : ""}`}
+                onClick={() => setLevelFilter("all")}
+              >
+                ALL
+              </button>
+              {activeLevels.map((lvl) => (
                 <button
+                  key={lvl}
                   type="button"
-                  className={`tab-btn${levelFilter === "all" ? " is-active" : ""}`}
-                  onClick={() => setLevelFilter("all")}
+                  className={`tab-btn${levelFilter === lvl ? " is-active" : ""}`}
+                  onClick={() => setLevelFilter(lvl)}
                 >
-                  ALL
+                  {lvl.toUpperCase()}
                 </button>
-                {activeLevels.map((lvl) => (
-                  <button
-                    key={lvl}
-                    type="button"
-                    className={`tab-btn${levelFilter === lvl ? " is-active" : ""}`}
-                    onClick={() => setLevelFilter(lvl)}
-                  >
-                    {lvl.toUpperCase()}
-                  </button>
-                ))}
-              </div>
+              ))}
+            </div>
 
-              <div className="flex-row">
+            <div className="flex-row">
+              <button
+                type="button"
+                className={`tab-btn${ageFilter === "all" ? " is-active" : ""}`}
+                onClick={() => {
+                  setAgeFilter("all");
+                  setLevelFilter("all");
+                }}
+              >
+                ALL
+              </button>
+              {AGE_GROUPS.map((ag) => (
                 <button
+                  key={ag}
                   type="button"
-                  className={`tab-btn${ageFilter === "all" ? " is-active" : ""}`}
+                  className={`tab-btn${ageFilter === ag ? " is-active" : ""}`}
                   onClick={() => {
-                    setAgeFilter("all");
+                    setAgeFilter(ag);
                     setLevelFilter("all");
                   }}
                 >
-                  ALL
+                  {ag.toUpperCase()}
                 </button>
-                {AGE_GROUPS.map((ag) => (
-                  <button
-                    key={ag}
-                    type="button"
-                    className={`tab-btn${ageFilter === ag ? " is-active" : ""}`}
-                    onClick={() => {
-                      setAgeFilter(ag);
-                      setLevelFilter("all");
-                    }}
-                  >
-                    {ag.toUpperCase()}
-                  </button>
-                ))}
-              </div>
+              ))}
+            </div>
 
-              <div className="flex-row filter-divider">
-                <select
-                  className="select"
-                  aria-label="Select Tournament"
-                  value={tournament}
-                  onChange={(e) => {
-                    setTournament(e.target.value);
-                    setLevelFilter("all");
-                  }}
-                >
-                  <option value="all">All Tournaments</option>
-                  {tournaments.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="select"
-                  aria-label="Select Discipline"
-                  value={discipline}
-                  onChange={(e) => setDiscipline(e.target.value)}
-                >
-                  <option value="all">Taolu &amp; Sanda</option>
-                  <option value="Taolu">Taolu</option>
-                  <option value="Sanda">Sanda</option>
-                </select>
-                <input
-                  type="search"
-                  className="input"
-                  placeholder="Search athlete or event..."
-                  maxLength={80}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    className={`tab-btn${category === cat ? " is-active" : ""}`}
-                    onClick={() => setCategory(cat)}
-                  >
-                    {cat === "all" ? "Individual & Team" : cat}
-                  </button>
+            <div className="flex-row filter-divider">
+              <select
+                className="select"
+                aria-label="Select Tournament"
+                value={tournament}
+                onChange={(e) => {
+                  setTournament(e.target.value);
+                  setLevelFilter("all");
+                }}
+              >
+                <option value="all">All Tournaments</option>
+                {tournaments.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
                 ))}
-              </div>
+              </select>
+              <select
+                className="select"
+                aria-label="Select Discipline"
+                value={discipline}
+                onChange={(e) => setDiscipline(e.target.value)}
+              >
+                <option value="all">Taolu &amp; Sanda</option>
+                <option value="Taolu">Taolu</option>
+                <option value="Sanda">Sanda</option>
+              </select>
+              <input
+                type="search"
+                className="input"
+                placeholder="Search athlete or event..."
+                maxLength={80}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`tab-btn${category === cat ? " is-active" : ""}`}
+                  onClick={() => setCategory(cat)}
+                >
+                  {cat === "all" ? "Individual & Team" : cat}
+                </button>
+              ))}
             </div>
           </div>
-
-          {loading || error ? (
-            <AsyncState loading={loading} error={error} onRetry={retry} />
-          ) : (
-            <>
-              {levelSummaries.length > 0 && (
-                <div className={`${getGridClass(levelSummaries.length)} mb-xl`}>
-                  {levelSummaries.map((item) => (
-                    <div
-                      key={item.lvl}
-                      className="stat-card stat-card--highlighted"
-                    >
-                      <div className="flex-center mb-xs">
-                        <span className="pill pill--gold">
-                          {item.lvl} Level
-                        </span>
-                        <SampleBadge show={item.hasSample} />
-                      </div>
-                      <div className="stat-card__num">
-                        {item.hasSample ? "—" : item.count}
-                      </div>
-                      <div className="stat-card__label">
-                        {item.hasSample
-                          ? "Sample Records Pending"
-                          : "Athletes & Team Medals"}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {rows.length ? (
-                <div className="medal-table-wrap">
-                  <table className="medal-table">
-                    <thead>
-                      <tr>
-                        <th>Date</th>
-                        <th>Tournament Name</th>
-                        <th>Athlete / Squad</th>
-                        <th>Event / Weight Class</th>
-                        <th>Discipline</th>
-                        <th>Result</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((a) => (
-                        <tr key={a.id}>
-                          <td className="fw-bold text-muted">{a.year}</td>
-                          <td className="fw-bold">{a.tournament}</td>
-                          <td>
-                            <div className="fw-bold">{a.athlete}</div>
-                            <div className="text-xs text-muted">
-                              {a.level} · {a.ageGroup} · {a.category}
-                            </div>
-                          </td>
-                          <td>{a.eventClass}</td>
-                          <td>
-                            <span
-                              className={`pill ${a.disciplineType.includes("Sanda") ? "pill--crimson" : "pill--gold"}`}
-                            >
-                              {a.disciplineType}
-                            </span>
-                          </td>
-                          <td>
-                            <MedalBadge medal={a.medal} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <EmptyState
-                  icon="🏅"
-                  title="No Achievements Found"
-                  message="No records match this level, age group, discipline, or search filter."
-                />
-              )}
-            </>
-          )}
         </div>
-      </section>
+
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          <>
+            {levelSummaries.length > 0 && (
+              <div className={`${getGridClass(levelSummaries.length)} mb-xl`}>
+                {levelSummaries.map((item) => (
+                  <div
+                    key={item.lvl}
+                    className="stat-card stat-card--highlighted"
+                  >
+                    <div className="flex-center mb-xs">
+                      <span className="pill pill--gold">{item.lvl} Level</span>
+                      <SampleBadge show={item.hasSample} />
+                    </div>
+                    <div className="stat-card__num">
+                      {item.hasSample ? "—" : item.count}
+                    </div>
+                    <div className="stat-card__label">
+                      {item.hasSample
+                        ? "Sample Records Pending"
+                        : "Athletes & Team Medals"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {rows.length ? (
+              <div className="medal-table-wrap">
+                <table className="medal-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Tournament Name</th>
+                      <th>Athlete / Squad</th>
+                      <th>Event / Weight Class</th>
+                      <th>Discipline</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((a) => (
+                      <tr key={a.id}>
+                        <td className="fw-bold text-muted">{a.year}</td>
+                        <td className="fw-bold">{a.tournament}</td>
+                        <td>
+                          <div className="fw-bold">{a.athlete}</div>
+                          <div className="text-xs text-muted">
+                            {a.level} · {a.ageGroup} · {a.category}
+                          </div>
+                        </td>
+                        <td>{a.eventClass}</td>
+                        <td>
+                          <span
+                            className={`pill ${a.disciplineType.includes("Sanda") ? "pill--crimson" : "pill--gold"}`}
+                          >
+                            {a.disciplineType}
+                          </span>
+                        </td>
+                        <td>
+                          <MedalBadge medal={a.medal} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                icon="🏅"
+                title="No Achievements Found"
+                message="No records match this level, age group, discipline, or search filter."
+              />
+            )}
+          </>
+        )}
+      </SectionBackground>
     </>
   );
 }

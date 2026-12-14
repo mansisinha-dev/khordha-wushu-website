@@ -1,8 +1,11 @@
 import { getAchievements } from "../../services/achievementsService";
+import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
+import SectionBackground from "../common/SectionBackground";
+import SectionHead from "../common/SectionHead";
 
 export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
   const {
@@ -11,6 +14,8 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
     error,
     retry,
   } = useAsyncData(getAchievements, []);
+  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const sec = homeContent?.sections?.achievements;
 
   const rows = hideIntl
     ? achievements.filter((a) => a.level !== "International")
@@ -28,62 +33,49 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
     .filter((entry) => entry.count > 0);
 
   return (
-    <section
-      id="sec-achievements"
-      className="section section--bg"
-      style={{ backgroundImage: "url('/assets/taolu-action.webp')" }}
-    >
-      <div className="container">
-        <div className="section-head">
-          <span className="eyebrow">Podium Track Record</span>
-          <h2>District Achievements</h2>
-          <p>
-            State, National, and International achievement slots for Khurda
-            athletes and squads.
-          </p>
-        </div>
+    <SectionBackground id="sec-achievements" bgImage={sec?.bgImage}>
+      <SectionHead content={sec} />
 
-        {loading || error ? (
-          <AsyncState loading={loading} error={error} onRetry={retry} />
-        ) : (
-          levels.length > 0 && (
-            <div className={`${getGridClass(levels.length)} mb-xl`}>
-              {levels.map((item) => (
-                <div
-                  key={item.level}
-                  className="stat-card stat-card--highlighted"
-                >
-                  <div className="flex-center mb-xs">
-                    <span className="pill pill--gold">{item.level} Level</span>
-                    <SampleBadge show={item.hasSample} />
-                  </div>
-                  <div className="stat-card__num">
-                    {item.hasSample ? "—" : item.count}
-                  </div>
-                  <div className="stat-card__label">
-                    {item.hasSample
-                      ? "Sample Records Pending Confirmation"
-                      : "Athletes & Team Medals"}
-                  </div>
+      {loading || error ? (
+        <AsyncState loading={loading} error={error} onRetry={retry} />
+      ) : (
+        levels.length > 0 && (
+          <div className={`${getGridClass(levels.length)} mb-xl`}>
+            {levels.map((item) => (
+              <div
+                key={item.level}
+                className="stat-card stat-card--highlighted"
+              >
+                <div className="flex-center mb-xs">
+                  <span className="pill pill--gold">{item.level} Level</span>
+                  <SampleBadge show={item.hasSample} />
                 </div>
-              ))}
-            </div>
-          )
-        )}
+                <div className="stat-card__num">
+                  {item.hasSample ? "—" : item.count}
+                </div>
+                <div className="stat-card__label">
+                  {item.hasSample
+                    ? "Sample Records Pending Confirmation"
+                    : "Athletes & Team Medals"}
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      )}
 
-        <div className="section-foot">
-          <a
-            href="#/achievements"
-            className="btn btn--primary"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate("/achievements");
-            }}
-          >
-            Explore All Achievements &amp; Tournaments →
-          </a>
-        </div>
+      <div className="section-foot">
+        <a
+          href="#/achievements"
+          className="btn btn--primary"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("/achievements");
+          }}
+        >
+          Explore All Achievements &amp; Tournaments →
+        </a>
       </div>
-    </section>
+    </SectionBackground>
   );
 }

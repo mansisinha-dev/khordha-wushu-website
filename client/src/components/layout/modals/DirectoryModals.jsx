@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getSiteSettings } from "../../../services/siteService";
+import { getPageContent, getSiteSettings } from "../../../services/siteService";
 import { getDojos } from "../../../services/dojosService";
 import { getAllMembers } from "../../../services/membersService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
@@ -16,8 +16,8 @@ export function DojoModal({ id, onClose, onNavigate }) {
   return (
     <Modal
       isOpen
-      eyebrow={dojo?.area || "Affiliated Dojo"}
-      title={dojo?.name || "Dojo Details"}
+      eyebrow={dojo?.area || ""}
+      title={dojo?.name || ""}
       onClose={onClose}
     >
       {loading || error || !dojo ? (
@@ -88,8 +88,8 @@ export function MemberModal({ id, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow={m?.role || "Member Profile"}
-      title={m?.name || "Member Profile"}
+      eyebrow={m?.role || ""}
+      title={m?.name || ""}
       onClose={onClose}
     >
       {loading || error || !m ? (
@@ -121,9 +121,11 @@ export function MemberModal({ id, onClose }) {
 
 export function ShareModal({ onClose }) {
   const { data: settings } = useAsyncData(getSiteSettings);
+  const { data: shareContent } = useAsyncData(() =>
+    getPageContent("shareModal"),
+  );
   const [shareNote, setShareNote] = useState("");
-  const siteName =
-    settings?.districtName || "Khurda District Wushu Association";
+  const siteName = settings?.districtName || "";
   const shareUrl = window.location.href;
 
   const copyShareUrl = () => {
@@ -145,17 +147,16 @@ export function ShareModal({ onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow="Share Website"
+      eyebrow={shareContent?.eyebrow || ""}
       title={siteName}
       onClose={() => {
         setShareNote("");
         onClose();
       }}
     >
-      <p className="text-md text-muted mb-lg">
-        Share this Khurda District Wushu Association portal link with students,
-        parents, and coaches.
-      </p>
+      {shareContent?.description && (
+        <p className="text-md text-muted mb-lg">{shareContent.description}</p>
+      )}
       <label htmlFor="shareLinkInput" className="form-label">
         Portal Link
       </label>

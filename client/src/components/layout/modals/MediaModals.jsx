@@ -23,8 +23,8 @@ export function PhotoModal({ albumId, photoIdx, onSelectPhoto, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow={album ? `Sub Gallery · ${album.title}` : "Gallery"}
-      title={photo?.title || "Gallery Photo"}
+      eyebrow={album ? `Sub Gallery · ${album.title}` : ""}
+      title={photo?.title || ""}
       onClose={onClose}
     >
       {loading || error || !album || !photo ? (
@@ -77,8 +77,8 @@ export function VideoModal({ id, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow="Championship Video"
-      title={vid?.title || "Video"}
+      eyebrow={vid ? "Championship Video" : ""}
+      title={vid?.title || ""}
       onClose={onClose}
     >
       {loading || error || !vid ? (

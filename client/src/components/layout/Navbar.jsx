@@ -69,12 +69,8 @@ export default function Navbar({
             />
           )}
           <span className="brand__text">
-            <span className="brand__title">
-              {settings?.shortName || "KHURDA DISTRICT WUSHU"}
-            </span>
-            <span className="brand__sub">
-              {settings?.hqBadge || "Affiliated to WAO & WAI"}
-            </span>
+            <span className="brand__title">{settings?.shortName || ""}</span>
+            <span className="brand__sub">{settings?.hqBadge || ""}</span>
           </span>
         </a>
 

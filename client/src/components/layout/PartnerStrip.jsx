@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { getPartners } from "../../services/siteService";
+import { getPageContent, getPartners } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import SiteImage from "../common/SiteImage";
 
 export default function PartnerStrip({ isHome }) {
   const [collapsed, setCollapsed] = useState(false);
   const { data: partners } = useAsyncData(getPartners, []);
+  const { data: stripContent } = useAsyncData(() =>
+    getPageContent("partnerStrip"),
+  );
   const isCollapsed = !isHome && collapsed;
 
   return (
@@ -14,11 +17,13 @@ export default function PartnerStrip({ isHome }) {
     >
       <div className="container partner-strip__inner">
         <div className="partner-strip__label">
-          <span className="partner-strip__kicker">Affiliated Bodies</span>
+          <span className="partner-strip__kicker">
+            {stripContent?.kicker || ""}
+          </span>
           <span className="partner-strip__sub">
             {isCollapsed
-              ? "Affiliation banner hidden on this page"
-              : "Khurda District Wushu Association · Pending partner confirmations"}
+              ? stripContent?.collapsedSub || ""
+              : stripContent?.openSub || ""}
           </span>
         </div>
 
@@ -37,9 +42,11 @@ export default function PartnerStrip({ isHome }) {
         )}
 
         {isHome ? (
-          <span className="pill pill--light-bar">
-            Affiliated: WAO &amp; WAI (Additional logos pending permission)
-          </span>
+          stripContent?.homeBadge && (
+            <span className="pill pill--light-bar">
+              {stripContent.homeBadge}
+            </span>
+          )
         ) : (
           <button
             type="button"

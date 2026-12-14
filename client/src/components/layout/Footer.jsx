@@ -32,11 +32,9 @@ export default function Footer({ onNavigate }) {
               )}
               <div className="brand__text">
                 <span className="brand__title footer__brand-title">
-                  {footer.brandTitle || "KHURDA DISTRICT WUSHU ASSOCIATION"}
+                  {footer.brandTitle || ""}
                 </span>
-                <span className="brand__sub">
-                  {footer.brandSub || "Public Information Portal"}
-                </span>
+                <span className="brand__sub">{footer.brandSub || ""}</span>
               </div>
             </div>
             <p className="footer__desc">{footer.summary || ""}</p>
@@ -71,13 +69,12 @@ export default function Footer({ onNavigate }) {
 
         <div className="footer__bottom">
           <span>
-            © {year}{" "}
-            {settings?.districtName || "Khurda District Wushu Association"} ·{" "}
-            {settings?.contactInfo?.footerLocation || ""}
+            © {year} {settings?.districtName || ""}
+            {settings?.contactInfo?.footerLocation
+              ? ` · ${settings.contactInfo.footerLocation}`
+              : ""}
           </span>
-          <span>
-            {footer.rightNote || "Affiliated to WAO & WAI · Public Portal"}
-          </span>
+          <span>{footer.rightNote || ""}</span>
         </div>
       </div>
     </footer>

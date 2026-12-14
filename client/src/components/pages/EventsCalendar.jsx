@@ -24,7 +24,11 @@ const INITIAL_TODAY = parseIsoDate(toIsoDate()) || {
   day: 13,
 };
 
-export default function EventsCalendar({ events = [], onSelectEvent }) {
+export default function EventsCalendar({
+  events = [],
+  eyebrow,
+  onSelectEvent,
+}) {
   const [cursor, setCursor] = useState({
     year: INITIAL_TODAY.year,
     monthIndex: INITIAL_TODAY.month - 1,
@@ -131,7 +135,7 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
 
       <div className="cal-agenda">
         <div>
-          <span className="eyebrow mb-xs">Events Calendar</span>
+          {eyebrow && <span className="eyebrow mb-xs">{eyebrow}</span>}
           <h3>Schedule for {current.label}</h3>
         </div>
 
