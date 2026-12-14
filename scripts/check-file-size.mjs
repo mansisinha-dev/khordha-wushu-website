@@ -50,4 +50,6 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`Size check passed: ${checkedCount} files all <= ${MAX_LINES} lines.`);
+console.log(
+  `Size check passed: ${checkedCount} files all <= ${MAX_LINES} lines.`,
+);
