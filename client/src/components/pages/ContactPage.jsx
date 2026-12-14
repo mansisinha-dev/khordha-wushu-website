@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getSiteSettings } from "../../services/siteService";
-import { submitEnquiry } from "../../services/enquiryService";
+import { PREVIEW_NOTICE, submitEnquiry } from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
@@ -55,7 +55,10 @@ export default function ContactPage({ onNavigate }) {
           <div className="contact-grid">
             <div className="panel">
               <span className="eyebrow">Send a Message</span>
-              <h2 className="mb-md">Direct Inquiry Form</h2>
+              <h2 className="mb-sm">Direct Inquiry Form</h2>
+              <p className="form-status-note mb-md" role="note">
+                {PREVIEW_NOTICE}
+              </p>
               <form className="form-stack" onSubmit={handleSubmit}>
                 <div>
                   <label htmlFor="contactTopic" className="form-label">
@@ -76,32 +79,53 @@ export default function ContactPage({ onNavigate }) {
                   </select>
                 </div>
 
-                <input
-                  type="text"
-                  className="input"
-                  required
-                  maxLength={80}
-                  placeholder="Your Full Name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-                <input
-                  type="tel"
-                  className="input"
-                  required
-                  maxLength={20}
-                  placeholder="Phone / WhatsApp Number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-                <textarea
-                  className="textarea"
-                  required
-                  maxLength={800}
-                  placeholder="Write your message, dojo location, or inquiry details..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
+                <div>
+                  <label htmlFor="contactName" className="form-label">
+                    Full Name
+                  </label>
+                  <input
+                    id="contactName"
+                    type="text"
+                    className="input"
+                    required
+                    maxLength={80}
+                    placeholder="Your Full Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="contactPhone" className="form-label">
+                    Phone / WhatsApp Number
+                  </label>
+                  <input
+                    id="contactPhone"
+                    type="tel"
+                    className="input"
+                    required
+                    maxLength={20}
+                    placeholder="Phone / WhatsApp Number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="contactMessage" className="form-label">
+                    Message
+                  </label>
+                  <textarea
+                    id="contactMessage"
+                    className="textarea"
+                    required
+                    maxLength={800}
+                    placeholder="Write your message, dojo location, or inquiry details..."
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                  />
+                </div>
+
                 <button type="submit" className="btn btn--primary">
                   Send Inquiry (Preview)
                 </button>

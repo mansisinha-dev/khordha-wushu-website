@@ -26,8 +26,9 @@ export default function PreviewDock({
         </div>
 
         <div className="demo-row">
-          <span>Partner Strip Slot:</span>
+          <label htmlFor="demoPartnerPos">Partner Strip Slot:</label>
           <select
+            id="demoPartnerPos"
             className="select select--compact"
             value={partnerPos}
             onChange={(e) => onChangePartnerPos(e.target.value)}
@@ -38,8 +39,9 @@ export default function PreviewDock({
         </div>
 
         <div className="demo-row">
-          <span>News Card Count:</span>
+          <label htmlFor="demoNewsLimit">News Card Count:</label>
           <select
+            id="demoNewsLimit"
             className="select select--compact"
             value={newsLimit}
             onChange={(e) => onChangeNewsLimit(e.target.value)}

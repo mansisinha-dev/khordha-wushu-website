@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { getFaqs } from "../../services/faqService";
-import { submitFaqQuestion } from "../../services/enquiryService";
+import {
+  PREVIEW_NOTICE,
+  submitFaqQuestion,
+} from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
@@ -66,20 +69,25 @@ export default function FaqsPage({ onNavigate }) {
             <h3 className="mb-xs">
               Didn&apos;t find what you were looking for?
             </h3>
-            <p className="text-sm text-muted mb-md">
-              Question submissions are currently in preview mode and are not
-              saved or sent yet.
+            <p className="form-status-note mb-md" role="note">
+              {PREVIEW_NOTICE}
             </p>
             <form className="form-stack" onSubmit={handleSubmit}>
-              <input
-                type="text"
-                className="input"
-                required
-                maxLength={240}
-                placeholder="e.g., What uniform is required for Sub-Junior Taolu?"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
+              <div>
+                <label htmlFor="faqQuestion" className="form-label">
+                  Your Question
+                </label>
+                <input
+                  id="faqQuestion"
+                  type="text"
+                  className="input"
+                  required
+                  maxLength={240}
+                  placeholder="e.g., What uniform is required for Sub-Junior Taolu?"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                />
+              </div>
               <div className="flex-row--md">
                 <button type="submit" className="btn btn--primary btn--sm">
                   Submit Question (Preview)

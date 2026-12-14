@@ -156,8 +156,12 @@ export function ShareModal({ onClose }) {
         Share this Khurda District Wushu Association portal link with students,
         parents, and coaches.
       </p>
+      <label htmlFor="shareLinkInput" className="form-label">
+        Portal Link
+      </label>
       <div className="flex-row mb-lg">
         <input
+          id="shareLinkInput"
           type="text"
           className="input share-input"
           value={shareUrl}
