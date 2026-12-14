@@ -3,11 +3,90 @@ import { getGalleryData } from "../../services/galleryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
+import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 import SiteImage from "../common/SiteImage";
 import GallerySpotlight from "../home/GallerySpotlight";
+
+function AlbumCards({ albums, onNavigate }) {
+  return (
+    <div className="grid grid--2">
+      {albums.map((alb) => (
+        <a
+          key={alb.id}
+          href={`#/gallery/${alb.id}`}
+          className="card card--clickable card--gallery"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate(`/gallery/${alb.id}`);
+          }}
+        >
+          <div className="card__media">
+            <span className="pill pill--gold card__badge-tl">
+              {alb.count} Photos
+            </span>
+            <SiteImage src={alb.cover} alt={alb.title} />
+          </div>
+          <div className="card__body">
+            <SampleBadge show={alb.sample} />
+            <h3>{alb.title}</h3>
+            <p className="card__desc">{alb.subtitle}</p>
+            <div className="card__foot">
+              <span className="btn btn--sm btn--outline">
+                Open Sub Gallery →
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function VideoCards({ videos, onOpenVideo }) {
+  return (
+    <div className="grid grid--3">
+      {videos.map((vid) => (
+        <button
+          key={vid.id}
+          type="button"
+          className="card card--clickable card--gallery"
+          onClick={() => onOpenVideo(vid.id)}
+        >
+          <div className="card__media">
+            <span className="pill pill--crimson card__badge-tl">
+              {vid.videoUrl ? `▶ ${vid.duration}` : "Video coming soon"}
+            </span>
+            {vid.videoUrl && (
+              <div className="gallery-play-center">
+                <span>▶</span>
+              </div>
+            )}
+            <SiteImage src={vid.thumb} alt={vid.title} />
+          </div>
+          <div className="card__body">
+            <div className="card__meta">
+              <span>🎥 Highlight Video</span>
+              <SampleBadge show={vid.sample} />
+              <span>{vid.date}</span>
+            </div>
+            <h3>{vid.title}</h3>
+            <p className="card__desc">{vid.description}</p>
+            <div className="card__foot">
+              {vid.videoUrl ? (
+                <span className="btn btn--sm btn--primary">Play Video ▶</span>
+              ) : (
+                <span className="pill">Video coming soon</span>
+              )}
+            </div>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function GalleryPage({
   albumId,
@@ -15,7 +94,8 @@ export default function GalleryPage({
   onOpenVideo,
   onNavigate,
 }) {
-  const [tab, setTab] = useState("albums");
+  const [tab, setTab] = useState("all");
+  const [search, setSearch] = useState("");
   const { data: gallery, loading, error, retry } = useAsyncData(getGalleryData);
   const { data: listContent } = usePageContent("gallery");
   const { data: detailContent } = usePageContent("galleryDetail");
@@ -23,6 +103,18 @@ export default function GalleryPage({
   const sections = listContent?.sections || {};
   const albums = gallery?.albums || [];
   const videos = gallery?.videos || [];
+  const q = search.trim().toLowerCase();
+
+  const filteredAlbums = albums.filter(
+    (alb) =>
+      !q ||
+      `${alb.title} ${alb.subtitle} ${alb.photos.map((p) => `${p.title} ${p.caption}`).join(" ")}`
+        .toLowerCase()
+        .includes(q),
+  );
+  const filteredVideos = videos.filter(
+    (vid) => !q || `${vid.title} ${vid.description}`.toLowerCase().includes(q),
+  );
 
   if (albumId) {
     if (loading || error) {
@@ -106,96 +198,64 @@ export default function GalleryPage({
             <GallerySpotlight albums={albums} onOpenPhoto={onOpenPhoto} />
 
             <div className="toolbar">
+              <input
+                type="search"
+                className="input input--search-wide"
+                aria-label="Search gallery albums and videos"
+                placeholder="Search albums, photos, or videos..."
+                maxLength={80}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <button
+                type="button"
+                className={`tab-btn${tab === "all" ? " is-active" : ""}`}
+                onClick={() => setTab("all")}
+              >
+                All Media ({filteredAlbums.length + filteredVideos.length})
+              </button>
               <button
                 type="button"
                 className={`tab-btn${tab === "albums" ? " is-active" : ""}`}
                 onClick={() => setTab("albums")}
               >
-                📷 Photo Sub Galleries ({albums.length})
+                📷 Photo Sub Galleries ({filteredAlbums.length})
               </button>
               <button
                 type="button"
                 className={`tab-btn${tab === "videos" ? " is-active" : ""}`}
                 onClick={() => setTab("videos")}
               >
-                🎥 Videos ({videos.length})
+                🎥 Videos ({filteredVideos.length})
               </button>
             </div>
 
-            {tab === "albums" ? (
-              <div className="grid grid--2">
-                {albums.map((alb) => (
-                  <a
-                    key={alb.id}
-                    href={`#/gallery/${alb.id}`}
-                    className="card card--clickable card--gallery"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/gallery/${alb.id}`);
-                    }}
-                  >
-                    <div className="card__media">
-                      <span className="pill pill--gold card__badge-tl">
-                        {alb.count} Photos
-                      </span>
-                      <SiteImage src={alb.cover} alt={alb.title} />
-                    </div>
-                    <div className="card__body">
-                      <SampleBadge show={alb.sample} />
-                      <h3>{alb.title}</h3>
-                      <p className="card__desc">{alb.subtitle}</p>
-                      <div className="card__foot">
-                        <span className="btn btn--sm btn--outline">
-                          Open Sub Gallery →
-                        </span>
-                      </div>
-                    </div>
-                  </a>
-                ))}
+            {tab !== "videos" && filteredAlbums.length > 0 && (
+              <div className={tab === "all" ? "mb-xl" : undefined}>
+                {tab === "all" && (
+                  <h3 className="mb-md">Photo Sub Galleries</h3>
+                )}
+                <AlbumCards albums={filteredAlbums} onNavigate={onNavigate} />
               </div>
-            ) : (
-              <div className="grid grid--3">
-                {videos.map((vid) => (
-                  <button
-                    key={vid.id}
-                    type="button"
-                    className="card card--clickable card--gallery"
-                    onClick={() => onOpenVideo(vid.id)}
-                  >
-                    <div className="card__media">
-                      <span className="pill pill--crimson card__badge-tl">
-                        {vid.videoUrl
-                          ? `▶ ${vid.duration}`
-                          : "Video coming soon"}
-                      </span>
-                      {vid.videoUrl && (
-                        <div className="gallery-play-center">
-                          <span>▶</span>
-                        </div>
-                      )}
-                      <SiteImage src={vid.thumb} alt={vid.title} />
-                    </div>
-                    <div className="card__body">
-                      <div className="card__meta">
-                        <span>🎥 Highlight Video</span>
-                        <SampleBadge show={vid.sample} />
-                        <span>{vid.date}</span>
-                      </div>
-                      <h3>{vid.title}</h3>
-                      <p className="card__desc">{vid.description}</p>
-                      <div className="card__foot">
-                        {vid.videoUrl ? (
-                          <span className="btn btn--sm btn--primary">
-                            Play Video ▶
-                          </span>
-                        ) : (
-                          <span className="pill">Video coming soon</span>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                ))}
+            )}
+
+            {tab !== "albums" && filteredVideos.length > 0 && (
+              <div>
+                {tab === "all" && <h3 className="mb-md">Highlight Videos</h3>}
+                <VideoCards videos={filteredVideos} onOpenVideo={onOpenVideo} />
               </div>
+            )}
+
+            {((tab === "all" &&
+              filteredAlbums.length === 0 &&
+              filteredVideos.length === 0) ||
+              (tab === "albums" && filteredAlbums.length === 0) ||
+              (tab === "videos" && filteredVideos.length === 0)) && (
+              <EmptyState
+                icon="📷"
+                title="No Matching Media"
+                message="Try clearing your search or switching between Photo Sub Galleries and Videos."
+              />
             )}
           </>
         )}
