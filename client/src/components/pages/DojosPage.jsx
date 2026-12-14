@@ -107,7 +107,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                   </div>
                 </div>
                 <div className="dojo-row__actions">
-                  {dojo.mapUrl && (
+                  {dojo.mapUrl ? (
                     <a
                       href={safeUrl(dojo.mapUrl)}
                       target="_blank"
@@ -116,6 +116,15 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                     >
                       Map
                     </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      disabled
+                      title="Google Maps link pending association confirmation"
+                    >
+                      Map (Pending)
+                    </button>
                   )}
                   <button
                     type="button"

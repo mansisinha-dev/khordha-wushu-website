@@ -50,7 +50,7 @@ export function DojoModal({ id, onClose, onNavigate }) {
             </p>
           )}
           <div className="flex-row--md mt-md">
-            {dojo.mapUrl && (
+            {dojo.mapUrl ? (
               <a
                 href={safeUrl(dojo.mapUrl)}
                 target="_blank"
@@ -59,6 +59,15 @@ export function DojoModal({ id, onClose, onNavigate }) {
               >
                 📍 Open in Google Maps
               </a>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                disabled
+                title="Google Maps link pending association confirmation"
+              >
+                📍 Map Link Pending
+              </button>
             )}
             <button
               type="button"
