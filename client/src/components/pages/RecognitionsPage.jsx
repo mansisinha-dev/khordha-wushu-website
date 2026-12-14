@@ -1,6 +1,6 @@
 import { getRecognitions } from "../../services/recognitionsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
@@ -12,7 +12,7 @@ export default function RecognitionsPage({ onNavigate }) {
     error,
     retry,
   } = useAsyncData(getRecognitions, []);
-  const { data: content } = useAsyncData(() => getPageContent("recognitions"));
+  const { data: content } = usePageContent("recognitions");
   const hero = content?.hero;
   const listSection = content?.sections?.list;
 

@@ -1,6 +1,6 @@
 import { getEvents } from "../../services/eventsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
 import SectionBackground from "../common/SectionBackground";
@@ -8,7 +8,7 @@ import SectionHead from "../common/SectionHead";
 
 export default function EventsPreviewSection({ onOpenCircular, onNavigate }) {
   const { data: events, loading, error, retry } = useAsyncData(getEvents, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.events;
   const items = events.slice(0, 3);
 

@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { getPageContent, getPartners } from "../../services/siteService";
+import { getPartners } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import SiteImage from "../common/SiteImage";
 
 export default function PartnerStrip({ isHome }) {
   const [collapsed, setCollapsed] = useState(false);
   const { data: partners } = useAsyncData(getPartners, []);
-  const { data: stripContent } = useAsyncData(() =>
-    getPageContent("partnerStrip"),
-  );
+  const { data: stripContent } = usePageContent("partnerStrip");
   const isCollapsed = !isHome && collapsed;
 
   return (

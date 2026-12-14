@@ -1,6 +1,6 @@
 import { getAchievements } from "../../services/achievementsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
@@ -14,7 +14,7 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
     error,
     retry,
   } = useAsyncData(getAchievements, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.achievements;
 
   const rows = hideIntl

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getAchievements } from "../../services/achievementsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
@@ -77,7 +77,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
     })
     .filter((x) => x.count > 0);
 
-  const { data: content } = useAsyncData(() => getPageContent("achievements"));
+  const { data: content } = usePageContent("achievements");
   const hero = content?.hero;
   const listSection = content?.sections?.list;
 

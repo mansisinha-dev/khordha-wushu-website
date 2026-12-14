@@ -1,6 +1,6 @@
-import { getPageContent } from "../../services/siteService";
 import { getMembersHierarchy } from "../../services/membersService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -40,7 +40,7 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
     error,
     retry,
   } = useAsyncData(getMembersHierarchy);
-  const { data: content } = useAsyncData(() => getPageContent("members"));
+  const { data: content } = usePageContent("members");
   const hero = content?.hero;
   const listSection = content?.sections?.list;
   const tier1 = hierarchy?.tier1 || [];

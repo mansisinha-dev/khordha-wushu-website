@@ -54,7 +54,8 @@ khordha-wushu-website/
 │       ├── hooks/
 │       │   ├── useAsyncData.js     # Async loading / error / retry state hook
 │       │   ├── useDemoSettings.js  # Dev-only preview state hook
-│       │   └── useDocumentTitle.js # Dynamic per-route title & meta sync via siteService
+│       │   ├── useDocumentTitle.js # Dynamic per-route title & meta sync via siteService
+│       │   └── usePageContent.js   # Memoized pageContent loader hook
 │       ├── services/               # Cached async adapters with defensive cloning (sole importers of data/)
 │       ├── utils/
 │       │   ├── dates.js            # ISO YYYY-MM-DD parser, formatter, status & calendar math

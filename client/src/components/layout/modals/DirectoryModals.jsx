@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { getPageContent, getSiteSettings } from "../../../services/siteService";
+import { getSiteSettings } from "../../../services/siteService";
 import { getDojos } from "../../../services/dojosService";
 import { getAllMembers } from "../../../services/membersService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
+import { usePageContent } from "../../../hooks/usePageContent";
 import { safeUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
@@ -121,9 +122,7 @@ export function MemberModal({ id, onClose }) {
 
 export function ShareModal({ onClose }) {
   const { data: settings } = useAsyncData(getSiteSettings);
-  const { data: shareContent } = useAsyncData(() =>
-    getPageContent("shareModal"),
-  );
+  const { data: shareContent } = usePageContent("shareModal");
   const [shareNote, setShareNote] = useState("");
   const siteName = settings?.districtName || "";
   const shareUrl = window.location.href;

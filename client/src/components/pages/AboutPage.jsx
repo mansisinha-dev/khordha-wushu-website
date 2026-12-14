@@ -1,5 +1,6 @@
-import { getPageContent, getAboutContent } from "../../services/siteService";
+import { getAboutContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -9,7 +10,7 @@ import SiteImage from "../common/SiteImage";
 
 export default function AboutPage({ onNavigate }) {
   const { data: about, loading, error, retry } = useAsyncData(getAboutContent);
-  const { data: content } = useAsyncData(() => getPageContent("about"));
+  const { data: content } = usePageContent("about");
   const hero = content?.hero;
   const sections = content?.sections || {};
   const story = about?.story || {};

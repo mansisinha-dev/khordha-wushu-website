@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getEvents } from "../../services/eventsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
@@ -16,10 +16,8 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const { data: events, loading, error, retry } = useAsyncData(getEvents, []);
-  const { data: listContent } = useAsyncData(() => getPageContent("events"));
-  const { data: detailContent } = useAsyncData(() =>
-    getPageContent("eventDetail"),
-  );
+  const { data: listContent } = usePageContent("events");
+  const { data: detailContent } = usePageContent("eventDetail");
   const hero = listContent?.hero;
   const sections = listContent?.sections || {};
   const detailHero = detailContent?.hero;

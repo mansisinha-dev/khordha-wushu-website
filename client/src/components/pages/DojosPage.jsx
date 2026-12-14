@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getDojos } from "../../services/dojosService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
@@ -15,7 +15,7 @@ const DISCIPLINES = ["all", "Taolu", "Sanda"];
 
 export default function DojosPage({ onOpenDojo, onNavigate }) {
   const { data: dojos, loading, error, retry } = useAsyncData(getDojos, []);
-  const { data: content } = useAsyncData(() => getPageContent("dojos"));
+  const { data: content } = usePageContent("dojos");
   const hero = content?.hero;
   const listSection = content?.sections?.list;
   const [search, setSearch] = useState("");

@@ -1,6 +1,6 @@
 import { getDojos } from "../../services/dojosService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -9,7 +9,7 @@ import SiteImage from "../common/SiteImage";
 
 export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
   const { data: dojos, loading, error, retry } = useAsyncData(getDojos, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.dojos;
   const dojosSlice = dojos.slice(0, 3);
 

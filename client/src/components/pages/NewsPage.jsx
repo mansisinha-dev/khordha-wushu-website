@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getNewsFeed } from "../../services/newsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
@@ -20,7 +20,7 @@ export default function NewsPage({
 }) {
   const [search, setSearch] = useState("");
   const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
-  const { data: content } = useAsyncData(() => getPageContent("news"));
+  const { data: content } = usePageContent("news");
   const hero = content?.hero;
   const sections = content?.sections || {};
   const announcements = feed?.announcements || [];

@@ -1,12 +1,13 @@
-import { getPageContent, getStats } from "../../services/siteService";
+import { getStats } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 
 export default function TrackRecordSection() {
   const { data: stats, loading, error, retry } = useAsyncData(getStats, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.trackRecord;
 
   return (

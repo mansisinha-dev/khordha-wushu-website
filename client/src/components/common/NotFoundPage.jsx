@@ -1,11 +1,10 @@
-import { getPageContent } from "../../services/siteService";
-import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import EmptyState from "./EmptyState";
 import PageHero from "./PageHero";
 import SectionBackground from "./SectionBackground";
 
 export default function NotFoundPage({ onNavigate }) {
-  const { data: content } = useAsyncData(() => getPageContent("notFound"));
+  const { data: content } = usePageContent("notFound");
   const hero = content?.hero;
   const empty = content?.empty;
 

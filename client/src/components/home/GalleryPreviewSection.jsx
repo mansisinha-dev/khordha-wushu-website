@@ -1,6 +1,6 @@
 import { getGalleryData } from "../../services/galleryService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -14,7 +14,7 @@ export default function GalleryPreviewSection({
   onNavigate,
 }) {
   const { data: gallery, loading, error, retry } = useAsyncData(getGalleryData);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.gallery;
   const albums = gallery?.albums || [];
   const featuredVideo = gallery?.videos?.[0];

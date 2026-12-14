@@ -1,5 +1,6 @@
-import { getGovernanceCards, getPageContent } from "../../services/siteService";
+import { getGovernanceCards } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import SectionBackground from "../common/SectionBackground";
 
@@ -10,7 +11,7 @@ export default function GovernanceSection({ onNavigate }) {
     error,
     retry,
   } = useAsyncData(getGovernanceCards, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.governance;
 
   return (

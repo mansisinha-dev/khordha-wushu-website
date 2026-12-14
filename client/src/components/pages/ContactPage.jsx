@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { getPageContent, getSiteSettings } from "../../services/siteService";
+import { getSiteSettings } from "../../services/siteService";
 import { PREVIEW_NOTICE, submitEnquiry } from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
@@ -14,7 +15,7 @@ export default function ContactPage({ onNavigate }) {
     error,
     retry,
   } = useAsyncData(getSiteSettings);
-  const { data: content } = useAsyncData(() => getPageContent("contact"));
+  const { data: content } = usePageContent("contact");
   const hero = content?.hero;
   const sections = content?.sections || {};
   const topics = settings?.contactTopics || ["General Inquiry"];

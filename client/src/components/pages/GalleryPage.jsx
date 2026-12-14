@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { getGalleryData } from "../../services/galleryService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -17,10 +17,8 @@ export default function GalleryPage({
 }) {
   const [tab, setTab] = useState("albums");
   const { data: gallery, loading, error, retry } = useAsyncData(getGalleryData);
-  const { data: listContent } = useAsyncData(() => getPageContent("gallery"));
-  const { data: detailContent } = useAsyncData(() =>
-    getPageContent("galleryDetail"),
-  );
+  const { data: listContent } = usePageContent("gallery");
+  const { data: detailContent } = usePageContent("galleryDetail");
   const hero = listContent?.hero;
   const sections = listContent?.sections || {};
   const albums = gallery?.albums || [];

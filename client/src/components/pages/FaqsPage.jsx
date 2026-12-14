@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { getFaqs } from "../../services/faqService";
-import { getPageContent } from "../../services/siteService";
 import {
   PREVIEW_NOTICE,
   submitFaqQuestion,
 } from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 
 export default function FaqsPage({ onNavigate }) {
   const { data: faqs, loading, error, retry } = useAsyncData(getFaqs, []);
-  const { data: content } = useAsyncData(() => getPageContent("faqs"));
+  const { data: content } = usePageContent("faqs");
   const hero = content?.hero;
   const sections = content?.sections || {};
   const [openIdx, setOpenIdx] = useState(0);

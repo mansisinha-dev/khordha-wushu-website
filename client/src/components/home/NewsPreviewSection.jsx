@@ -1,6 +1,6 @@
 import { getNewsItems } from "../../services/newsService";
-import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 import SectionBackground from "../common/SectionBackground";
@@ -8,7 +8,7 @@ import SectionHead from "../common/SectionHead";
 
 export default function NewsPreviewSection({ limit, onOpenNews, onNavigate }) {
   const { data: news, loading, error, retry } = useAsyncData(getNewsItems, []);
-  const { data: homeContent } = useAsyncData(() => getPageContent("home"));
+  const { data: homeContent } = usePageContent("home");
   const sec = homeContent?.sections?.news;
 
   const items =
