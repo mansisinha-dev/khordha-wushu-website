@@ -56,6 +56,13 @@
 .gallery-slide {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
   opacity: 0;
   transition:
     opacity 0.75s var(--ease),
@@ -151,7 +158,8 @@
   margin-top: 0.2rem;
 }
 
-.spotlight-arrow {
+.spotlight-arrow,
+.spotlight-pause-btn {
   background: rgba(11, 15, 23, 0.72);
   color: var(--white);
   border-color: rgba(255, 255, 255, 0.25);

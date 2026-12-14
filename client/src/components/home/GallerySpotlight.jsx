@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { clickableProps } from "../../utils/a11y";
 import SiteImage from "../common/SiteImage";
 
 function prefersReducedMotion() {
@@ -11,7 +10,9 @@ function prefersReducedMotion() {
 
 export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(prefersReducedMotion);
+  const [visitorPaused, setVisitorPaused] = useState(prefersReducedMotion);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const paused = visitorPaused || hoverPaused;
 
   const photos = albums.flatMap((album) =>
     album.photos.map((photo, photoIdx) => ({
@@ -26,7 +27,7 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (!mq?.addEventListener) return undefined;
     const onChange = (e) => {
-      if (e.matches) setPaused(true);
+      if (e.matches) setVisitorPaused(true);
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -55,14 +56,15 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   return (
     <div
       className="gallery-spotlight"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
     >
       {photos.map((photo, i) => (
-        <div
+        <button
           key={photo.id}
+          type="button"
           className={`gallery-slide${i === activeIdx ? " is-active" : ""}`}
-          {...clickableProps(() => onOpenPhoto(photo.albumId, photo.photoIdx))}
+          onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
         >
           <SiteImage src={photo.src} alt={photo.title} />
           <div className="gallery-slide__overlay">
@@ -75,10 +77,21 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
             <h3 className="spotlight-title">{photo.title}</h3>
             <p className="spotlight-caption">{photo.caption}</p>
           </div>
-        </div>
+        </button>
       ))}
 
       <div className="gallery-spotlight__controls">
+        <button
+          type="button"
+          className="btn btn--sm spotlight-pause-btn"
+          aria-pressed={visitorPaused}
+          onClick={(e) => {
+            e.stopPropagation();
+            setVisitorPaused((prev) => !prev);
+          }}
+        >
+          {visitorPaused ? "▶ Resume" : "⏸ Pause"}
+        </button>
         <button
           type="button"
           className="icon-btn spotlight-arrow"
@@ -103,7 +116,7 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
             key={photo.id}
             type="button"
             className={`g-dot${i === activeIdx ? " is-active" : ""}`}
-            aria-label={`Slide ${i + 1}`}
+            aria-label={`View slide ${i + 1}`}
             onClick={(e) => {
               e.stopPropagation();
               setIdx(i);
