@@ -32,7 +32,13 @@ export default function SectionDots({ activeRoute, sections }) {
   const jumpTo = (id) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const reduced = Boolean(
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
+      );
+      el.scrollIntoView({
+        behavior: reduced ? "auto" : "smooth",
+        block: "start",
+      });
       setActiveId(id);
     }
   };

@@ -5,10 +5,19 @@ import {
   parseIsoDate,
   toIsoDate,
 } from "../../utils/dates";
+import { clickableProps } from "../../utils/a11y";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
 
-const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
+const DOW_LABELS = [
+  { id: "sun", label: "S" },
+  { id: "mon", label: "M" },
+  { id: "tue", label: "T" },
+  { id: "wed", label: "W" },
+  { id: "thu", label: "T" },
+  { id: "fri", label: "F" },
+  { id: "sat", label: "S" },
+];
 const INITIAL_TODAY = parseIsoDate(toIsoDate()) || {
   year: 2026,
   month: 12,
@@ -69,13 +78,16 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
         </div>
 
         <div className="cal-grid">
-          {DOW_LABELS.map((d, idx) => (
-            <div key={`${d}-${idx}`} className="cal-dow">
-              {d}
+          {DOW_LABELS.map((d) => (
+            <div key={d.id} className="cal-dow">
+              {d.label}
             </div>
           ))}
           {leadingBlanks.map((b) => (
-            <div key={`blank-${b}`} className="cal-day cal-day--muted" />
+            <div
+              key={`blank-${current.year}-${current.monthIndex}-${b}`}
+              className="cal-day cal-day--muted"
+            />
           ))}
           {monthDays.map((day) => {
             const ev = eventByDay[day];
@@ -128,7 +140,7 @@ export default function EventsCalendar({ events = [], onSelectEvent }) {
             <div
               key={ev.id}
               className="cal-agenda-card"
-              onClick={() => onSelectEvent(ev.id)}
+              {...clickableProps(() => onSelectEvent(ev.id))}
             >
               <div className="cal-date-badge">
                 <span className="cal-date-badge__day">

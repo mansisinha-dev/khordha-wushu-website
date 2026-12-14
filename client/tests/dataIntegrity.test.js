@@ -20,6 +20,7 @@ import {
   HIGHLIGHT_VIDEOS,
 } from "../src/data/landingShowcase.js";
 import {
+  ABOUT_STORY,
   CORE_VALUES,
   FAQS,
   MEMBERS_HIERARCHY,
@@ -58,6 +59,11 @@ describe("Data record integrity", () => {
       GALLERY_ALBUMS.flatMap((alb) => alb.photos),
     );
     assertUniqueIds("HIGHLIGHT_VIDEOS", HIGHLIGHT_VIDEOS);
+    assertUniqueIds(
+      "VIDEO_HIGHLIGHTS",
+      HIGHLIGHT_VIDEOS.flatMap((v) => v.highlights),
+    );
+    assertUniqueIds("ABOUT_STORY_PARAGRAPHS", ABOUT_STORY.paragraphs);
     assertUniqueIds("ACHIEVEMENTS", ACHIEVEMENTS);
     assertUniqueIds("DOJOS", DOJOS);
     assertUniqueIds("CORE_VALUES", CORE_VALUES);

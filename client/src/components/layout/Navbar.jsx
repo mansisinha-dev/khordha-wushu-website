@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getNavigation } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import SiteImage from "../common/SiteImage";
 
 export default function Navbar({
   activeRoute,
@@ -60,10 +61,11 @@ export default function Navbar({
           }}
         >
           {settings?.logo && (
-            <img
+            <SiteImage
               src={settings.logo}
               alt="Khurda Wushu Emblem"
               className="brand__logo"
+              priority
             />
           )}
           <span className="brand__text">

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getNewsFeed } from "../../services/newsService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
@@ -69,7 +70,7 @@ export default function NewsPage({
                 <article
                   key={ann.id}
                   className="panel card--clickable"
-                  onClick={() => onOpenAnnouncement(ann.id)}
+                  {...clickableProps(() => onOpenAnnouncement(ann.id))}
                 >
                   <div className="card__meta mb-sm">
                     <span className="pill pill--crimson">{ann.badge}</span>

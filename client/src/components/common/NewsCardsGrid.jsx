@@ -1,6 +1,7 @@
 import EmptyState from "./EmptyState";
 import SampleBadge from "./SampleBadge";
 import SiteImage from "./SiteImage";
+import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 
 export default function NewsCardsGrid({ items, onOpenNews }) {
@@ -22,7 +23,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
         <article
           key={item.id}
           className={`card card--clickable card--news${horizontalClass}`}
-          onClick={() => onOpenNews(item.id)}
+          {...clickableProps(() => onOpenNews(item.id))}
         >
           <div className="card__media">
             {item.isRecent && (

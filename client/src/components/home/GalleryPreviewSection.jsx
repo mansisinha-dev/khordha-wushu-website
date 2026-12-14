@@ -1,5 +1,6 @@
 import { getGalleryData } from "../../services/galleryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 import SiteImage from "../common/SiteImage";
@@ -41,7 +42,7 @@ export default function GalleryPreviewSection({
                 <article
                   key={album.id}
                   className="card card--clickable card--gallery"
-                  onClick={() => onOpenPhoto(album.id, 0)}
+                  {...clickableProps(() => onOpenPhoto(album.id, 0))}
                 >
                   <div className="card__media">
                     <span className="pill pill--gold card__badge-tl">
@@ -65,7 +66,7 @@ export default function GalleryPreviewSection({
               {featuredVideo && (
                 <article
                   className="card card--clickable card--gallery"
-                  onClick={() => onOpenVideo(featuredVideo.id)}
+                  {...clickableProps(() => onOpenVideo(featuredVideo.id))}
                 >
                   <div className="card__media">
                     <span className="pill pill--crimson card__badge-tl">

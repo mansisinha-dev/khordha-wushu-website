@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getGalleryData } from "../../services/galleryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -55,7 +56,7 @@ export default function GalleryPage({
                   <article
                     key={photo.id}
                     className="card card--clickable card--gallery"
-                    onClick={() => onOpenPhoto(album.id, idx)}
+                    {...clickableProps(() => onOpenPhoto(album.id, idx))}
                   >
                     <div className="card__media">
                       <span className="pill pill--gold card__badge-tl">
@@ -124,7 +125,9 @@ export default function GalleryPage({
                     <article
                       key={alb.id}
                       className="card card--clickable card--gallery"
-                      onClick={() => onNavigate(`/gallery/${alb.id}`)}
+                      {...clickableProps(() =>
+                        onNavigate(`/gallery/${alb.id}`),
+                      )}
                     >
                       <div className="card__media">
                         <span className="pill pill--gold card__badge-tl">
@@ -151,7 +154,7 @@ export default function GalleryPage({
                     <article
                       key={vid.id}
                       className="card card--clickable card--gallery"
-                      onClick={() => onOpenVideo(vid.id)}
+                      {...clickableProps(() => onOpenVideo(vid.id))}
                     >
                       <div className="card__media">
                         <span className="pill pill--crimson card__badge-tl">

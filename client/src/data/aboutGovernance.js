@@ -5,8 +5,14 @@ export const ABOUT_STORY = {
   imageAlt: "Khurda Wushu Training Session",
   statsTitle: "Athletes Number Track",
   paragraphs: [
-    "Affiliated to the Wushu Association of Orissa (WAO) and aligned with the Wushu Association of India (WAI), Khurda District Wushu Association promotes structured Taolu & Sanda training across Bhubaneswar, Khordha Town, Jatni, and Balugaon.",
-    "From Sub-Junior beginners learning foundational stances to senior competitors preparing for state selection, affiliated training units follow WAO & WAI safety and technical standards.",
+    {
+      id: "story-1",
+      text: "Affiliated to the Wushu Association of Orissa (WAO) and aligned with the Wushu Association of India (WAI), Khurda District Wushu Association promotes structured Taolu & Sanda training across Bhubaneswar, Khordha Town, Jatni, and Balugaon.",
+    },
+    {
+      id: "story-2",
+      text: "From Sub-Junior beginners learning foundational stances to senior competitors preparing for state selection, affiliated training units follow WAO & WAI safety and technical standards.",
+    },
   ],
 };
 

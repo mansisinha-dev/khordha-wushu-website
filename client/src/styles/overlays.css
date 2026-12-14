@@ -84,7 +84,7 @@
 }
 
 .async-state--error {
-  border-color: var(--crimson);
+  border-color: var(--accent);
 }
 
 .demo-dock {

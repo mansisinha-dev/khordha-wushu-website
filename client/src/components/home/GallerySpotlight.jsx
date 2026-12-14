@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { clickableProps } from "../../utils/a11y";
 import SiteImage from "../common/SiteImage";
 
 function prefersReducedMotion() {
@@ -61,7 +62,7 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
         <div
           key={photo.id}
           className={`gallery-slide${i === activeIdx ? " is-active" : ""}`}
-          onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
+          {...clickableProps(() => onOpenPhoto(photo.albumId, photo.photoIdx))}
         >
           <SiteImage src={photo.src} alt={photo.title} />
           <div className="gallery-slide__overlay">

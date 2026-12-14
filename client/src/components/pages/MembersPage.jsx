@@ -1,5 +1,6 @@
 import { getMembersHierarchy } from "../../services/membersService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -8,7 +9,7 @@ function MemberCard({ member, isTop = false, onSelect }) {
   return (
     <article
       className={`member-node${isTop ? " member-node--top" : ""}`}
-      onClick={() => onSelect(member.id)}
+      {...clickableProps(() => onSelect(member.id))}
     >
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>

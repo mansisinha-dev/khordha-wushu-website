@@ -120,7 +120,7 @@ export function VideoModal({ id, onClose }) {
             </strong>
             <ul className="modal__sublist">
               {vid.highlights.map((h) => (
-                <li key={h}>{h}</li>
+                <li key={h.id}>{h.text}</li>
               ))}
             </ul>
           </div>

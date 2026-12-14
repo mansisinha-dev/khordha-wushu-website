@@ -36,10 +36,10 @@ export default function AboutPage({ onNavigate }) {
                 <h2 className="mb-md">{story.heading || ""}</h2>
                 {(story.paragraphs || []).map((para, idx) => (
                   <p
-                    key={para}
+                    key={para.id}
                     className={`text-md text-muted ${idx === 0 ? "mb-md" : ""}`}
                   >
-                    {para}
+                    {para.text}
                   </p>
                 ))}
               </div>

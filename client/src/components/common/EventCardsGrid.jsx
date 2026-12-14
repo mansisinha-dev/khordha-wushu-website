@@ -1,6 +1,7 @@
 import EmptyState from "./EmptyState";
 import SampleBadge from "./SampleBadge";
 import SiteImage from "./SiteImage";
+import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
@@ -32,7 +33,7 @@ export default function EventCardsGrid({
         <article
           key={ev.id}
           className="card card--clickable card--event"
-          onClick={() => onSelectEvent(ev.id)}
+          {...clickableProps(() => onSelectEvent(ev.id))}
         >
           <div className="card__media">
             <span className="card__badge-tl">

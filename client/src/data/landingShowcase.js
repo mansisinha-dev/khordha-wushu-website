@@ -103,7 +103,9 @@ export const HIGHLIGHT_VIDEOS = [
     videoUrl: "",
     description:
       "Sample video entry — an embedded video will play here once the association provides an official YouTube link.",
-    highlights: ["Video link pending from association"],
+    highlights: [
+      { id: "vid-1-hl-1", text: "Video link pending from association" },
+    ],
   },
   {
     id: "vid-2",
@@ -117,7 +119,9 @@ export const HIGHLIGHT_VIDEOS = [
     videoUrl: "",
     description:
       "Sample video entry — official Sanda bout footage link will be added once confirmed.",
-    highlights: ["Video link pending from association"],
+    highlights: [
+      { id: "vid-2-hl-1", text: "Video link pending from association" },
+    ],
   },
   {
     id: "vid-3",
@@ -131,7 +135,9 @@ export const HIGHLIGHT_VIDEOS = [
     videoUrl: "",
     description:
       "Sample video entry — official dojo highlight video will be embedded once uploaded.",
-    highlights: ["Video link pending from association"],
+    highlights: [
+      { id: "vid-3-hl-1", text: "Video link pending from association" },
+    ],
   },
 ];
 

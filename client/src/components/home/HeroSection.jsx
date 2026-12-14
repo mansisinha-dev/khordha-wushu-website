@@ -1,4 +1,5 @@
 import { getSiteSettings } from "../../services/siteService";
+import { getImageUrl } from "../../services/mediaService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
 
@@ -16,7 +17,7 @@ export default function HeroSection({ onNavigate }) {
       className="home-hero"
       style={
         settings?.heroImage
-          ? { backgroundImage: `url('${settings.heroImage}')` }
+          ? { backgroundImage: `url('${getImageUrl(settings.heroImage)}')` }
           : undefined
       }
     >

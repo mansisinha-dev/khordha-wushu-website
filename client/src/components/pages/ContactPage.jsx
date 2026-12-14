@@ -23,6 +23,7 @@ export default function ContactPage({ onNavigate }) {
 
   const opts = settings?.contactOptions || {};
   const info = settings?.contactInfo || {};
+  const safeMapEmbed = info.mapEmbedUrl ? safeUrl(info.mapEmbedUrl, "") : "";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -149,14 +150,14 @@ export default function ContactPage({ onNavigate }) {
                     </div>
                   </div>
 
-                  {opts.maps && (
+                  {opts.maps && safeMapEmbed && (
                     <div className="map-card">
                       <iframe
                         className="map-frame"
                         title="WAO State Training HQ Google Map"
                         loading="lazy"
                         referrerPolicy="strict-origin-when-cross-origin"
-                        src={info.mapEmbedUrl}
+                        src={safeMapEmbed}
                       />
                       <div className="map-card__bar">
                         <span>
