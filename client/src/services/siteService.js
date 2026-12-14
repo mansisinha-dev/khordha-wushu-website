@@ -13,6 +13,7 @@ import {
   TESTIMONIALS,
   VISION_MISSION,
 } from "../data/aboutGovernance";
+import { PAGE_CONTENT } from "../data/pageContent";
 import { prepareList } from "./serviceUtils";
 
 export async function getSiteSettings() {
@@ -51,4 +52,8 @@ export async function getAboutContent() {
     coreValues: prepareList(CORE_VALUES),
     testimonials: prepareList(TESTIMONIALS),
   };
+}
+
+export async function getPageContent(pageKey) {
+  return PAGE_CONTENT[pageKey] || null;
 }

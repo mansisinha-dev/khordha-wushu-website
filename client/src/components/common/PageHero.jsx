@@ -4,13 +4,17 @@ export default function PageHero({
   crumb,
   title,
   subtitle,
-  bgImage = "/assets/hero-wushu.webp",
+  bgImage,
   onNavigate,
 }) {
   return (
     <section
       className="page-hero"
-      style={{ backgroundImage: `url('${getImageUrl(bgImage)}')` }}
+      style={
+        bgImage
+          ? { backgroundImage: `url('${getImageUrl(bgImage)}')` }
+          : undefined
+      }
     >
       <div className="container">
         <div className="page-hero__inner fade-in">
@@ -24,11 +28,15 @@ export default function PageHero({
             >
               Home
             </a>
-            <span>/</span>
-            <span>{crumb}</span>
+            {crumb && (
+              <>
+                <span>/</span>
+                <span>{crumb}</span>
+              </>
+            )}
           </div>
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
+          {title && <h1>{title}</h1>}
+          {subtitle && <p>{subtitle}</p>}
         </div>
       </div>
     </section>

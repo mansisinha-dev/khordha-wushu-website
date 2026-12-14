@@ -63,7 +63,7 @@ export const TESTIMONIALS = [
     name: "Parent Name (Sample)",
     role: "Parent · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with verified feedback from a student's parent.",
+      "Sample content, to be replaced by the association with confirmed feedback from a student's parent.",
   },
   {
     id: "test-2",
@@ -73,7 +73,7 @@ export const TESTIMONIALS = [
     name: "Athlete Name (Sample)",
     role: "Wushu Athlete · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with a verified athlete quote.",
+      "Sample content, to be replaced by the association with a confirmed athlete quote.",
   },
   {
     id: "test-3",
@@ -83,7 +83,7 @@ export const TESTIMONIALS = [
     name: "Coach Name (Sample)",
     role: "Affiliated Coach · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with a verified coach statement.",
+      "Sample content, to be replaced by the association with a confirmed coach statement.",
   },
 ];
 
