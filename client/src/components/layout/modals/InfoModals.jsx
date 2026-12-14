@@ -1,5 +1,6 @@
 import { getAnnouncements, getNewsItems } from "../../../services/newsService";
 import { getEvents } from "../../../services/eventsService";
+import { getRecognitions } from "../../../services/recognitionsService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
@@ -113,6 +114,47 @@ export function EventCircularModal({ id, mode, onClose }) {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function RecognitionCertificateModal({ id, onClose }) {
+  const {
+    data: recognitions,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getRecognitions, []);
+  const rec = recognitions.find((r) => r.id === id) || recognitions[0];
+  const cert = rec?.certificatePlaceholder || {};
+
+  return (
+    <Modal
+      isOpen
+      eyebrow={cert.eyebrow || ""}
+      title={rec?.body || ""}
+      onClose={onClose}
+    >
+      {loading || error || !rec ? (
+        <AsyncState loading={loading} error={error} onRetry={retry} />
+      ) : (
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-md">
+            <span className="pill pill--gold">{cert.refLabel || ""}</span>
+            <SampleBadge show={rec.sample} />
+          </div>
+          {cert.title && <h4 className="mb-sm">{cert.title}</h4>}
+          <p className="text-md text-muted lh-relaxed mb-md">{rec.summary}</p>
+          <hr className="modal__divider" />
+          <p className="text-sm mb-xs">
+            <strong>Validity:</strong> {cert.validityLabel || ""}
+          </p>
+          <p className="text-sm mb-sm">
+            <strong>Signatory:</strong> {cert.signatoryLabel || ""}
+          </p>
+          {cert.note && <p className="text-xs text-muted">{cert.note}</p>}
         </div>
       )}
     </Modal>

@@ -147,7 +147,12 @@ export default function App() {
           />
         );
       case "/recognitions":
-        return <RecognitionsPage onNavigate={navigate} />;
+        return (
+          <RecognitionsPage
+            onOpenCertificate={(id) => setModal({ type: "recognition", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/faqs":
         return <FaqsPage onNavigate={navigate} />;
       case "/contact":

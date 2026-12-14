@@ -192,19 +192,37 @@ export const RECOGNITIONS = [
     id: "rec-1",
     visible: true,
     displayOrder: 1,
+    sample: true,
     body: "Wushu Association of Orissa (WAO)",
     status: "Listed on wushuodisha.com (Pending District Confirmation)",
     summary:
       "Public state directory reference via Wushu Association of Orissa (wushuodisha.com). District affiliation documentation will be published once confirmed and provided by the association.",
+    certificatePlaceholder: {
+      eyebrow: "Sample Certificate Layout",
+      title: "WAO District Affiliation Certificate (Placeholder)",
+      refLabel: "Pending Reference No.",
+      validityLabel: "Issued & Valid Until Dates Pending Confirmation",
+      signatoryLabel: "Authorized Signatory Pending Confirmation",
+      note: "Sample layout preview — a confirmed scan or PDF uploaded by Khurda District Wushu Association will replace this placeholder.",
+    },
   },
   {
     id: "rec-2",
     visible: true,
     displayOrder: 2,
+    sample: true,
     body: "Wushu Association of India (WAI)",
     status: "National Link Pending Association Confirmation",
     summary:
       "National Wushu governance framework through WAI (affiliated via state body per wushuodisha.com). Supporting district registration papers will be published once confirmed.",
+    certificatePlaceholder: {
+      eyebrow: "Sample Certificate Layout",
+      title: "WAI National Affiliation Recognition (Placeholder)",
+      refLabel: "Pending Reference No.",
+      validityLabel: "Issued & Valid Until Dates Pending Confirmation",
+      signatoryLabel: "Authorized Signatory Pending Confirmation",
+      note: "Sample layout preview — a confirmed scan or PDF uploaded by Khurda District Wushu Association will replace this placeholder.",
+    },
   },
 ];
 
