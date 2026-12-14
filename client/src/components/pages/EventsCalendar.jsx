@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   eventMatchesMonth,
+  formatIsoDate,
   getMonthMeta,
   parseIsoDate,
   toIsoDate,
@@ -23,6 +24,10 @@ const INITIAL_TODAY = parseIsoDate(toIsoDate()) || {
   day: 13,
 };
 
+function toDayIso(year, monthIndex, day) {
+  return `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 export default function EventsCalendar({
   events = [],
   eyebrow,
@@ -32,9 +37,11 @@ export default function EventsCalendar({
     year: INITIAL_TODAY.year,
     monthIndex: INITIAL_TODAY.month - 1,
   });
+  const [selectedDay, setSelectedDay] = useState(null);
 
   const current = getMonthMeta(cursor.year, cursor.monthIndex);
   const shiftMonth = (delta) => {
+    setSelectedDay(null);
     setCursor((prev) => {
       const next = new Date(Date.UTC(prev.year, prev.monthIndex + delta, 1));
       return { year: next.getUTCFullYear(), monthIndex: next.getUTCMonth() };
@@ -45,11 +52,21 @@ export default function EventsCalendar({
     .filter((e) => eventMatchesMonth(e, current.year, current.monthIndex))
     .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
 
-  const eventByDay = Object.fromEntries(
-    monthEvents
-      .map((e) => [parseIsoDate(e.startDate)?.day, e])
-      .filter(([day]) => Number.isInteger(day)),
-  );
+  const getEventsForDay = (day) => {
+    const iso = toDayIso(current.year, current.monthIndex, day);
+    return monthEvents.filter((e) => {
+      const start = e.startDate || "";
+      const end = e.endDate || start;
+      return iso >= start && iso <= end;
+    });
+  };
+
+  const selectedIso = selectedDay
+    ? toDayIso(current.year, current.monthIndex, selectedDay)
+    : null;
+  const visibleAgenda = selectedDay
+    ? getEventsForDay(selectedDay)
+    : monthEvents;
 
   const leadingBlanks = Array.from({ length: current.offset }, (_, i) => i);
   const monthDays = Array.from({ length: current.days }, (_, i) => i + 1);
@@ -93,29 +110,40 @@ export default function EventsCalendar({
             />
           ))}
           {monthDays.map((day) => {
-            const ev = eventByDay[day];
+            const iso = toDayIso(current.year, current.monthIndex, day);
+            const activeEvents = getEventsForDay(day);
+            const startsHere = activeEvents.find((e) => e.startDate === iso);
+            const inRange = activeEvents.length > 0 && !startsHere;
             const isToday = isCurrentMonth && INITIAL_TODAY.day === day;
-            if (ev) {
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  className="cal-day cal-day--event"
-                  title={ev.title}
-                  onClick={() => onSelectEvent(ev.id)}
-                >
-                  {day}
-                </button>
-              );
-            }
+            const isSelected = selectedDay === day;
+            const classes = [
+              "cal-day",
+              startsHere ? "cal-day--event" : "",
+              inRange ? "cal-day--range" : "",
+              isToday ? "cal-day--today" : "",
+              isSelected ? "cal-day--selected" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const label = activeEvents.length
+              ? `${formatIsoDate(iso)} — ${activeEvents.map((e) => e.title).join(", ")}`
+              : `${formatIsoDate(iso)}${isToday ? " (Today)" : ""}`;
+
             return (
-              <div
+              <button
                 key={day}
-                className={`cal-day${isToday ? " cal-day--today" : ""}`}
-                title={isToday ? "Today" : undefined}
+                type="button"
+                className={classes}
+                title={label}
+                aria-label={label}
+                aria-pressed={isSelected}
+                onClick={() =>
+                  setSelectedDay((prev) => (prev === day ? null : day))
+                }
               >
                 {day}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -126,6 +154,10 @@ export default function EventsCalendar({
             Event Day
           </span>
           <span>
+            <span className="cal-dot cal-dot--range" />
+            Active Days
+          </span>
+          <span>
             <span className="cal-dot cal-dot--today" />
             Today
           </span>
@@ -133,13 +165,28 @@ export default function EventsCalendar({
       </div>
 
       <div className="cal-agenda">
-        <div>
-          {eyebrow && <span className="eyebrow mb-xs">{eyebrow}</span>}
-          <h3>Schedule for {current.label}</h3>
+        <div className="cal-agenda__head">
+          <div>
+            {eyebrow && <span className="eyebrow mb-xs">{eyebrow}</span>}
+            <h3>
+              {selectedIso
+                ? `Schedule for ${formatIsoDate(selectedIso)}`
+                : `Schedule for ${current.label}`}
+            </h3>
+          </div>
+          {selectedDay !== null && (
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => setSelectedDay(null)}
+            >
+              Show All {current.short}
+            </button>
+          )}
         </div>
 
-        {monthEvents.length ? (
-          monthEvents.map((ev) => (
+        {visibleAgenda.length ? (
+          visibleAgenda.map((ev) => (
             <a
               key={ev.id}
               href={`#/events/${ev.id}`}
@@ -171,8 +218,16 @@ export default function EventsCalendar({
         ) : (
           <EmptyState
             icon="📅"
-            title="No Scheduled Events"
-            message="Use the arrows to switch months."
+            title={
+              selectedIso
+                ? `No Events on ${formatIsoDate(selectedIso)}`
+                : "No Scheduled Events"
+            }
+            message={
+              selectedIso
+                ? "Click the same date again or use Show All to view the full month schedule."
+                : "Use the arrows to switch months."
+            }
           />
         )}
       </div>

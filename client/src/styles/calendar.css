@@ -64,11 +64,31 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--text);
+  transition:
+    background-color 0.16s var(--ease),
+    border-color 0.16s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+button.cal-day {
+  cursor: pointer;
+}
+
+button.cal-day:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  transform: translateY(-1px);
 }
 
 .cal-day--muted {
   color: var(--text-muted);
   opacity: 0.4;
+}
+
+.cal-day--range {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  font-weight: 700;
 }
 
 .cal-day--today {
@@ -85,6 +105,16 @@
   box-shadow: 0 4px 10px rgba(185, 28, 28, 0.3);
 }
 
+button.cal-day--event:hover {
+  background: var(--accent);
+  border-color: var(--gold-bright);
+}
+
+.cal-day--selected {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 1px;
+}
+
 .cal-day--event::after {
   content: "";
   width: 4px;
@@ -94,35 +124,18 @@
   margin-top: 2px;
 }
 
-.cal-legend {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: center;
-  margin-top: 0.75rem;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.cal-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 4px;
-}
-
-.cal-dot--event {
-  background: var(--accent);
-}
-
-.cal-dot--today {
-  border: 1.5px solid var(--gold-bright);
-}
-
 .cal-agenda {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.cal-agenda__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .cal-agenda-card {
@@ -195,6 +208,11 @@
 
 .cal-dot--event {
   background: var(--accent);
+}
+
+.cal-dot--range {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
 }
 
 .cal-dot--today {
