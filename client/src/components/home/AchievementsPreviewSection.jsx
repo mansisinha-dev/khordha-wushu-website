@@ -1,21 +1,30 @@
-import { ACHIEVEMENTS } from "../../data/landingShowcase";
-
-function getGridClass(count) {
-  if (count === 1) return "grid grid--1";
-  if (count === 2 || count === 4) return "grid grid--2";
-  return "grid grid--3";
-}
+import { getAchievements } from "../../services/achievementsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
+import SampleBadge from "../common/SampleBadge";
 
 export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
+  const {
+    data: achievements,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getAchievements, []);
+
   const rows = hideIntl
-    ? ACHIEVEMENTS.filter((a) => a.level !== "International")
-    : ACHIEVEMENTS;
+    ? achievements.filter((a) => a.level !== "International")
+    : achievements;
 
   const levels = ["International", "National", "State"]
-    .map((level) => ({
-      level,
-      count: rows.filter((r) => r.level === level).length,
-    }))
+    .map((level) => {
+      const matched = rows.filter((r) => r.level === level);
+      return {
+        level,
+        count: matched.length,
+        hasSample: matched.some((r) => r.sample),
+      };
+    })
     .filter((entry) => entry.count > 0);
 
   return (
@@ -29,27 +38,37 @@ export default function AchievementsPreviewSection({ hideIntl, onNavigate }) {
           <span className="eyebrow">Podium Track Record</span>
           <h2>District Achievements</h2>
           <p>
-            State, National, and International medals won by Khurda athletes
-            and squads.
+            State, National, and International achievement slots for Khurda
+            athletes and squads.
           </p>
         </div>
 
-        {levels.length > 0 && (
-          <div className={getGridClass(levels.length)} style={{ marginBottom: "1.4rem" }}>
-            {levels.map((item) => (
-              <div
-                key={item.level}
-                className="stat-card"
-                style={{ borderColor: "var(--gold-bright)" }}
-              >
-                <span className="pill pill--gold" style={{ marginBottom: "0.4rem" }}>
-                  {item.level} Level
-                </span>
-                <div className="stat-card__num">{item.count}</div>
-                <div className="stat-card__label">Athletes &amp; Team Medals</div>
-              </div>
-            ))}
-          </div>
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          levels.length > 0 && (
+            <div className={`${getGridClass(levels.length)} mb-xl`}>
+              {levels.map((item) => (
+                <div
+                  key={item.level}
+                  className="stat-card stat-card--highlighted"
+                >
+                  <div className="flex-center mb-xs">
+                    <span className="pill pill--gold">{item.level} Level</span>
+                    <SampleBadge show={item.hasSample} />
+                  </div>
+                  <div className="stat-card__num">
+                    {item.hasSample ? "—" : item.count}
+                  </div>
+                  <div className="stat-card__label">
+                    {item.hasSample
+                      ? "Sample Records Pending Confirmation"
+                      : "Athletes & Team Medals"}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
         )}
 
         <div className="section-foot">

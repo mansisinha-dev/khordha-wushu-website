@@ -1,0 +1,199 @@
+.flex-row {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.gap-md {
+  gap: 1rem;
+}
+
+.flex-row--sm {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.flex-row--md {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.flex-center {
+  display: flex;
+  gap: 0.35rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.flex-end-wrap {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.items-center-grid {
+  align-items: center;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-xs {
+  font-size: var(--text-xs);
+}
+
+.text-sm {
+  font-size: 0.88rem;
+}
+
+.text-md {
+  font-size: 0.92rem;
+}
+
+.fw-bold {
+  font-weight: 700;
+}
+
+.lh-relaxed {
+  line-height: 1.6;
+}
+
+.mb-0 {
+  margin-bottom: 0;
+}
+
+.mb-xs {
+  margin-bottom: 0.35rem;
+}
+
+.mb-sm {
+  margin-bottom: 0.5rem;
+}
+
+.mb-md {
+  margin-bottom: 0.75rem;
+}
+
+.mb-lg {
+  margin-bottom: 1rem;
+}
+
+.mb-xl {
+  margin-bottom: 1.4rem;
+}
+
+.mt-xs {
+  margin-top: 0.25rem;
+}
+
+.mt-sm {
+  margin-top: 0.45rem;
+}
+
+.mt-md {
+  margin-top: 0.75rem;
+}
+
+.mt-lg {
+  margin-top: 1rem;
+}
+
+.mt-xl {
+  margin-top: 2.25rem;
+}
+
+.mt-auto {
+  margin-top: auto;
+}
+
+.align-self-center {
+  align-self: center;
+}
+
+.pill--compact {
+  padding: 0.12rem 0.5rem;
+}
+
+.pill--light-bar {
+  background: #faf9f6;
+  color: #525b6c;
+  border-color: rgba(20, 24, 32, 0.12);
+}
+
+.live-dot {
+  color: #ef4444;
+}
+
+.btn--gold-outline {
+  border-color: rgba(212, 175, 55, 0.65);
+}
+
+.btn--leading-icon {
+  padding-left: 0.4rem;
+}
+
+.stat-card--highlighted {
+  border-color: var(--gold-bright);
+}
+
+.toolbar--start {
+  justify-content: flex-start;
+}
+
+.toolbar--between {
+  justify-content: space-between;
+}
+
+.input--search-wide {
+  min-width: 260px;
+}
+
+.select--compact {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.74rem;
+}
+
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.form-status-note {
+  font-size: 0.85rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.panel--faq-submit {
+  max-width: 820px;
+  margin: 1.75rem auto 0;
+}

@@ -1,43 +1,48 @@
 import { useState } from "react";
-import { SITE_SETTINGS } from "../../data/siteConfig";
+import { getSiteSettings } from "../../services/siteService";
+import { submitEnquiry } from "../../services/enquiryService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { safeUrl } from "../../utils/safeUrl";
+import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 
-const TOPICS = [
-  "General Inquiry",
-  "Join a Dojo / Beginner Batch",
-  "Get your dojo featured",
-  "Championship & Camp Information",
-  "Sponsorship & Partners",
-  "Other",
-];
-
 export default function ContactPage({ onNavigate }) {
-  const [topic, setTopic] = useState(TOPICS[0]);
+  const {
+    data: settings,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getSiteSettings);
+  const topics = settings?.contactTopics || ["General Inquiry"];
+  const [selectedTopic, setSelectedTopic] = useState("");
+  const topic = selectedTopic || topics[0];
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
-  const opts = SITE_SETTINGS.contactOptions;
 
-  const handleSubmit = (e) => {
+  const opts = settings?.contactOptions || {};
+  const info = settings?.contactInfo || {};
+  const safeMapEmbed = info.mapEmbedUrl ? safeUrl(info.mapEmbedUrl, "") : "";
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !message.trim()) return;
-    setStatusMsg(
-      `✓ Inquiry received under "${topic}". Khurda HQ will contact you within 24 hours.`
-    );
-    setName("");
-    setPhone("");
-    setMessage("");
-    setTopic(TOPICS[0]);
+    const result = await submitEnquiry({
+      topic,
+      name: name.trim(),
+      phone: phone.trim(),
+      message: message.trim(),
+    });
+    setStatusMsg(result.message);
   };
 
   return (
     <>
       <PageHero
         crumb="Contact Us"
-        title="Contact Khurda District Wushu HQ"
-        subtitle="Reach association officials, ask to get your dojo featured, or locate our Kalinga Stadium headquarters."
+        title="Contact Khurda District Wushu"
+        subtitle="Reach official state channels, inquire about joining a dojo, or request to feature a training centre."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />
@@ -50,13 +55,10 @@ export default function ContactPage({ onNavigate }) {
           <div className="contact-grid">
             <div className="panel">
               <span className="eyebrow">Send a Message</span>
-              <h2 style={{ marginBottom: "0.85rem" }}>Direct Inquiry Form</h2>
+              <h2 className="mb-md">Direct Inquiry Form</h2>
               <form className="form-stack" onSubmit={handleSubmit}>
                 <div>
-                  <label
-                    htmlFor="contactTopic"
-                    style={{ fontSize: "0.82rem", fontWeight: 700, display: "block", marginBottom: "0.25rem" }}
-                  >
+                  <label htmlFor="contactTopic" className="form-label">
                     Topic
                   </label>
                   <select
@@ -64,10 +66,12 @@ export default function ContactPage({ onNavigate }) {
                     className="select"
                     required
                     value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
+                    onChange={(e) => setSelectedTopic(e.target.value)}
                   >
-                    {TOPICS.map((t) => (
-                      <option key={t} value={t}>{t}</option>
+                    {topics.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -98,69 +102,80 @@ export default function ContactPage({ onNavigate }) {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
-                <button type="submit" className="btn btn--primary">Send Inquiry</button>
-                {statusMsg && (
-                  <p style={{ fontSize: "0.86rem", color: "var(--success)", fontWeight: 600 }}>
-                    {statusMsg}
-                  </p>
-                )}
+                <button type="submit" className="btn btn--primary">
+                  Send Inquiry (Preview)
+                </button>
+                {statusMsg && <p className="form-status-note">{statusMsg}</p>}
               </form>
             </div>
 
             <div className="panel">
-              <span className="eyebrow">HQ Channels</span>
-              <h2 style={{ marginBottom: "0.75rem" }}>Khurda HQ Office &amp; Map</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", fontSize: "0.9rem" }}>
-                {opts.office && (
-                  <>
-                    <div>
-                      <strong>📍 Khurda HQ / Training Centre:</strong> Pumas Sports Complex, Road 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001
+              <span className="eyebrow">WAO &amp; District Channels</span>
+              <h2 className="mb-md">Official Contact &amp; Location</h2>
+              {loading || error || !settings ? (
+                <AsyncState loading={loading} error={error} onRetry={retry} />
+              ) : (
+                <>
+                  <div className="flex-col text-md">
+                    {opts.office && (
+                      <>
+                        <div>
+                          <strong>📍 WAO State Training HQ:</strong>{" "}
+                          {info.stateTrainingHq}
+                        </div>
+                        <div>
+                          <strong>🏛️ WAO State Office:</strong>{" "}
+                          {info.stateOffice}
+                        </div>
+                        <div>
+                          <strong>📮 Correspondence Office:</strong>{" "}
+                          {info.correspondence}
+                        </div>
+                      </>
+                    )}
+                    {opts.phone && info.statePhones?.length > 0 && (
+                      <div>
+                        <strong>📞 WAO State Phone:</strong>{" "}
+                        {info.statePhones.join(", ")}
+                      </div>
+                    )}
+                    {opts.email && info.email && (
+                      <div>
+                        <strong>✉️ WAO Email:</strong> {info.email}
+                      </div>
+                    )}
+                    <div className="text-xs text-muted">
+                      District-specific desk number &amp; WhatsApp contact will
+                      be added once confirmed by Khurda District Association.
                     </div>
-                    <div>
-                      <strong>🏛️ WAO State Office:</strong> B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001
-                    </div>
-                  </>
-                )}
-                {opts.phone && (
-                  <div>
-                    <strong>📞 Phone:</strong> +91 94370 11204 (Sample Desk · Mon–Sat, 9 AM – 6 PM)
                   </div>
-                )}
-                {opts.whatsapp && (
-                  <div>
-                    <strong>💬 WhatsApp Desk:</strong> +91 94370 11204 (Sample)
-                  </div>
-                )}
-                {opts.email && (
-                  <div>
-                    <strong>✉️ Email:</strong> wushuodisha@gmail.com (WAO Official)
-                  </div>
-                )}
-              </div>
 
-              {opts.maps && (
-                <div style={{ position: "relative", marginTop: "0.85rem", borderRadius: "var(--r-box)", overflow: "hidden", border: "1px solid var(--border)", background: "var(--surface-soft)" }}>
-                  <iframe
-                    className="map-frame"
-                    title="Khurda District Wushu HQ Google Map"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src="https://maps.google.com/maps?q=Unit%206%20Ganga%20Nagar%20Bhubaneswar&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                  />
-                  <div style={{ padding: "0.65rem 0.85rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", borderTop: "1px solid var(--border)", fontSize: "0.8rem" }}>
-                    <span>
-                      <strong>Google Maps Pin:</strong> Pumas Sports Complex, Unit 6, Ganga Nagar, Bhubaneswar
-                    </span>
-                    <a
-                      href={safeUrl("https://maps.google.com/?q=Ganga+Nagar+Unit+6+Bhubaneswar")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--sm btn--outline"
-                    >
-                      Open Google Maps ↗
-                    </a>
-                  </div>
-                </div>
+                  {opts.maps && safeMapEmbed && (
+                    <div className="map-card">
+                      <iframe
+                        className="map-frame"
+                        title="WAO State Training HQ Google Map"
+                        loading="lazy"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        src={safeMapEmbed}
+                      />
+                      <div className="map-card__bar">
+                        <span>
+                          <strong>Google Maps Pin:</strong>{" "}
+                          {info.stateTrainingHq}
+                        </span>
+                        <a
+                          href={safeUrl(info.mapQueryUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn--sm btn--outline"
+                        >
+                          Open Google Maps ↗
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>

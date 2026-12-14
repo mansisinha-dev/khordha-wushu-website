@@ -1,33 +1,56 @@
 import { useEffect, useState } from "react";
-import { GALLERY_ALBUMS } from "../../data/landingShowcase";
+import { clickableProps } from "../../utils/a11y";
+import SiteImage from "../common/SiteImage";
 
-const SPOTLIGHT_PHOTOS = GALLERY_ALBUMS.flatMap((album) =>
-  album.photos.map((photo, photoIdx) => ({
-    ...photo,
-    albumId: album.id,
-    photoIdx,
-    albumTitle: album.title,
-  }))
-);
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+  );
+}
 
-export default function GallerySpotlight({ onOpenPhoto }) {
+export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(prefersReducedMotion);
+
+  const photos = albums.flatMap((album) =>
+    album.photos.map((photo, photoIdx) => ({
+      ...photo,
+      albumId: album.id,
+      photoIdx,
+      albumTitle: album.title,
+    })),
+  );
 
   useEffect(() => {
-    if (paused || SPOTLIGHT_PHOTOS.length < 2) return undefined;
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq?.addEventListener) return undefined;
+    const onChange = (e) => {
+      if (e.matches) setPaused(true);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion() || photos.length < 2) {
+      return undefined;
+    }
     const timer = setInterval(() => {
-      setIdx((prev) => (prev + 1) % SPOTLIGHT_PHOTOS.length);
+      setIdx((prev) => (prev + 1) % photos.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, [paused]);
+  }, [paused, photos.length]);
 
+  if (photos.length === 0) return null;
+
+  const activeIdx = idx % photos.length;
   const stepSlide = (delta, e) => {
     e.stopPropagation();
-    setIdx((prev) => (prev + delta + SPOTLIGHT_PHOTOS.length) % SPOTLIGHT_PHOTOS.length);
+    setIdx((prev) => (prev + delta + photos.length) % photos.length);
   };
 
-  const progressPct = Math.round(((idx + 1) / SPOTLIGHT_PHOTOS.length) * 100);
+  const progressPct = Math.round(((activeIdx + 1) / photos.length) * 100);
 
   return (
     <div
@@ -35,31 +58,22 @@ export default function GallerySpotlight({ onOpenPhoto }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {SPOTLIGHT_PHOTOS.map((photo, i) => (
+      {photos.map((photo, i) => (
         <div
           key={photo.id}
-          className={`gallery-slide${i === idx ? " is-active" : ""}`}
-          onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
+          className={`gallery-slide${i === activeIdx ? " is-active" : ""}`}
+          {...clickableProps(() => onOpenPhoto(photo.albumId, photo.photoIdx))}
         >
-          <img src={photo.src} alt={photo.title} />
+          <SiteImage src={photo.src} alt={photo.title} />
           <div className="gallery-slide__overlay">
-            <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+            <div className="flex-row mb-xs">
               <span className="pill pill--gold">Featured Moment</span>
-              <span
-                className="pill"
-                style={{
-                  background: "rgba(255,255,255,0.16)",
-                  color: "#fff",
-                  borderColor: "rgba(255,255,255,0.25)",
-                }}
-              >
+              <span className="pill spotlight-album-pill">
                 {photo.albumTitle}
               </span>
             </div>
-            <h3 style={{ color: "#fff" }}>{photo.title}</h3>
-            <p style={{ fontSize: "0.86rem", color: "rgba(255,255,255,0.85)", maxWidth: "620px", marginTop: "0.2rem" }}>
-              {photo.caption}
-            </p>
+            <h3 className="spotlight-title">{photo.title}</h3>
+            <p className="spotlight-caption">{photo.caption}</p>
           </div>
         </div>
       ))}
@@ -67,18 +81,16 @@ export default function GallerySpotlight({ onOpenPhoto }) {
       <div className="gallery-spotlight__controls">
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn spotlight-arrow"
           aria-label="Previous Slide"
-          style={{ background: "rgba(11,15,23,0.72)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
           onClick={(e) => stepSlide(-1, e)}
         >
           ‹
         </button>
         <button
           type="button"
-          className="icon-btn"
+          className="icon-btn spotlight-arrow"
           aria-label="Next Slide"
-          style={{ background: "rgba(11,15,23,0.72)", color: "#fff", borderColor: "rgba(255,255,255,0.25)" }}
           onClick={(e) => stepSlide(1, e)}
         >
           ›
@@ -86,11 +98,11 @@ export default function GallerySpotlight({ onOpenPhoto }) {
       </div>
 
       <div className="gallery-spotlight__dots">
-        {SPOTLIGHT_PHOTOS.map((photo, i) => (
+        {photos.map((photo, i) => (
           <button
             key={photo.id}
             type="button"
-            className={`g-dot${i === idx ? " is-active" : ""}`}
+            className={`g-dot${i === activeIdx ? " is-active" : ""}`}
             aria-label={`Slide ${i + 1}`}
             onClick={(e) => {
               e.stopPropagation();

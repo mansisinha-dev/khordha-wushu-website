@@ -14,15 +14,7 @@ export default function PreviewDock({
   return (
     <div className={`demo-dock${open ? " is-open" : ""}`}>
       <div className="demo-dock__panel">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            fontWeight: 800,
-            marginBottom: "0.4rem",
-          }}
-        >
+        <div className="demo-dock__header">
           <span>Khurda Design Controls</span>
           <button
             type="button"
@@ -36,8 +28,7 @@ export default function PreviewDock({
         <div className="demo-row">
           <span>Partner Strip Slot:</span>
           <select
-            className="select"
-            style={{ padding: "0.25rem 0.5rem", fontSize: "0.74rem" }}
+            className="select select--compact"
             value={partnerPos}
             onChange={(e) => onChangePartnerPos(e.target.value)}
           >
@@ -49,8 +40,7 @@ export default function PreviewDock({
         <div className="demo-row">
           <span>News Card Count:</span>
           <select
-            className="select"
-            style={{ padding: "0.25rem 0.5rem", fontSize: "0.74rem" }}
+            className="select select--compact"
             value={newsLimit}
             onChange={(e) => onChangeNewsLimit(e.target.value)}
           >
@@ -74,11 +64,7 @@ export default function PreviewDock({
 
       <button
         type="button"
-        className="btn btn--sm btn--outline"
-        style={{
-          backdropFilter: "blur(10px)",
-          boxShadow: "var(--shadow-md)",
-        }}
+        className="btn btn--sm btn--outline demo-dock__toggle"
         onClick={() => setOpen((prev) => !prev)}
       >
         ⚙ Preview Settings

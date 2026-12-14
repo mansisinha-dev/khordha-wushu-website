@@ -1,10 +1,15 @@
 import EmptyState from "./EmptyState";
+import SampleBadge from "./SampleBadge";
+import SiteImage from "./SiteImage";
+import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
-  if (status === "upcoming") return <span className="pill pill--gold">Upcoming</span>;
-  if (status === "current") return <span className="pill pill--green">Current</span>;
-  return <span className="pill">Past</span>;
+  if (status === "upcoming")
+    return <span className="pill pill--gold">Upcoming</span>;
+  if (status === "ongoing")
+    return <span className="pill pill--green">Ongoing</span>;
+  return <span className="pill">Completed</span>;
 }
 
 export default function EventCardsGrid({
@@ -28,18 +33,19 @@ export default function EventCardsGrid({
         <article
           key={ev.id}
           className="card card--clickable card--event"
-          onClick={() => onSelectEvent(ev.id)}
+          {...clickableProps(() => onSelectEvent(ev.id))}
         >
           <div className="card__media">
             <span className="card__badge-tl">
               <EventStatusPill status={ev.status} />
             </span>
-            <img src={ev.image} alt={ev.title} loading="lazy" />
+            <SiteImage src={ev.image} alt={ev.title} />
           </div>
           <div className="card__body">
             <div className="card__meta">
               <span className="pill pill--crimson">{ev.type}</span>
-              <span style={{ fontWeight: 700 }}>📅 {ev.date}</span>
+              <SampleBadge show={ev.sample} />
+              <span className="fw-bold">📅 {ev.displayDate}</span>
             </div>
             <h3>{ev.title}</h3>
             <p className="card__desc">{ev.summary}</p>

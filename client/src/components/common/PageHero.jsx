@@ -1,3 +1,5 @@
+import { getImageUrl } from "../../services/mediaService";
+
 export default function PageHero({
   crumb,
   title,
@@ -8,7 +10,7 @@ export default function PageHero({
   return (
     <section
       className="page-hero"
-      style={{ backgroundImage: `url('${bgImage}')` }}
+      style={{ backgroundImage: `url('${getImageUrl(bgImage)}')` }}
     >
       <div className="container">
         <div className="page-hero__inner fade-in">

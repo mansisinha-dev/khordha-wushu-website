@@ -1,11 +1,14 @@
+import { getGovernanceCards } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import AsyncState from "../common/AsyncState";
+
 export default function GovernanceSection({ onNavigate }) {
-  const linkAction = (route) => ({
-    href: `#${route}`,
-    onClick: (e) => {
-      e.preventDefault();
-      onNavigate(route);
-    },
-  });
+  const {
+    data: cards,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getGovernanceCards, []);
 
   return (
     <section
@@ -14,40 +17,33 @@ export default function GovernanceSection({ onNavigate }) {
       style={{ backgroundImage: "url('/assets/athlete-crimson.webp')" }}
     >
       <div className="container">
-        <div className="grid grid--3">
-          <div className="panel" style={{ textAlign: "center" }}>
-            <span className="eyebrow">Governance</span>
-            <h3>Association Members</h3>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: "0.5rem 0 1rem" }}>
-              View Khurda&apos;s 3-tier leadership &amp; coaching hierarchy tree.
-            </p>
-            <a {...linkAction("/members")} className="btn btn--sm btn--outline">
-              View Hierarchy →
-            </a>
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          <div className="grid grid--3">
+            {cards.map((card) => (
+              <div key={card.id} className="panel text-center">
+                <span className="eyebrow">{card.eyebrow}</span>
+                <h3>{card.title}</h3>
+                <p className="text-sm text-muted mt-sm mb-lg">
+                  {card.description}
+                </p>
+                <a
+                  href={`#${card.route}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(card.route);
+                  }}
+                  className={`btn btn--sm ${
+                    card.primary ? "btn--primary" : "btn--outline"
+                  }`}
+                >
+                  {card.ctaLabel}
+                </a>
+              </div>
+            ))}
           </div>
-
-          <div className="panel" style={{ textAlign: "center" }}>
-            <span className="eyebrow">Verified Standing</span>
-            <h3>Official Recognitions</h3>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: "0.5rem 0 1rem" }}>
-              Inspect WAO, WAI &amp; District Sports Office recognition documents.
-            </p>
-            <a {...linkAction("/recognitions")} className="btn btn--sm btn--outline">
-              View Documents →
-            </a>
-          </div>
-
-          <div className="panel" style={{ textAlign: "center" }}>
-            <span className="eyebrow">Questions &amp; Dojos</span>
-            <h3>FAQs &amp; Contact HQ</h3>
-            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", margin: "0.5rem 0 1rem" }}>
-              Get your dojo featured, view maps, or ask any Wushu question.
-            </p>
-            <a {...linkAction("/contact")} className="btn btn--sm btn--primary">
-              Contact Us →
-            </a>
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );

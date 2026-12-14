@@ -1,22 +1,30 @@
 import { useState } from "react";
-import { DOJOS } from "../../data/landingShowcase";
+import { getDojos } from "../../services/dojosService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { safeUrl } from "../../utils/safeUrl";
+import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
 import PageHero from "../common/PageHero";
+import SampleBadge from "../common/SampleBadge";
+import SiteImage from "../common/SiteImage";
 
 const AREAS = ["all", "Bhubaneswar", "Khordha Town", "Jatni", "Balugaon"];
 const DISCIPLINES = ["all", "Taolu", "Sanda"];
 
 export default function DojosPage({ onOpenDojo, onNavigate }) {
+  const { data: dojos, loading, error, retry } = useAsyncData(getDojos, []);
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("all");
   const [discipline, setDiscipline] = useState("all");
 
   const q = search.trim().toLowerCase();
-  const filtered = DOJOS.filter((d) => {
-    if (area !== "all" && !d.area.toLowerCase().includes(area.toLowerCase())) return false;
-    if (discipline !== "all" && !d.disciplines.includes(discipline)) return false;
-    if (q && !`${d.name} ${d.area} ${d.coach}`.toLowerCase().includes(q)) return false;
+  const filtered = dojos.filter((d) => {
+    if (area !== "all" && !d.area.toLowerCase().includes(area.toLowerCase()))
+      return false;
+    if (discipline !== "all" && !d.disciplines.includes(discipline))
+      return false;
+    if (q && !`${d.name} ${d.area} ${d.coach}`.toLowerCase().includes(q))
+      return false;
     return true;
   });
 
@@ -68,22 +76,26 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
             ))}
           </div>
 
-          {filtered.length ? (
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : filtered.length ? (
             <div className="dojo-list">
               {filtered.map((dojo) => (
                 <div key={dojo.id} className="dojo-row">
-                  <img
+                  <SiteImage
                     src={dojo.image}
                     alt={dojo.name}
                     className="dojo-row__img"
-                    loading="lazy"
                   />
                   <div className="dojo-row__info">
-                    <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", alignItems: "center" }}>
+                    <div className="flex-row">
                       <span className="pill pill--gold">{dojo.area}</span>
                       {dojo.disciplines.map((disc) => (
-                        <span key={disc} className="pill pill--crimson">{disc}</span>
+                        <span key={disc} className="pill pill--crimson">
+                          {disc}
+                        </span>
                       ))}
+                      <SampleBadge show={dojo.sample} />
                     </div>
                     <h3>{dojo.name}</h3>
                     <div className="dojo-row__meta">
@@ -93,14 +105,16 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                     </div>
                   </div>
                   <div className="dojo-row__actions">
-                    <a
-                      href={safeUrl(dojo.mapUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--sm btn--outline"
-                    >
-                      Map
-                    </a>
+                    {dojo.mapUrl && (
+                      <a
+                        href={safeUrl(dojo.mapUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn--sm btn--outline"
+                      >
+                        Map
+                      </a>
+                    )}
                     <button
                       type="button"
                       className="btn btn--sm btn--primary"

@@ -1,6 +1,11 @@
-import { PARTNERS } from "../../data/siteConfig";
+import { useState } from "react";
+import { getPartners } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import SiteImage from "../common/SiteImage";
 
-export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
+export default function PartnerStrip({ isHome }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const { data: partners } = useAsyncData(getPartners, []);
   const isCollapsed = !isHome && collapsed;
 
   return (
@@ -9,46 +14,37 @@ export default function PartnerStrip({ isHome, collapsed, onToggleCollapse }) {
     >
       <div className="container partner-strip__inner">
         <div className="partner-strip__label">
-          <span className="partner-strip__kicker">
-            Official Affiliations &amp; Sponsors
-          </span>
+          <span className="partner-strip__kicker">Official Affiliations</span>
           <span className="partner-strip__sub">
             {isCollapsed
-              ? "Partner banner hidden on this page"
-              : "Khurda District Wushu · State HQ Hub"}
+              ? "Affiliation banner hidden on this page"
+              : "Khurda District Wushu Association · Pending partner confirmations"}
           </span>
         </div>
 
         {!isCollapsed && (
           <div className="partner-logos">
-            {PARTNERS.map((partner) => (
+            {(partners || []).map((partner) => (
               <span
-                key={partner.code}
+                key={partner.id || partner.code}
                 className="partner-logo-card"
                 title={`${partner.name} — ${partner.role}`}
               >
-                <img src={partner.logo} alt={`${partner.name} logo`} />
+                <SiteImage src={partner.logo} alt={`${partner.name} logo`} />
               </span>
             ))}
           </div>
         )}
 
         {isHome ? (
-          <span
-            className="pill"
-            style={{
-              background: "#faf9f6",
-              color: "#525b6c",
-              borderColor: "rgba(20,24,32,0.12)",
-            }}
-          >
-            District Unit #01 · Odisha
+          <span className="pill pill--light-bar">
+            Affiliated: WAO &amp; WAI (Additional logos pending permission)
           </span>
         ) : (
           <button
             type="button"
             className="partner-toggle-btn"
-            onClick={onToggleCollapse}
+            onClick={() => setCollapsed((prev) => !prev)}
           >
             {isCollapsed ? "👁 Show Partners Strip" : "✕ Hide White Strip"}
           </button>

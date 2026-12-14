@@ -1,6 +1,14 @@
-import { SITE_SETTINGS } from "../../data/siteConfig";
+import { getSiteSettings } from "../../services/siteService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import SiteImage from "../common/SiteImage";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer({ onNavigate }) {
+  const { data: settings } = useAsyncData(getSiteSettings);
+  const year = CURRENT_YEAR;
+  const footer = settings?.footer || {};
+
   const linkProps = (route) => ({
     href: `#${route}`,
     onClick: (e) => {
@@ -14,45 +22,32 @@ export default function Footer({ onNavigate }) {
       <div className="container">
         <div className="footer__grid">
           <div>
-            <div className="brand" style={{ marginBottom: "0.75rem" }}>
-              <img
-                src={SITE_SETTINGS.logo}
-                alt="Khurda Wushu Logo"
-                className="brand__logo"
-              />
+            <div className="brand footer__brand">
+              {settings?.logo && (
+                <SiteImage
+                  src={settings.logo}
+                  alt="Khurda Wushu Logo"
+                  className="brand__logo"
+                />
+              )}
               <div className="brand__text">
-                <span className="brand__title" style={{ color: "#fff" }}>
-                  KHURDA DISTRICT WUSHU ASSOCIATION
+                <span className="brand__title footer__brand-title">
+                  {footer.brandTitle || "KHURDA DISTRICT WUSHU ASSOCIATION"}
                 </span>
                 <span className="brand__sub">
-                  Affiliated to WAO &amp; WAI · State HQ Hub
+                  {footer.brandSub || "Affiliated to WAO & WAI · State HQ Hub"}
                 </span>
               </div>
             </div>
-            <p
-              style={{
-                fontSize: "0.88rem",
-                color: "#9ca3af",
-                maxWidth: "420px",
-              }}
-            >
-              Promoting disciplined Taolu &amp; Sanda Wushu across Bhubaneswar,
-              Khordha Town, Jatni, and Balugaon.
-            </p>
+            <p className="footer__desc">{footer.summary || ""}</p>
           </div>
 
           <div>
-            <h3
-              style={{
-                fontSize: "0.95rem",
-                color: "#fff",
-                marginBottom: "0.65rem",
-              }}
-            >
-              Quick Navigation
-            </h3>
+            <h3 className="footer__heading">Quick Navigation</h3>
             <div className="footer__links">
-              <a {...linkProps("/about")}>About Association &amp; Core Values</a>
+              <a {...linkProps("/about")}>
+                About Association &amp; Core Values
+              </a>
               <a {...linkProps("/dojos")}>Explore Affiliated Dojos</a>
               <a {...linkProps("/events")}>Events, Camps &amp; Calendar</a>
               <a {...linkProps("/gallery")}>Photo Albums &amp; Videos</a>
@@ -60,30 +55,29 @@ export default function Footer({ onNavigate }) {
           </div>
 
           <div>
-            <h3
-              style={{
-                fontSize: "0.95rem",
-                color: "#fff",
-                marginBottom: "0.65rem",
-              }}
-            >
-              Governance &amp; Support
-            </h3>
+            <h3 className="footer__heading">Governance &amp; Support</h3>
             <div className="footer__links">
               <a {...linkProps("/members")}>Members Hierarchy</a>
-              <a {...linkProps("/recognitions")}>Official Recognitions &amp; Docs</a>
+              <a {...linkProps("/recognitions")}>
+                Official Recognitions &amp; Docs
+              </a>
               <a {...linkProps("/faqs")}>FAQs &amp; Ask a Question</a>
-              <a {...linkProps("/contact")}>Contact Us &amp; Feature Your Dojo</a>
+              <a {...linkProps("/contact")}>
+                Contact Us &amp; Feature Your Dojo
+              </a>
             </div>
           </div>
         </div>
 
         <div className="footer__bottom">
           <span>
-            © 2026 Khurda District Wushu Association · Gate 4, Kalinga Stadium,
-            Bhubaneswar, Odisha
+            © {year}{" "}
+            {settings?.districtName || "Khurda District Wushu Association"} ·{" "}
+            {settings?.contactInfo?.footerLocation || ""}
           </span>
-          <span>Khurda State HQ Hub · Visitors Landing Page</span>
+          <span>
+            {footer.rightNote || "Affiliated to WAO & WAI · Public Portal"}
+          </span>
         </div>
       </div>
     </footer>

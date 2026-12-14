@@ -1,31 +1,43 @@
 import { useState } from "react";
-import { EVENTS_LIST } from "../../data/landingNewsEvents";
+import { getEvents } from "../../services/eventsService";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { getGridClass } from "../../utils/gridClass";
+import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
 import PageHero from "../common/PageHero";
 import EventsCalendar from "./EventsCalendar";
 
-const STATUS_TABS = ["all", "upcoming", "current", "past"];
+const STATUS_TABS = ["all", "upcoming", "ongoing", "completed"];
 
 export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
+  const { data: events, loading, error, retry } = useAsyncData(getEvents, []);
 
   if (subEventId) {
-    const ev = EVENTS_LIST.find((e) => e.id === subEventId);
+    if (loading || error) {
+      return (
+        <section className="section">
+          <div className="container">
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          </div>
+        </section>
+      );
+    }
+    const ev = events.find((e) => e.id === subEventId);
     if (ev) {
       return (
         <>
           <PageHero
             crumb="Events / Sub Events"
             title={ev.title}
-            subtitle={`${ev.type} · ${ev.date} · ${ev.venue}`}
+            subtitle={`${ev.type} · ${ev.displayDate} · ${ev.venue}`}
             bgImage={ev.image}
             onNavigate={onNavigate}
           />
           <section className="section">
             <div className="container">
-              <div className="toolbar" style={{ justifyContent: "space-between" }}>
+              <div className="toolbar toolbar--between">
                 <button
                   type="button"
                   className="btn btn--outline btn--sm"
@@ -50,16 +62,18 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
 
               <div className={getGridClass(ev.subEvents.length)}>
                 {ev.subEvents.map((sub, idx) => (
-                  <div key={sub.name} className="panel">
-                    <div className="card__meta" style={{ marginBottom: "0.45rem" }}>
-                      <span className="pill pill--crimson">Sub Event {idx + 1}</span>
+                  <div key={sub.id || sub.name} className="panel">
+                    <div className="card__meta mb-sm">
+                      <span className="pill pill--crimson">
+                        Sub Event {idx + 1}
+                      </span>
                       <span className="pill pill--gold">{sub.mat}</span>
                     </div>
-                    <h3 style={{ marginBottom: "0.4rem" }}>{sub.name}</h3>
-                    <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", marginBottom: "0.35rem" }}>
+                    <h3 className="mb-xs">{sub.name}</h3>
+                    <p className="text-sm text-muted mb-xs">
                       <strong>Division:</strong> {sub.division}
                     </p>
-                    <p style={{ fontSize: "0.88rem", color: "var(--text-muted)" }}>
+                    <p className="text-sm text-muted">
                       <strong>Schedule:</strong> {sub.schedule}
                     </p>
                   </div>
@@ -72,7 +86,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
     }
   }
 
-  const filtered = EVENTS_LIST.filter((e) => {
+  const filtered = events.filter((e) => {
     if (statusFilter !== "all" && e.status !== statusFilter) return false;
     if (typeFilter !== "all" && e.type !== typeFilter) return false;
     return true;
@@ -83,7 +97,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
       <PageHero
         crumb="Events"
         title="Events, Camps & Other Activities"
-        subtitle="Track Past, Current, and Upcoming Khurda Wushu championships, camps, and community displays."
+        subtitle="Track upcoming, ongoing, and completed Khurda Wushu championships, camps, and community displays."
         bgImage="/assets/taolu-action.webp"
         onNavigate={onNavigate}
       />
@@ -101,7 +115,9 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
                 className={`tab-btn${statusFilter === st ? " is-active" : ""}`}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === "all" ? "All Statuses" : st[0].toUpperCase() + st.slice(1)}
+                {st === "all"
+                  ? "All Statuses"
+                  : st[0].toUpperCase() + st.slice(1)}
               </button>
             ))}
 
@@ -118,15 +134,24 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
             </select>
           </div>
 
-          <EventCardsGrid
-            items={filtered}
-            onSelectEvent={(id) => onNavigate(`/events/${id}`)}
-            onOpenCircular={onOpenCircular}
-          />
+          {loading || error ? (
+            <AsyncState loading={loading} error={error} onRetry={retry} />
+          ) : (
+            <>
+              <EventCardsGrid
+                items={filtered}
+                onSelectEvent={(id) => onNavigate(`/events/${id}`)}
+                onOpenCircular={onOpenCircular}
+              />
 
-          <div style={{ marginTop: "2.25rem" }}>
-            <EventsCalendar onSelectEvent={(id) => onNavigate(`/events/${id}`)} />
-          </div>
+              <div className="mt-xl">
+                <EventsCalendar
+                  events={events}
+                  onSelectEvent={(id) => onNavigate(`/events/${id}`)}
+                />
+              </div>
+            </>
+          )}
         </div>
       </section>
     </>

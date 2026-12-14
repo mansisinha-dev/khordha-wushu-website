@@ -1,29 +1,58 @@
 import { useState } from "react";
-import { EVENTS_LIST } from "../../data/landingNewsEvents";
+import {
+  eventMatchesMonth,
+  getMonthMeta,
+  parseIsoDate,
+  toIsoDate,
+} from "../../utils/dates";
+import { clickableProps } from "../../utils/a11y";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
 
-const MONTHS = [
-  { label: "November 2026", short: "NOV", days: 30, offset: 0, today: null },
-  { label: "December 2026", short: "DEC", days: 31, offset: 2, today: 13 },
-  { label: "January 2027", short: "JAN", days: 31, offset: 5, today: null },
+const DOW_LABELS = [
+  { id: "sun", label: "S" },
+  { id: "mon", label: "M" },
+  { id: "tue", label: "T" },
+  { id: "wed", label: "W" },
+  { id: "thu", label: "T" },
+  { id: "fri", label: "F" },
+  { id: "sat", label: "S" },
 ];
-const DOW_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
+const INITIAL_TODAY = parseIsoDate(toIsoDate()) || {
+  year: 2026,
+  month: 12,
+  day: 13,
+};
 
-export default function EventsCalendar({ onSelectEvent }) {
-  const [monthIdx, setMonthIdx] = useState(1);
-  const current = MONTHS[monthIdx];
+export default function EventsCalendar({ events = [], onSelectEvent }) {
+  const [cursor, setCursor] = useState({
+    year: INITIAL_TODAY.year,
+    monthIndex: INITIAL_TODAY.month - 1,
+  });
 
-  const monthEvents = EVENTS_LIST.filter(
-    (e) => e.calendarDay && e.calendarMonth === current.label
-  ).sort((a, b) => a.calendarDay - b.calendarDay);
+  const current = getMonthMeta(cursor.year, cursor.monthIndex);
+  const shiftMonth = (delta) => {
+    setCursor((prev) => {
+      const next = new Date(Date.UTC(prev.year, prev.monthIndex + delta, 1));
+      return { year: next.getUTCFullYear(), monthIndex: next.getUTCMonth() };
+    });
+  };
+
+  const monthEvents = events
+    .filter((e) => eventMatchesMonth(e, current.year, current.monthIndex))
+    .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
 
   const eventByDay = Object.fromEntries(
-    monthEvents.map((e) => [e.calendarDay, e])
+    monthEvents
+      .map((e) => [parseIsoDate(e.startDate)?.day, e])
+      .filter(([day]) => Number.isInteger(day)),
   );
 
   const leadingBlanks = Array.from({ length: current.offset }, (_, i) => i);
   const monthDays = Array.from({ length: current.days }, (_, i) => i + 1);
+  const isCurrentMonth =
+    INITIAL_TODAY.year === current.year &&
+    INITIAL_TODAY.month - 1 === current.monthIndex;
 
   return (
     <div className="calendar-shell">
@@ -31,37 +60,38 @@ export default function EventsCalendar({ onSelectEvent }) {
         <div className="cal-nav">
           <button
             type="button"
-            className="icon-btn"
-            style={{ width: "32px", height: "32px" }}
-            disabled={monthIdx === 0}
+            className="icon-btn cal-nav-btn"
             aria-label="Previous Month"
-            onClick={() => setMonthIdx((i) => Math.max(0, i - 1))}
+            onClick={() => shiftMonth(-1)}
           >
             ‹
           </button>
           <span className="cal-nav__title">{current.label}</span>
           <button
             type="button"
-            className="icon-btn"
-            style={{ width: "32px", height: "32px" }}
-            disabled={monthIdx === MONTHS.length - 1}
+            className="icon-btn cal-nav-btn"
             aria-label="Next Month"
-            onClick={() => setMonthIdx((i) => Math.min(MONTHS.length - 1, i + 1))}
+            onClick={() => shiftMonth(1)}
           >
             ›
           </button>
         </div>
 
         <div className="cal-grid">
-          {DOW_LABELS.map((d, idx) => (
-            <div key={`${d}-${idx}`} className="cal-dow">{d}</div>
+          {DOW_LABELS.map((d) => (
+            <div key={d.id} className="cal-dow">
+              {d.label}
+            </div>
           ))}
           {leadingBlanks.map((b) => (
-            <div key={`blank-${b}`} className="cal-day cal-day--muted" />
+            <div
+              key={`blank-${current.year}-${current.monthIndex}-${b}`}
+              className="cal-day cal-day--muted"
+            />
           ))}
           {monthDays.map((day) => {
             const ev = eventByDay[day];
-            const isToday = current.today === day;
+            const isToday = isCurrentMonth && INITIAL_TODAY.day === day;
             if (ev) {
               return (
                 <button
@@ -87,13 +117,13 @@ export default function EventsCalendar({ onSelectEvent }) {
           })}
         </div>
 
-        <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", marginTop: "0.75rem", fontSize: "0.72rem", color: "var(--text-muted)" }}>
+        <div className="cal-legend">
           <span>
-            <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", background: "var(--accent)", marginRight: "4px" }} />
+            <span className="cal-dot cal-dot--event" />
             Event Day
           </span>
           <span>
-            <span style={{ display: "inline-block", width: "8px", height: "8px", borderRadius: "50%", border: "1.5px solid var(--gold-bright)", marginRight: "4px" }} />
+            <span className="cal-dot cal-dot--today" />
             Today
           </span>
         </div>
@@ -101,7 +131,7 @@ export default function EventsCalendar({ onSelectEvent }) {
 
       <div className="cal-agenda">
         <div>
-          <span className="eyebrow" style={{ marginBottom: "0.25rem" }}>Events Calendar</span>
+          <span className="eyebrow mb-xs">Events Calendar</span>
           <h3>Schedule for {current.label}</h3>
         </div>
 
@@ -110,20 +140,22 @@ export default function EventsCalendar({ onSelectEvent }) {
             <div
               key={ev.id}
               className="cal-agenda-card"
-              onClick={() => onSelectEvent(ev.id)}
+              {...clickableProps(() => onSelectEvent(ev.id))}
             >
               <div className="cal-date-badge">
-                <span className="cal-date-badge__day">{ev.calendarDay}</span>
+                <span className="cal-date-badge__day">
+                  {ev.calendarDay ?? "—"}
+                </span>
                 <span className="cal-date-badge__mon">{current.short}</span>
               </div>
               <div>
-                <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", marginBottom: "0.25rem" }}>
+                <div className="flex-row--sm mb-xs">
                   <span className="pill pill--crimson">{ev.type}</span>
                   <EventStatusPill status={ev.status} />
                 </div>
-                <h3 style={{ fontSize: "1rem" }}>{ev.title}</h3>
-                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
-                  📍 {ev.venue}
+                <h3 className="text-md">{ev.title}</h3>
+                <div className="text-xs text-muted mt-xs">
+                  {ev.displayDate} · 📍 {ev.venue}
                 </div>
               </div>
               <span className="btn btn--sm btn--outline">Sub Events →</span>
