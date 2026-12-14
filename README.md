@@ -1,6 +1,6 @@
 # Khurda District Wushu Association (`khordha-wushu-website`)
 
-Official web platform for **Khurda District Wushu Association** (*Odisha State HQ Hub*), affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).
+Public information portal for **Khurda District Wushu Association**, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).
 
 > **Current Milestone:** Complete Visitor-Side Portal (all 11 public pages built with modular React 19 components, async `services/`, CI checks, and hardened security/accessibility; Admin CMS & Express API endpoints follow in the next phase).
 
@@ -33,9 +33,10 @@ khordha-wushu-website/
 │   ├── check-file-size.mjs         # Enforces <= 400 lines per source/CSS file
 │   └── check-security.mjs          # Enforces no unsafe HTML APIs and data boundary
 ├── docs/
+│   ├── API_VALIDATION_PLAN.md      # Milestone 2 Zod limits, rate limits & error policy
 │   ├── CONFLICTS_LOG.md            # Open & resolved content/design confirmations
 │   ├── IMAGE_PLACEHOLDERS.md       # Asset inventory & confirmation status
-│   └── requirements/               # Finalized Data Fields & Permissions PDFs
+│   └── requirements/               # Finalized Data Fields & Permissions (.md + .pdf)
 ├── README.md                       # Project architecture, conventions, and setup guide
 ├── client/
 │   ├── index.html                  # App entry HTML + safe theme/color-scheme bootstrap
@@ -53,28 +54,30 @@ khordha-wushu-website/
 │       ├── hooks/
 │       │   ├── useAsyncData.js     # Async loading / error / retry state hook
 │       │   ├── useDemoSettings.js  # Dev-only preview state hook
-│       │   └── useDocumentTitle.js # Dynamic per-route page title updater
-│       ├── services/               # Async content & submission adapters (sole importers of data/)
+│       │   └── useDocumentTitle.js # Dynamic per-route title & meta sync via siteService
+│       ├── services/               # Cached async adapters with defensive cloning (sole importers of data/)
 │       ├── utils/
 │       │   ├── dates.js            # ISO YYYY-MM-DD parser, formatter, status & calendar math
 │       │   ├── gridClass.js        # Symmetric 1/2/3-column grid layout helper
 │       │   ├── safeUrl.js          # HTTPS/mailto/tel allowlist & YouTube-nocookie helper
 │       │   └── storage.js          # Safe try/catch localStorage wrapper
-│       ├── data/                   # Typed seed data aligned with Khurda Data Fields spec
-│       ├── styles/                 # Modular CSS sheets (each file <= 400 lines)
+│       ├── data/                   # Typed seed & page-content data aligned with specs
+│       ├── styles/                 # 13 modular CSS sheets (each <= 300 lines; tokens.css only for hex)
 │       └── components/
-│           ├── common/             # Shared UI (SiteImage, AsyncState, SampleBadge, cards, 404)
+│           ├── common/             # Shared UI (PageHero, SectionBackground, SectionHead, SiteImage, cards)
 │           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, Modal, modals/)
 │           ├── home/               # Visitors' Landing Page sections
-│           └── pages/              # 10 lazy-loaded visitor subpages (About .. Contact)
+│           └── pages/              # 11 lazy-loaded visitor subpages (About .. Contact)
 └── server/
     ├── .env.example                # Safe environment variable template
     ├── package.json                # Express server scripts (`start`, `dev`, `test`)
-    ├── tests/                      # Express `node:test` integration tests (`health.test.js`)
+    ├── tests/                      # Express `node:test` suites (`health.test.js`, `security.test.js`)
     └── src/
-        ├── app.js                  # Express app, CORS (CLIENT_URL), JSON limit & routes
+        ├── app.js                  # Express app, Helmet, CORS, rate limit & error handlers
         ├── index.js                # Database connection & server listener startup
         ├── config/db.js            # Mongoose connection helper
+        ├── middleware/             # Centralized 404/error handlers & rate limiting
+        ├── validation/             # Zod request validation schemas (`enquirySchema.js`)
         └── routes/health.js        # GET /api/health database connectivity check
 ```
 
@@ -92,16 +95,16 @@ khordha-wushu-website/
 | `#/achievements` | `AchievementsPage` | Level, Age Group, Tournament, Discipline, Individual/Team & Search filters, zero-count auto-hide summary cards, Medal Archive table |
 | `#/dojos` | `DojosPage` | Search + Area (`Bhubaneswar`, `Khordha Town`, `Jatni`, `Balugaon`) + Discipline filters + Maps links |
 | `#/members` | `MembersPage` | Interactive 3-Tier Leadership & Coaching Hierarchy Tree with profile popups |
-| `#/recognitions` | `RecognitionsPage` | Confirmed WAO & WAI affiliation cards (documents pending official upload) |
+| `#/recognitions` | `RecognitionsPage` | WAO & WAI governing body cards (formal documents pending confirmation) |
 | `#/faqs` | `FaqsPage` | Accordion FAQs + preview question form (preserves typed text) |
-| `#/contact` | `ContactPage` | Topic-driven preview inquiry form, HQ office info & Google Map embed |
+| `#/contact` | `ContactPage` | Topic-driven preview inquiry form, WAO state contact info & Google Map embed |
 
 ---
 
 ## 4. Coding Standards, CI & Security
 
-- **One CI Command:** Run `npm run ci` from the repository root (`format:check`, `lint`, `check:size`, `check:security`, client & server `node:test`, and `vite build`).
-- **Max 400 Lines Per File:** Every `.js`, `.jsx`, and `.css` file in `client/src/` and `server/src/` stays `<= 400` lines (`npm run check:size`).
+- **One CI Command:** Run `npm run ci` from the repository root (`format:check` across client, server, scripts & config, `lint` via oxlint, `check:size`, `check:security`, client & server `node:test`, and `vite build`).
+- **Max 400 Lines Per File:** Every `.js`, `.jsx`, and `.css` file in `client/src/` and `server/src/` stays `<= 400` lines (`npm run check:size` warns above `350` lines; CSS modules stay `< 300` lines).
 - **Services Adapter Boundary:** Components & hooks never import `data/` directly; all data resolves asynchronously through `client/src/services/` (`npm run check:security`).
 - **Security & Privacy:**
   - Zero credentials, database strings, or secrets in `client/` (`server/.env` stays gitignored).
