@@ -2,7 +2,7 @@ export const SITE_SETTINGS = {
   districtName: "Khurda District Wushu Association",
   shortName: "KHURDA DISTRICT WUSHU",
   hqBadge: "Affiliated to WAO & WAI",
-  tagline: "Spirit, Precision & Excellence in Wushu",
+  tagline: "Forging Odisha's Champions in Taolu & Sanda",
   heroSummary:
     "Public information portal for Khurda District Wushu Association, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).",
   logo: "/assets/khurda-logo.webp",
