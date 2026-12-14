@@ -1,25 +1,21 @@
 import { useEffect } from "react";
-
-const PAGE_TITLES = {
-  "/": "Home",
-  "/about": "About Us",
-  "/news": "News & Announcements",
-  "/events": "Events & Calendar",
-  "/gallery": "Gallery & Videos",
-  "/achievements": "Achievements",
-  "/dojos": "Explore Dojos",
-  "/members": "Association Members",
-  "/recognitions": "Affiliations & Recognitions",
-  "/faqs": "FAQs",
-  "/contact": "Contact Us",
-};
-
-const BASE_TITLE = "Khurda District Wushu Association";
+import { getSiteSettings } from "../services/siteService";
+import { useAsyncData } from "./useAsyncData";
 
 export function useDocumentTitle(path) {
+  const { data: settings } = useAsyncData(getSiteSettings);
+
   useEffect(() => {
-    const label = PAGE_TITLES[path] || "Page Not Found";
+    const seo = settings?.seo;
+    if (!seo) return;
+
+    const label = seo.pageTitles?.[path] || "Page Not Found";
     document.title =
-      path === "/" ? `${BASE_TITLE} — Odisha` : `${label} · ${BASE_TITLE}`;
-  }, [path]);
+      path === "/" ? seo.homeTitle : `${label} · ${seo.baseTitle}`;
+
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta && seo.description) {
+      meta.setAttribute("content", seo.description);
+    }
+  }, [path, settings]);
 }
