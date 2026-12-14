@@ -5,7 +5,6 @@ import {
   parseIsoDate,
   toIsoDate,
 } from "../../utils/dates";
-import { clickableProps } from "../../utils/a11y";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
 
@@ -141,10 +140,14 @@ export default function EventsCalendar({
 
         {monthEvents.length ? (
           monthEvents.map((ev) => (
-            <div
+            <a
               key={ev.id}
+              href={`#/events/${ev.id}`}
               className="cal-agenda-card"
-              {...clickableProps(() => onSelectEvent(ev.id))}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectEvent(ev.id);
+              }}
             >
               <div className="cal-date-badge">
                 <span className="cal-date-badge__day">
@@ -163,7 +166,7 @@ export default function EventsCalendar({
                 </div>
               </div>
               <span className="btn btn--sm btn--outline">Sub Events →</span>
-            </div>
+            </a>
           ))
         ) : (
           <EmptyState

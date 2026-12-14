@@ -2,7 +2,6 @@ import { useState } from "react";
 import { getGalleryData } from "../../services/galleryService";
 import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -62,10 +61,11 @@ export default function GalleryPage({
             </div>
             <div className="grid grid--2">
               {album.photos.map((photo, idx) => (
-                <article
+                <button
                   key={photo.id}
+                  type="button"
                   className="card card--clickable card--gallery"
-                  {...clickableProps(() => onOpenPhoto(album.id, idx))}
+                  onClick={() => onOpenPhoto(album.id, idx)}
                 >
                   <div className="card__media">
                     <span className="pill pill--gold card__badge-tl">
@@ -80,7 +80,7 @@ export default function GalleryPage({
                     <h3>{photo.title}</h3>
                     <p className="card__desc">{photo.caption}</p>
                   </div>
-                </article>
+                </button>
               ))}
             </div>
           </SectionBackground>
@@ -126,10 +126,14 @@ export default function GalleryPage({
             {tab === "albums" ? (
               <div className="grid grid--2">
                 {albums.map((alb) => (
-                  <article
+                  <a
                     key={alb.id}
+                    href={`#/gallery/${alb.id}`}
                     className="card card--clickable card--gallery"
-                    {...clickableProps(() => onNavigate(`/gallery/${alb.id}`))}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/gallery/${alb.id}`);
+                    }}
                   >
                     <div className="card__media">
                       <span className="pill pill--gold card__badge-tl">
@@ -147,16 +151,17 @@ export default function GalleryPage({
                         </span>
                       </div>
                     </div>
-                  </article>
+                  </a>
                 ))}
               </div>
             ) : (
               <div className="grid grid--3">
                 {videos.map((vid) => (
-                  <article
+                  <button
                     key={vid.id}
+                    type="button"
                     className="card card--clickable card--gallery"
-                    {...clickableProps(() => onOpenVideo(vid.id))}
+                    onClick={() => onOpenVideo(vid.id)}
                   >
                     <div className="card__media">
                       <span className="pill pill--crimson card__badge-tl">
@@ -189,7 +194,7 @@ export default function GalleryPage({
                         )}
                       </div>
                     </div>
-                  </article>
+                  </button>
                 ))}
               </div>
             )}

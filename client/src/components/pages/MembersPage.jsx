@@ -1,7 +1,6 @@
 import { getPageContent } from "../../services/siteService";
 import { getMembersHierarchy } from "../../services/membersService";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -9,9 +8,10 @@ import SectionBackground from "../common/SectionBackground";
 
 function MemberCard({ member, isTop = false, onSelect }) {
   return (
-    <article
+    <button
+      type="button"
       className={`member-node${isTop ? " member-node--top" : ""}`}
-      {...clickableProps(() => onSelect(member.id))}
+      onClick={() => onSelect(member.id)}
     >
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>
@@ -29,7 +29,7 @@ function MemberCard({ member, isTop = false, onSelect }) {
         <span>📍 {member.location}</span>
         <span className="member-node__profile-link">Profile ↗</span>
       </div>
-    </article>
+    </button>
   );
 }
 

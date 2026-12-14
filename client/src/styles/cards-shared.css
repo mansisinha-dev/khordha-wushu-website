@@ -41,6 +41,30 @@
   cursor: pointer;
 }
 
+button.card--clickable,
+button.member-node {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.card--event {
+  position: relative;
+}
+
+.card__stretched-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card__top-action {
+  position: relative;
+  z-index: 2;
+}
+
 .card--horizontal {
   flex-direction: row;
   align-items: stretch;

@@ -1,7 +1,6 @@
 import EmptyState from "./EmptyState";
 import SampleBadge from "./SampleBadge";
 import SiteImage from "./SiteImage";
-import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 
 export function EventStatusPill({ status }) {
@@ -30,11 +29,7 @@ export default function EventCardsGrid({
   return (
     <div className={getGridClass(items.length)}>
       {items.map((ev) => (
-        <article
-          key={ev.id}
-          className="card card--clickable card--event"
-          {...clickableProps(() => onSelectEvent(ev.id))}
-        >
+        <article key={ev.id} className="card card--clickable card--event">
           <div className="card__media">
             <span className="card__badge-tl">
               <EventStatusPill status={ev.status} />
@@ -53,16 +48,20 @@ export default function EventCardsGrid({
               <span>📍 {ev.venue}</span>
             </div>
             <div className="card__foot">
-              <span className="btn btn--sm btn--primary">
+              <a
+                href={`#/events/${ev.id}`}
+                className="btn btn--sm btn--primary card__stretched-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onSelectEvent(ev.id);
+                }}
+              >
                 Sub Events ({ev.subEvents.length}) →
-              </span>
+              </a>
               <button
                 type="button"
-                className="btn btn--sm btn--outline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenCircular(ev.id);
-                }}
+                className="btn btn--sm btn--outline card__top-action"
+                onClick={() => onOpenCircular(ev.id)}
               >
                 Circular
               </button>

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { getNewsFeed } from "../../services/newsService";
 import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { clickableProps } from "../../utils/a11y";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
@@ -62,10 +61,11 @@ export default function NewsPage({
         ) : announcements.length ? (
           <div className={getGridClass(Math.min(announcements.length, 2))}>
             {announcements.map((ann) => (
-              <article
+              <button
                 key={ann.id}
+                type="button"
                 className="panel card--clickable"
-                {...clickableProps(() => onOpenAnnouncement(ann.id))}
+                onClick={() => onOpenAnnouncement(ann.id)}
               >
                 <div className="card__meta mb-sm">
                   <span className="pill pill--crimson">{ann.badge}</span>
@@ -82,7 +82,7 @@ export default function NewsPage({
                     Read Notice ↗
                   </span>
                 </div>
-              </article>
+              </button>
             ))}
           </div>
         ) : (

@@ -1,7 +1,6 @@
 import { getGalleryData } from "../../services/galleryService";
 import { getPageContent } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { clickableProps } from "../../utils/a11y";
 import AsyncState from "../common/AsyncState";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -32,10 +31,11 @@ export default function GalleryPreviewSection({
 
           <div className="grid grid--3">
             {albums.map((album) => (
-              <article
+              <button
                 key={album.id}
+                type="button"
                 className="card card--clickable card--gallery"
-                {...clickableProps(() => onOpenPhoto(album.id, 0))}
+                onClick={() => onOpenPhoto(album.id, 0)}
               >
                 <div className="card__media">
                   <span className="pill pill--gold card__badge-tl">
@@ -53,13 +53,14 @@ export default function GalleryPreviewSection({
                     </span>
                   </div>
                 </div>
-              </article>
+              </button>
             ))}
 
             {featuredVideo && (
-              <article
+              <button
+                type="button"
                 className="card card--clickable card--gallery"
-                {...clickableProps(() => onOpenVideo(featuredVideo.id))}
+                onClick={() => onOpenVideo(featuredVideo.id)}
               >
                 <div className="card__media">
                   <span className="pill pill--crimson card__badge-tl">
@@ -91,7 +92,7 @@ export default function GalleryPreviewSection({
                     )}
                   </div>
                 </div>
-              </article>
+              </button>
             )}
           </div>
         </>
