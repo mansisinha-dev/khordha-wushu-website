@@ -1,17 +1,18 @@
-import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../data/landingShowcase";
-import { prepareList } from "./serviceUtils";
+import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../data/landingShowcase.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getGalleryAlbums() {
-  return prepareList(GALLERY_ALBUMS);
+  return cachedService("galleryAlbums", () => prepareList(GALLERY_ALBUMS));
 }
 
 export async function getHighlightVideos() {
-  return prepareList(HIGHLIGHT_VIDEOS);
+  return cachedService("highlightVideos", () => prepareList(HIGHLIGHT_VIDEOS));
 }
 
 export async function getGalleryData() {
-  return {
-    albums: prepareList(GALLERY_ALBUMS),
-    videos: prepareList(HIGHLIGHT_VIDEOS),
-  };
+  const [albums, videos] = await Promise.all([
+    getGalleryAlbums(),
+    getHighlightVideos(),
+  ]);
+  return { albums, videos };
 }

@@ -1,6 +1,6 @@
-import { RECOGNITIONS } from "../data/aboutGovernance";
-import { prepareList } from "./serviceUtils";
+import { RECOGNITIONS } from "../data/aboutGovernance.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getRecognitions() {
-  return prepareList(RECOGNITIONS);
+  return cachedService("recognitions", () => prepareList(RECOGNITIONS));
 }

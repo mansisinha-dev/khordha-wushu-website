@@ -6,54 +6,56 @@ import {
   PARTNERS,
   SITE_SETTINGS,
   STATS,
-} from "../data/siteConfig";
+} from "../data/siteConfig.js";
 import {
   ABOUT_STORY,
   CORE_VALUES,
   TESTIMONIALS,
   VISION_MISSION,
-} from "../data/aboutGovernance";
-import { PAGE_CONTENT } from "../data/pageContent";
-import { prepareList } from "./serviceUtils";
+} from "../data/aboutGovernance.js";
+import { PAGE_CONTENT } from "../data/pageContent.js";
+import { cachedService, cloneValue, prepareList } from "./serviceUtils.js";
 
 export async function getSiteSettings() {
-  return SITE_SETTINGS;
+  return cachedService("siteSettings", () => cloneValue(SITE_SETTINGS));
 }
 
 export async function getNavigation() {
-  return {
-    settings: SITE_SETTINGS,
+  return cachedService("navigation", () => ({
+    settings: cloneValue(SITE_SETTINGS),
     primary: prepareList(NAV_PRIMARY),
     more: prepareList(NAV_MORE),
-  };
+  }));
 }
 
 export async function getPartners() {
-  return prepareList(PARTNERS);
+  return cachedService("partners", () => prepareList(PARTNERS));
 }
 
 export async function getStats() {
-  return prepareList(STATS);
+  return cachedService("stats", () => prepareList(STATS));
 }
 
 export async function getLandingSections() {
-  return prepareList(LANDING_SECTIONS);
+  return cachedService("landingSections", () => prepareList(LANDING_SECTIONS));
 }
 
 export async function getGovernanceCards() {
-  return prepareList(GOVERNANCE_CARDS);
+  return cachedService("governanceCards", () => prepareList(GOVERNANCE_CARDS));
 }
 
 export async function getAboutContent() {
-  return {
-    story: ABOUT_STORY,
+  return cachedService("aboutContent", () => ({
+    story: cloneValue(ABOUT_STORY),
     stats: prepareList(STATS),
-    visionMission: VISION_MISSION,
+    visionMission: cloneValue(VISION_MISSION),
     coreValues: prepareList(CORE_VALUES),
     testimonials: prepareList(TESTIMONIALS),
-  };
+  }));
 }
 
 export async function getPageContent(pageKey) {
-  return PAGE_CONTENT[pageKey] || null;
+  return cachedService(`pageContent:${pageKey}`, () =>
+    cloneValue(PAGE_CONTENT[pageKey] || null),
+  );
 }

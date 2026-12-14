@@ -1,6 +1,6 @@
-import { ACHIEVEMENTS } from "../data/landingShowcase";
-import { prepareList } from "./serviceUtils";
+import { ACHIEVEMENTS } from "../data/landingShowcase.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getAchievements() {
-  return prepareList(ACHIEVEMENTS);
+  return cachedService("achievements", () => prepareList(ACHIEVEMENTS));
 }

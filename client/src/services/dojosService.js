@@ -1,6 +1,6 @@
-import { DOJOS } from "../data/landingShowcase";
-import { prepareList } from "./serviceUtils";
+import { DOJOS } from "../data/landingShowcase.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getDojos() {
-  return prepareList(DOJOS);
+  return cachedService("dojos", () => prepareList(DOJOS));
 }

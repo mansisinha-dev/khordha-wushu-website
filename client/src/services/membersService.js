@@ -1,12 +1,12 @@
-import { MEMBERS_HIERARCHY } from "../data/aboutGovernance";
-import { prepareList } from "./serviceUtils";
+import { MEMBERS_HIERARCHY } from "../data/aboutGovernance.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getMembersHierarchy() {
-  return {
+  return cachedService("membersHierarchy", () => ({
     tier1: prepareList(MEMBERS_HIERARCHY.tier1),
     tier2: prepareList(MEMBERS_HIERARCHY.tier2),
     tier3: prepareList(MEMBERS_HIERARCHY.tier3),
-  };
+  }));
 }
 
 export async function getAllMembers() {
