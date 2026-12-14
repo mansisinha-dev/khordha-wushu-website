@@ -1,6 +1,7 @@
 import { getAnnouncements, getNewsItems } from "../../../services/newsService";
 import { getEvents } from "../../../services/eventsService";
 import { getRecognitions } from "../../../services/recognitionsService";
+import { getAchievements } from "../../../services/achievementsService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
@@ -155,6 +156,74 @@ export function RecognitionCertificateModal({ id, onClose }) {
             <strong>Signatory:</strong> {cert.signatoryLabel || ""}
           </p>
           {cert.note && <p className="text-xs text-muted">{cert.note}</p>}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function AchievementModal({ id, onClose, onNavigate }) {
+  const {
+    data: achievements,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getAchievements, []);
+  const ach = achievements.find((a) => a.id === id) || achievements[0];
+
+  return (
+    <Modal
+      isOpen
+      eyebrow={ach ? `${ach.level} · ${ach.medal}` : ""}
+      title={ach?.tournament || ""}
+      onClose={onClose}
+    >
+      {loading || error || !ach ? (
+        <AsyncState loading={loading} error={error} onRetry={retry} />
+      ) : (
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-md">
+            <span className="pill pill--gold">{ach.disciplineType}</span>
+            <SampleBadge show={ach.sample} />
+            <span className="pill pill--crimson">{ach.ageGroup}</span>
+          </div>
+          <p className="text-sm mb-xs">
+            <strong>Athlete / Squad:</strong> {ach.athlete}
+          </p>
+          <p className="text-sm mb-xs">
+            <strong>Event / Weight Class:</strong> {ach.eventClass}
+          </p>
+          <p className="text-sm mb-xs">
+            <strong>Category &amp; Year:</strong> {ach.category} · {ach.year}
+          </p>
+          <hr className="modal__divider" />
+          <p className="text-xs text-muted mb-md">
+            {ach.sample
+              ? "Sample placeholder — confirmed athlete, training centre, and coach records will be published once provided by Khurda District Wushu Association."
+              : "Recorded district achievement entry."}
+          </p>
+          <div className="flex-row--md">
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/news");
+              }}
+            >
+              Read Related News
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/events");
+              }}
+            >
+              View Events Schedule
+            </button>
+          </div>
         </div>
       )}
     </Modal>

@@ -22,7 +22,11 @@ function MedalBadge({ medal }) {
   return <span className={`medal-badge medal-badge--${mod}`}>{medal}</span>;
 }
 
-export default function AchievementsPage({ hideIntl, onNavigate }) {
+export default function AchievementsPage({
+  hideIntl,
+  onOpenAchievement,
+  onNavigate,
+}) {
   const {
     data: achievements,
     loading,
@@ -233,6 +237,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                       <th>Event / Weight Class</th>
                       <th>Discipline</th>
                       <th>Result</th>
+                      <th>Details</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -256,6 +261,15 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                         </td>
                         <td>
                           <MedalBadge medal={a.medal} />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--outline"
+                            onClick={() => onOpenAchievement?.(a.id)}
+                          >
+                            View →
+                          </button>
                         </td>
                       </tr>
                     ))}

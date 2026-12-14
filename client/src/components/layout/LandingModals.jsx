@@ -1,4 +1,5 @@
 import {
+  AchievementModal,
   AnnouncementModal,
   EventCircularModal,
   NewsModal,
@@ -45,6 +46,11 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
   }
   if (modal.type === "recognition") {
     return <RecognitionCertificateModal id={modal.id} onClose={close} />;
+  }
+  if (modal.type === "achievement") {
+    return (
+      <AchievementModal id={modal.id} onClose={close} onNavigate={onNavigate} />
+    );
   }
   return <ShareModal onClose={close} />;
 }

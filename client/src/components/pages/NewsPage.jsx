@@ -19,6 +19,7 @@ export default function NewsPage({
   onNavigate,
 }) {
   const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
   const { data: content } = usePageContent("news");
   const hero = content?.hero;
@@ -33,6 +34,9 @@ export default function NewsPage({
       n.title.toLowerCase().includes(query) ||
       n.summary.toLowerCase().includes(query),
   );
+  if (sortOrder === "oldest") {
+    items = [...items].reverse();
+  }
 
   if (newsLimit === "0") items = [];
   else if (newsLimit === "1") items = items.slice(0, 1);
@@ -106,11 +110,36 @@ export default function NewsPage({
           <input
             type="search"
             className="input input--search-wide"
+            aria-label="Search district news"
             placeholder="Search district news..."
             maxLength={80}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <button
+            type="button"
+            className={`tab-btn${sortOrder === "newest" ? " is-active" : ""}`}
+            onClick={() => setSortOrder("newest")}
+          >
+            Latest News
+          </button>
+          <button
+            type="button"
+            className={`tab-btn${sortOrder === "oldest" ? " is-active" : ""}`}
+            onClick={() => setSortOrder("oldest")}
+          >
+            Chronological
+          </button>
+          <a
+            href="#/events"
+            className="btn btn--outline btn--sm"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("/events");
+            }}
+          >
+            Go to Events →
+          </a>
           {allNews[0] && (
             <button
               type="button"

@@ -132,7 +132,13 @@ export default function App() {
           />
         );
       case "/achievements":
-        return <AchievementsPage hideIntl={hideIntl} onNavigate={navigate} />;
+        return (
+          <AchievementsPage
+            hideIntl={hideIntl}
+            onOpenAchievement={(id) => setModal({ type: "achievement", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/dojos":
         return (
           <DojosPage
