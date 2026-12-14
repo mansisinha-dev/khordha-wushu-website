@@ -257,3 +257,55 @@ export const LANDING_SECTIONS = [
   { id: "sec-dojos", label: "Dojos", visible: true, displayOrder: 7 },
   { id: "sec-governance", label: "Governance", visible: true, displayOrder: 8 },
 ];
+
+export const PAGE_SECTIONS = {
+  "/": LANDING_SECTIONS,
+  "/about": [
+    { id: "sec-about-top", label: "About Us" },
+    { id: "sec-about-story", label: "Our Story" },
+    { id: "sec-about-vision", label: "Vision & Mission" },
+    { id: "sec-about-values", label: "Core Values" },
+    { id: "sec-about-testimonials", label: "Testimonials" },
+  ],
+  "/news": [
+    { id: "sec-news-top", label: "News & Notices" },
+    { id: "sec-news-announcements", label: "Announcements" },
+    { id: "sec-news-list", label: "District News" },
+  ],
+  "/events": [
+    { id: "sec-events-top", label: "Events & Camps" },
+    { id: "sec-events-list", label: "Event Cards" },
+    { id: "sec-events-calendar", label: "Calendar" },
+  ],
+  "/gallery": [
+    { id: "sec-gallery-top", label: "Gallery" },
+    { id: "sec-gallery-list", label: "Albums & Videos" },
+  ],
+  "/achievements": [
+    { id: "sec-achievements-top", label: "Achievements" },
+    { id: "sec-achievements-filters", label: "Filters" },
+    { id: "sec-achievements-table", label: "Medal Archive" },
+  ],
+  "/dojos": [
+    { id: "sec-dojos-top", label: "Dojos" },
+    { id: "sec-dojos-list", label: "Centres Directory" },
+  ],
+  "/members": [
+    { id: "sec-members-top", label: "Members" },
+    { id: "sec-members-tree", label: "Hierarchy Tree" },
+  ],
+  "/recognitions": [
+    { id: "sec-recognitions-top", label: "Affiliations" },
+    { id: "sec-recognitions-list", label: "Status Cards" },
+  ],
+  "/faqs": [
+    { id: "sec-faqs-top", label: "FAQs" },
+    { id: "sec-faqs-list", label: "Questions" },
+    { id: "sec-faqs-ask", label: "Ask a Question" },
+  ],
+  "/contact": [
+    { id: "sec-contact-top", label: "Contact" },
+    { id: "sec-contact-form", label: "Inquiry Form" },
+    { id: "sec-contact-info", label: "Office & Map" },
+  ],
+};

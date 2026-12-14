@@ -20,6 +20,7 @@ export default function RecognitionsPage({ onOpenCertificate, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-recognitions-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -27,7 +28,10 @@ export default function RecognitionsPage({ onOpenCertificate, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground
+        id="sec-recognitions-list"
+        bgImage={listSection?.bgImage}
+      >
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (

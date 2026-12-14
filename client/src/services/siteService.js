@@ -3,6 +3,7 @@ import {
   LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
+  PAGE_SECTIONS,
   PARTNERS,
   SITE_SETTINGS,
   STATS,
@@ -38,6 +39,10 @@ export async function getStats() {
 
 export async function getLandingSections() {
   return cachedService("landingSections", () => prepareList(LANDING_SECTIONS));
+}
+
+export async function getPageSectionsMap() {
+  return cachedService("pageSectionsMap", () => cloneValue(PAGE_SECTIONS));
 }
 
 export async function getGovernanceCards() {

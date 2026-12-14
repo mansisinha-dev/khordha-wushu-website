@@ -104,6 +104,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-events-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -111,7 +112,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-events-list" bgImage={sections.list?.bgImage}>
         <div className="toolbar">
           {STATUS_TABS.map((st) => (
             <button
@@ -149,7 +150,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
               onOpenCircular={onOpenCircular}
             />
 
-            <div className="mt-xl">
+            <div id="sec-events-calendar" className="mt-xl">
               <EventsCalendar
                 events={events}
                 eyebrow={sections.calendar?.eyebrow}

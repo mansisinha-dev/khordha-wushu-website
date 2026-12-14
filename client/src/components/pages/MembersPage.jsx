@@ -50,6 +50,7 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-members-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -57,7 +58,7 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground id="sec-members-tree" bgImage={listSection?.bgImage}>
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { getLandingSections } from "./services/siteService";
+import { getPageSectionsMap } from "./services/siteService";
 import { useAsyncData } from "./hooks/useAsyncData";
 import { useDemoSettings } from "./hooks/useDemoSettings";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
@@ -50,7 +50,8 @@ function getInitialTheme() {
 export default function App() {
   const [route, setRoute] = useState(readHashRoute);
   const [theme, setTheme] = useState(getInitialTheme);
-  const { data: sections } = useAsyncData(getLandingSections, []);
+  const { data: sectionMap } = useAsyncData(getPageSectionsMap, {});
+  const sections = route.param ? [] : sectionMap[route.path] || [];
   const {
     partnerPos,
     setPartnerPos,

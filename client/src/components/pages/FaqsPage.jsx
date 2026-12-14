@@ -30,6 +30,7 @@ export default function FaqsPage({ onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-faqs-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -37,7 +38,7 @@ export default function FaqsPage({ onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-faqs-list" bgImage={sections.list?.bgImage}>
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (
@@ -65,7 +66,7 @@ export default function FaqsPage({ onNavigate }) {
           </div>
         )}
 
-        <div className="panel panel--faq-submit">
+        <div id="sec-faqs-ask" className="panel panel--faq-submit">
           {sections.ask?.eyebrow && (
             <span className="eyebrow">{sections.ask.eyebrow}</span>
           )}

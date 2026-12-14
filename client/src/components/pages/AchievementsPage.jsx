@@ -84,6 +84,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-achievements-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -91,7 +92,10 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground
+        id="sec-achievements-filters"
+        bgImage={listSection?.bgImage}
+      >
         <div className="panel mb-lg">
           <div className="filter-eyebrow">{listSection?.eyebrow || ""}</div>
           <div className="flex-col">
@@ -219,7 +223,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
             )}
 
             {rows.length ? (
-              <div className="medal-table-wrap">
+              <div id="sec-achievements-table" className="medal-table-wrap">
                 <table className="medal-table">
                   <thead>
                     <tr>

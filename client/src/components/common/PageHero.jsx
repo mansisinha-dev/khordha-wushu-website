@@ -1,6 +1,7 @@
 import { getImageUrl } from "../../services/mediaService";
 
 export default function PageHero({
+  id,
   crumb,
   title,
   subtitle,
@@ -9,6 +10,7 @@ export default function PageHero({
 }) {
   return (
     <section
+      id={id}
       className="page-hero"
       style={
         bgImage

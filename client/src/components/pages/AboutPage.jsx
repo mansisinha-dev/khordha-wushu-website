@@ -22,6 +22,7 @@ export default function AboutPage({ onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-about-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -29,7 +30,7 @@ export default function AboutPage({ onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={sections.story?.bgImage}>
+      <SectionBackground id="sec-about-story" bgImage={sections.story?.bgImage}>
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (
@@ -72,7 +73,10 @@ export default function AboutPage({ onNavigate }) {
         )}
       </SectionBackground>
 
-      <SectionBackground bgImage={sections.vision?.bgImage}>
+      <SectionBackground
+        id="sec-about-vision"
+        bgImage={sections.vision?.bgImage}
+      >
         <SectionHead content={sections.vision} />
         <div className="grid grid--2">
           <div className="panel vision-panel">
@@ -110,7 +114,11 @@ export default function AboutPage({ onNavigate }) {
         </div>
       </SectionBackground>
 
-      <SectionBackground alt bgImage={sections.values?.bgImage}>
+      <SectionBackground
+        id="sec-about-values"
+        alt
+        bgImage={sections.values?.bgImage}
+      >
         <SectionHead content={sections.values} />
         <div className="grid grid--4">
           {coreValues.map((val, idx) => (
@@ -125,7 +133,10 @@ export default function AboutPage({ onNavigate }) {
         </div>
       </SectionBackground>
 
-      <SectionBackground bgImage={sections.testimonials?.bgImage}>
+      <SectionBackground
+        id="sec-about-testimonials"
+        bgImage={sections.testimonials?.bgImage}
+      >
         <SectionHead content={sections.testimonials} />
         <div className="grid grid--3">
           {testimonials.map((t) => (

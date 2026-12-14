@@ -45,6 +45,7 @@ export default function ContactPage({ onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-contact-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -54,7 +55,7 @@ export default function ContactPage({ onNavigate }) {
 
       <SectionBackground bgImage={sections.main?.bgImage}>
         <div className="contact-grid">
-          <div className="panel">
+          <div id="sec-contact-form" className="panel">
             {sections.form?.eyebrow && (
               <span className="eyebrow">{sections.form.eyebrow}</span>
             )}
@@ -140,7 +141,7 @@ export default function ContactPage({ onNavigate }) {
             </form>
           </div>
 
-          <div className="panel">
+          <div id="sec-contact-info" className="panel">
             {sections.info?.eyebrow && (
               <span className="eyebrow">{sections.info.eyebrow}</span>
             )}

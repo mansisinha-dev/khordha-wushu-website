@@ -90,6 +90,7 @@ export default function GalleryPage({
   return (
     <>
       <PageHero
+        id="sec-gallery-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -97,7 +98,7 @@ export default function GalleryPage({
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-gallery-list" bgImage={sections.list?.bgImage}>
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (

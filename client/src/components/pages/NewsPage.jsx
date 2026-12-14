@@ -41,6 +41,7 @@ export default function NewsPage({
   return (
     <>
       <PageHero
+        id="sec-news-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -53,7 +54,11 @@ export default function NewsPage({
         onOpenNews={onOpenNews}
       />
 
-      <SectionBackground alt bgImage={sections.announcements?.bgImage}>
+      <SectionBackground
+        id="sec-news-announcements"
+        alt
+        bgImage={sections.announcements?.bgImage}
+      >
         <SectionHead content={sections.announcements} />
 
         {loading || error ? (
@@ -94,7 +99,7 @@ export default function NewsPage({
         )}
       </SectionBackground>
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-news-list" bgImage={sections.list?.bgImage}>
         <SectionHead content={sections.list} />
 
         <div className="toolbar">

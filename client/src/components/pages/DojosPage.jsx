@@ -36,6 +36,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-dojos-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -43,7 +44,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground id="sec-dojos-list" bgImage={listSection?.bgImage}>
         <div className="toolbar">
           <input
             type="search"
