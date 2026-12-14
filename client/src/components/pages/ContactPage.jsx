@@ -22,6 +22,7 @@ export default function ContactPage({ onNavigate }) {
   const [selectedTopic, setSelectedTopic] = useState("");
   const topic = selectedTopic || topics[0];
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -32,10 +33,12 @@ export default function ContactPage({ onNavigate }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !message.trim()) return;
+    if (!name.trim() || !email.trim() || !phone.trim() || !message.trim())
+      return;
     const result = await submitEnquiry({
       topic,
       name: name.trim(),
+      email: email.trim(),
       phone: phone.trim(),
       message: message.trim(),
     });
@@ -98,6 +101,22 @@ export default function ContactPage({ onNavigate }) {
                   placeholder="Your Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contactEmail" className="form-label">
+                  Email Address
+                </label>
+                <input
+                  id="contactEmail"
+                  type="email"
+                  className="input"
+                  required
+                  maxLength={120}
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
 
@@ -177,8 +196,22 @@ export default function ContactPage({ onNavigate }) {
                     </div>
                   )}
                   {opts.email && info.email && (
-                    <div>
-                      <strong>✉️ WAO Email:</strong> {info.email}
+                    <div className="flex-between">
+                      <div>
+                        <strong>✉️ WAO Email:</strong>{" "}
+                        <a
+                          href={safeUrl(`mailto:${info.email}`)}
+                          className="news-link"
+                        >
+                          {info.email}
+                        </a>
+                      </div>
+                      <a
+                        href={safeUrl(`mailto:${info.email}`)}
+                        className="btn btn--sm btn--outline"
+                      >
+                        Email WAO ↗
+                      </a>
                     </div>
                   )}
                   {sections.info?.pendingNote && (

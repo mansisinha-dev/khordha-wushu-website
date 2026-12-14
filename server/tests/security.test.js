@@ -61,6 +61,7 @@ describe("Server security, error handlers, and validation", () => {
     const okPlain = enquirySchema.safeParse({
       topic: "General Inquiry",
       name: "Asha Nayak",
+      email: "asha@example.com",
       phone: "9437000000",
       message: "Looking for beginner batch timings.",
     });
@@ -69,14 +70,25 @@ describe("Server security, error handlers, and validation", () => {
     const okCountryCode = enquirySchema.safeParse({
       topic: "General Inquiry",
       name: "Asha Nayak",
+      email: "asha@example.com",
       phone: "+91 94370 00000",
       message: "Looking for beginner batch timings.",
     });
     assert.equal(okCountryCode.success, true);
 
+    const badEmail = enquirySchema.safeParse({
+      topic: "General Inquiry",
+      name: "Asha Nayak",
+      email: "not-an-email",
+      phone: "9437000000",
+      message: "Hello",
+    });
+    assert.equal(badEmail.success, false);
+
     const tooManyDigits = enquirySchema.safeParse({
       topic: "General Inquiry",
       name: "Asha Nayak",
+      email: "asha@example.com",
       phone: "87657809-09079868798",
       message: "Hello",
     });
@@ -85,6 +97,7 @@ describe("Server security, error handlers, and validation", () => {
     const tooLongName = enquirySchema.safeParse({
       topic: "General Inquiry",
       name: "A".repeat(81),
+      email: "asha@example.com",
       phone: "9437000000",
       message: "Hello",
     });

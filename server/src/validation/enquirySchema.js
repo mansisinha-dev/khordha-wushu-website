@@ -5,6 +5,7 @@ export const PHONE_REGEX = /^(\+[1-9]\d{0,2}[\s-]?)?(?:\d[\s-]?){9}\d$/;
 export const enquirySchema = z.object({
   topic: z.string().trim().min(1).max(80),
   name: z.string().trim().min(1).max(80),
+  email: z.string().trim().email().max(120),
   phone: z.string().trim().min(10).max(16).regex(PHONE_REGEX),
   message: z.string().trim().min(1).max(800),
 });

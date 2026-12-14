@@ -14,7 +14,7 @@ Every Express route added in Milestone 2 pairs global security middleware with e
 
 | Planned Endpoint | Middleware | Zod Schema Limits (`server/src/validation/enquirySchema.js`) |
 |---|---|---|
-| `POST /api/enquiries` | `enquiryRateLimiter` (`10` requests / `15 min` per IP) + `validateBody(enquirySchema)` | `topic` (`1..80`), `name` (`1..80`), `phone` (`10..16`, `10` digits or `+countryCode` + `10` digits), `message` (`1..800`) |
+| `POST /api/enquiries` | `enquiryRateLimiter` (`10` requests / `15 min` per IP) + `validateBody(enquirySchema)` | `topic` (`1..80`), `name` (`1..80`), `email` (`email, <= 120`), `phone` (`10..16`, `10` digits or `+countryCode` + `10` digits), `message` (`1..800`) |
 | `POST /api/faqs/questions` | `enquiryRateLimiter` (`10` requests / `15 min` per IP) + `validateBody(faqQuestionSchema)` | `question` (`1..240`) |
 
-Both schemas match the client `maxLength` attributes in `ContactPage.jsx` (`80`, `16`, `800`) and `FaqsPage.jsx` (`240`).
+Both schemas match the client `maxLength` attributes in `ContactPage.jsx` (`80`, `120`, `16`, `800`) and `FaqsPage.jsx` (`240`).
