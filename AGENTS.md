@@ -5,33 +5,34 @@ Canonical instructions for every AI agent and contributor working on `khordha-wu
 ---
 
 ## 1. Honest Content & Previews
-- **Honest Content Only:** Never invent people, phone numbers, registration numbers, certificates, quotes, medal counts, or news claims. Unconfirmed records must carry `sample: true`, display a visible `"Sample content"` badge, and use neutral placeholders (never realistic fake mobile numbers or official IDs).
-- **Confirmed Affiliations Only:** Only display association names, addresses, phones, emails, and partner logos confirmed by the association (`WAO` and `WAI` unless explicitly expanded).
-- **Honest Previews:** Never show `"sent"`, `"received"`, or a playable play button for features that are not connected yet. Unconnected visitor forms must show a clear `"Preview only"` notice without clearing visitor input, and videos without a valid `videoUrl` must display `"Video coming soon"`.
+- **Honest Content Everywhere:** Never invent people, phone numbers, registration numbers, certificates, quotes, medal counts, or news claims. This rule covers **every sentence in components, page titles, and meta tags**, not only `data/`. Never write `"Verified"`, `"Official"`, `"State HQ"`, or a promise of a reply unless it is true today.
+- **Confirmed Affiliations Only & Asset Cleanup:** Unconfirmed records must carry `sample: true`, display a visible `"Sample content"` badge, and use neutral placeholders. Only display logos and details whose source and permission are confirmed. **Delete unused files from `public/`** rather than merely hiding them in `data/`.
+- **Honest Forms & Previews:** Show a visible `"Preview only"` notice **before the first form field** on unconnected forms, and include `"Preview"` on submit buttons without clearing visitor input. Every form input must have a visible `<label htmlFor>` matched to an `id`. Videos without a valid `videoUrl` must display `"Video coming soon"`.
 - **Dev-Only Controls:** Developer tools such as `PreviewDock` must only mount when `import.meta.env.DEV` is `true` so production bundles strip them cleanly.
 
-## 2. Data, Services & Dates Architecture
+## 2. Data, Services, Content & Styles Architecture
 - **Services Boundary:** Only files inside `client/src/services/` may import from `client/src/data/`. Components and hooks must never import `client/src/data/` directly.
-- **Async Service Pattern:** Every service function is `async` and returns a Promise of ready-to-render data (reading local seed data now; swapping to `fetch()` in Milestone 2). Components fetch data via `useAsyncData()` and render loading and error (`"Try again"`) states.
-- **Record Integrity:** Every list record in `data/` carries a unique `id`, plus `visible` and `displayOrder` where applicable. Keys in React lists must use stable unique IDs rather than display text or array indexes.
-- **No Content or Layout Styles in JSX:** Never hardcode addresses, phone numbers, emails, or option lists inside components — keep them in `client/src/data/`. Avoid inline `style={{ ... }}` in components except for genuinely per-item dynamic values (e.g., background images); put layout styles in `client/src/styles/`.
-- **Real Dates:** Store event `startDate` / `endDate` and news `publishedOn` as `YYYY-MM-DD` strings. Derive formatted dates, calendar positions, and event statuses (`upcoming`, `ongoing`, `completed`) from `utils/dates.js`.
+- **Caching & Immutable Copies:** Service functions cache shared in-flight/resolved calls per visit (with a `clear()` helper for tests) and return defensive copies (`structuredClone`) rather than mutating source data. Always render navigation fallbacks (at least Home link + short notice) if layout services fail.
+- **Async Hook & States:** Components fetch data via `useAsyncData()` and render loading and error (`"Try again"`) states.
+- **Record Integrity:** Every list record in `data/` carries a unique `id`, plus `visible` and `displayOrder` where applicable. Keys in React lists must use stable unique IDs rather than display text or array indexes. Interactive elements without inner controls must use native `<button>` or `<a>` elements rather than `<div role="button">`.
+- **No Content or Colors Outside Data/Tokens:** Page headings, subtitles, section intros, and background images come from `data/` through a service (`SectionBackground`), and components contain zero typed fallback copy. Avoid hard-coded hex colors outside `styles/tokens.css`, keep `@media` phone rules alongside the section stylesheet they modify, and keep inline `style={{ ... }}` strictly for dynamic runtime values.
+- **Real Dates:** Store event `startDate` / `endDate` and news `publishedOn` as `YYYY-MM-DD` strings. Derive formatted dates, booleans (`Boolean(...)`), calendar positions, and event statuses (`upcoming`, `ongoing`, `completed`) from `utils/dates.js`.
 
 ## 3. Milestone Order, Folders & File Size
-- **Visitor Side First:** Keep all 11 public visitor pages read-only and verified before starting any Admin CMS or auth UI. Authorization checks (`page.section.action`) and write validation live on Express (`server/`).
+- **Visitor Side First & Server Hardening:** Keep all 11 public visitor pages read-only until Admin APIs are added. Every Express route must pair request validation (`zod`), security headers (`helmet`), rate limiting on public forms, a JSON `404` handler, and a central error handler that never leaks internal details or stack traces.
 - **Clear Separation:** Keep `client/` and `server/` separated. Inside `client/src/`, organize strictly by `components/common/`, `components/layout/`, `components/home/`, `components/pages/`, `data/`, `services/`, `hooks/`, `styles/`, and `utils/`.
-- **Rule of Reuse:** Extract shared UI (such as `NewsCardsGrid`, `EventCardsGrid`, `<SiteImage>`) into `components/common/` instead of duplicating markup.
-- **Strict 400-Line Limit:** Every `.js`, `.jsx`, and `.css` file in `client/src/` and `server/src/` must remain **at most 400 lines** (enforced by `npm run check:size`). Split files cleanly by responsibility before approaching the cap.
-- **Naming Conventions:** Use `PascalCase` for `.jsx` components, `camelCase` for `.js` utilities/services/hooks/data exports, and lowercase kebab-case for CSS classes/modifiers. Keep Vite Fast Refresh clean (no non-component exports from `.jsx` files).
+- **Rule of Reuse:** Extract shared UI (`NewsCardsGrid`, `EventCardsGrid`, `SiteImage`, `SectionBackground`) into `components/common/`.
+- **Strict File Size Discipline:** Split any `.js`, `.jsx`, or `.css` file in `client/src/` or `server/src/` when it passes **350 lines** (warning threshold) and keep every file **at most 400 lines** (CI fail threshold via `npm run check:size`). Keep CSS files well under 300 lines.
+- **Naming Conventions:** Use `PascalCase` for `.jsx` components, `camelCase` for `.js` utilities/services/hooks/data exports, and lowercase kebab-case for CSS classes/modifiers.
 
 ## 4. Security, Accessibility & Media Hygiene
 - **Zero Client Secrets:** Never store `MONGODB_URI`, credentials, tokens, or secrets in `client/`. Only `server/.env` holds secrets and stays gitignored.
 - **No Raw HTML Execution:** Never use `dangerouslySetInnerHTML`, `innerHTML`, or `eval()`. Rely on React JSX escaping.
-- **Safe External & Media URLs:** Pass external URLs from data through `safeUrl()` (`https:`, `mailto:`, `tel:`, and relative `/` or `#` only). Validate embedded video links strictly against trusted YouTube hosts (`youtube.com`, `youtu.be`) and render via `https://www.youtube-nocookie.com/embed/...`. Keep `rel="noopener noreferrer"` on all `target="_blank"` anchors.
-- **Resilient Storage & Accessibility:** Wrap `localStorage` access in `utils/storage.js` (`try/catch`), respect `prefers-color-scheme` and `prefers-reduced-motion`, provide `"Skip to content"` navigation, keyboard `Escape` handling, and `loading="lazy"` on below-the-fold images.
+- **Safe External & Media URLs:** Pass external URLs (`mapEmbedUrl`, `mapQueryUrl`, external anchors) through `safeUrl()` (`https:`, `mailto:`, `tel:`, and relative `/` or `#` only) and images through `getImageUrl()` / `<SiteImage>`. Validate YouTube video embeds strictly against `youtube.com`/`youtu.be` via `getYouTubeEmbedUrl()` (`youtube-nocookie.com`). Keep `rel="noopener noreferrer"` on `target="_blank"` anchors.
+- **Resilient Storage & Accessibility:** Wrap `localStorage` access in `utils/storage.js` (`try/catch`), respect `prefers-color-scheme` and `prefers-reduced-motion`, provide `"Skip to content"` navigation, keyboard `Escape` handling, focus management, and `loading="lazy"` on below-the-fold images.
 
 ## 5. Git Workflow, CI & Living Documentation
-- **Branch & PR Flow:** Never push directly to `main`. Use one focused branch and pull request per task, with small logical commits (`feat:`, `fix:`, `style:`, `chore:`, `docs:`).
-- **CI Gate:** Always run `npm run ci` (`format:check`, `lint`, `check:size`, `check:security`, client & server `node:test`, and `build`) before opening or merging a pull request.
-- **Doc Sync Rule:** Whenever folder structure, scripts, or routes change, update `README.md` in the same PR.
+- **Branch & PR Flow:** Never push directly to `main`. Use one focused branch and pull request per task. Keep commits small and single-purpose (**formatting goes in its own separate commit**; each feature/fix commit covers one clear area).
+- **CI Gate (Client, Server & Scripts):** Always run `npm run ci` (`format:check`, `lint`, `check:size`, `check:security`, client & server `node:test`, and `build`) covering `client/`, `server/`, `scripts/`, and root config before pushing or merging.
+- **Doc & Markdown Sync:** Keep Markdown copies of finalized requirements under `docs/requirements/` (scrubbed of old unconfirmed contact placeholders) and update `README.md` in the same PR when structure or routes change.
 - **Correction → Permanent Rule:** Whenever the same review correction or bug pattern happens twice, add a permanent rule here in `AGENTS.md` so it cannot recur.
