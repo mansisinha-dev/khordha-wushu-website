@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+const WARN_LINES = 350;
 const MAX_LINES = 400;
 const EXTENSIONS = new Set([".js", ".jsx", ".css"]);
 const TARGET_DIRS = ["client/src", "server/src"];
@@ -18,6 +19,7 @@ function walk(dir, results = []) {
   return results;
 }
 
+const warnings = [];
 const violations = [];
 let checkedCount = 0;
 
@@ -28,8 +30,16 @@ for (const dir of TARGET_DIRS) {
     const lineCount = content.length === 0 ? 0 : content.split(/\r?\n/).length;
     if (lineCount > MAX_LINES) {
       violations.push({ filePath, lineCount });
+    } else if (lineCount > WARN_LINES) {
+      warnings.push({ filePath, lineCount });
     }
   }
+}
+
+for (const w of warnings) {
+  console.warn(
+    `Warning: ${w.filePath} is ${w.lineCount} lines (approaching ${MAX_LINES}-line limit; split above ${WARN_LINES}).`,
+  );
 }
 
 if (violations.length > 0) {
