@@ -1,21 +1,28 @@
+import { usePageContent } from "../../hooks/usePageContent";
 import EmptyState from "./EmptyState";
 import PageHero from "./PageHero";
+import SectionBackground from "./SectionBackground";
 
 export default function NotFoundPage({ onNavigate }) {
+  const { data: content } = usePageContent("notFound");
+  const hero = content?.hero;
+  const empty = content?.empty;
+
   return (
     <>
       <PageHero
-        crumb="Not Found"
-        title="Page Not Found"
-        subtitle="The page you requested does not exist or may have moved."
+        crumb={hero?.crumb}
+        title={hero?.title}
+        subtitle={hero?.subtitle}
+        bgImage={hero?.bgImage}
         onNavigate={onNavigate}
       />
-      <section className="section">
-        <div className="container text-center">
+      <SectionBackground>
+        <div className="text-center">
           <EmptyState
             icon="🧭"
-            title="Route Not Found (404)"
-            message="Use the navigation bar or return to the Khurda District Wushu home page."
+            title={empty?.title || ""}
+            message={empty?.message || ""}
           />
           <div className="mt-lg">
             <button
@@ -23,11 +30,11 @@ export default function NotFoundPage({ onNavigate }) {
               className="btn btn--primary"
               onClick={() => onNavigate("/")}
             >
-              Return to Home →
+              {empty?.ctaLabel || "Home"}
             </button>
           </div>
         </div>
-      </section>
+      </SectionBackground>
     </>
   );
 }

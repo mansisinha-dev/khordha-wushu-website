@@ -18,8 +18,8 @@ export function AnnouncementModal({ id, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow={ann?.badge || "Notice"}
-      title={ann?.docTitle || "Announcement"}
+      eyebrow={ann?.badge || ""}
+      title={ann?.docTitle || ""}
       onClose={onClose}
     >
       {loading || error || !ann ? (
@@ -46,8 +46,10 @@ export function NewsModal({ id, onClose }) {
   return (
     <Modal
       isOpen
-      eyebrow={item?.isRecent ? "Most Recent News" : "District News"}
-      title={item?.title || "District News"}
+      eyebrow={
+        item ? (item.isRecent ? "Most Recent News" : "District News") : ""
+      }
+      title={item?.title || ""}
       onClose={onClose}
     >
       {loading || error || !item ? (
@@ -74,16 +76,13 @@ export function EventCircularModal({ id, mode, onClose }) {
   const ev = events.find((e) => e.id === id) || events[0];
   const eyebrow =
     mode === "circular"
-      ? "Official Circular Document"
+      ? ev?.sample
+        ? "Sample Circular Document"
+        : "Event Circular Document"
       : "Event & Sub-Events Schedule";
 
   return (
-    <Modal
-      isOpen
-      eyebrow={eyebrow}
-      title={ev?.title || "Event Details"}
-      onClose={onClose}
-    >
+    <Modal isOpen eyebrow={eyebrow} title={ev?.title || ""} onClose={onClose}>
       {loading || error || !ev ? (
         <AsyncState loading={loading} error={error} onRetry={retry} />
       ) : (

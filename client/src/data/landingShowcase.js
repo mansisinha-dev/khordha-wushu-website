@@ -240,7 +240,7 @@ export const DOJOS = [
     visible: true,
     displayOrder: 1,
     sample: true,
-    name: "WAO State Training HQ — Pumas Sports Complex",
+    name: "WAO State Training Centre — Pumas Sports Complex (Sample Entry)",
     area: "Bhubaneswar (Unit 6 · Ganga Nagar)",
     coach: "Coach details to be confirmed by association",
     timings: "Timings to be confirmed by association",

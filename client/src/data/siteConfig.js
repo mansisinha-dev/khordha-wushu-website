@@ -7,6 +7,25 @@ export const SITE_SETTINGS = {
     "Public information portal for Khurda District Wushu Association, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).",
   logo: "/assets/khurda-logo.webp",
   heroImage: "/assets/hero-wushu.webp",
+  seo: {
+    baseTitle: "Khurda District Wushu Association",
+    homeTitle: "Khurda District Wushu Association — Odisha",
+    description:
+      "Public information portal of Khurda District Wushu Association (Odisha). Explore dojos, Taolu & Sanda events, camps, news, gallery, achievements, and recognitions.",
+    pageTitles: {
+      "/": "Home",
+      "/about": "About Us",
+      "/news": "News & Announcements",
+      "/events": "Events & Calendar",
+      "/gallery": "Gallery & Videos",
+      "/achievements": "Achievements",
+      "/dojos": "Explore Dojos",
+      "/members": "Association Members",
+      "/recognitions": "Affiliations & Recognitions",
+      "/faqs": "FAQs",
+      "/contact": "Contact Us",
+    },
+  },
   partnerStripPosition: "top",
   newsLimit: "all",
   hideInternational: false,
@@ -21,11 +40,12 @@ export const SITE_SETTINGS = {
   },
   footer: {
     brandTitle: "KHURDA DISTRICT WUSHU ASSOCIATION",
-    brandSub: "Affiliated to WAO & WAI · State HQ Hub",
+    brandSub: "WAO & WAI Affiliated District Unit",
     summary:
       "Promoting disciplined Taolu & Sanda Wushu across Bhubaneswar, Khordha Town, Jatni, and Balugaon.",
-    rightNote: "Affiliated to WAO & WAI · Public Portal",
+    rightNote: "Public Information Portal",
   },
+  // WAO contact details sourced from https://wushuodisha.com/contact-wao (checked 13 Dec 2026), pending district confirmation.
   contactInfo: {
     stateTrainingHq:
       "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
@@ -114,7 +134,7 @@ export const NAV_MORE = [
   },
   {
     id: "nav-recognitions",
-    label: "Official Recognitions",
+    label: "Affiliations & Recognitions",
     route: "/recognitions",
     visible: true,
     displayOrder: 2,
@@ -201,9 +221,9 @@ export const GOVERNANCE_CARDS = [
     visible: true,
     displayOrder: 2,
     eyebrow: "Affiliations",
-    title: "Official Recognitions",
+    title: "Affiliations & Recognitions",
     description:
-      "View confirmed WAO and WAI affiliation details for Khurda District.",
+      "View WAO and WAI governing body links listed for Khurda District (pending confirmation).",
     ctaLabel: "View Affiliations →",
     route: "/recognitions",
     primary: false,
@@ -213,7 +233,7 @@ export const GOVERNANCE_CARDS = [
     visible: true,
     displayOrder: 3,
     eyebrow: "Questions & Dojos",
-    title: "FAQs & Contact HQ",
+    title: "FAQs & Contact Desk",
     description:
       "Get your dojo featured, view maps, or ask any Wushu question.",
     ctaLabel: "Contact Us →",

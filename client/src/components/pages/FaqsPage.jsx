@@ -1,12 +1,20 @@
 import { useState } from "react";
 import { getFaqs } from "../../services/faqService";
-import { submitFaqQuestion } from "../../services/enquiryService";
+import {
+  PREVIEW_NOTICE,
+  submitFaqQuestion,
+} from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import PageHero from "../common/PageHero";
+import SectionBackground from "../common/SectionBackground";
 
 export default function FaqsPage({ onNavigate }) {
   const { data: faqs, loading, error, retry } = useAsyncData(getFaqs, []);
+  const { data: content } = usePageContent("faqs");
+  const hero = content?.hero;
+  const sections = content?.sections || {};
   const [openIdx, setOpenIdx] = useState(0);
   const [question, setQuestion] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
@@ -22,56 +30,58 @@ export default function FaqsPage({ onNavigate }) {
   return (
     <>
       <PageHero
-        crumb="FAQs"
-        title="Frequently Asked Questions"
-        subtitle="Quick answers for parents, students, and coaches—plus an option to submit any other question."
-        bgImage="/assets/athlete-emerald.webp"
+        crumb={hero?.crumb}
+        title={hero?.title}
+        subtitle={hero?.subtitle}
+        bgImage={hero?.bgImage}
         onNavigate={onNavigate}
       />
 
-      <section
-        className="section section--bg"
-        style={{ backgroundImage: "url('/assets/hero-wushu.webp')" }}
-      >
-        <div className="container">
-          {loading || error ? (
-            <AsyncState loading={loading} error={error} onRetry={retry} />
-          ) : (
-            <div className="faq-list">
-              {faqs.map((faq, idx) => {
-                const isOpen = openIdx === idx;
-                return (
-                  <div
-                    key={faq.id}
-                    className={`faq-item${isOpen ? " is-open" : ""}`}
+      <SectionBackground bgImage={sections.list?.bgImage}>
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : (
+          <div className="faq-list">
+            {faqs.map((faq, idx) => {
+              const isOpen = openIdx === idx;
+              return (
+                <div
+                  key={faq.id}
+                  className={`faq-item${isOpen ? " is-open" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="faq-q"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIdx(isOpen ? -1 : idx)}
                   >
-                    <button
-                      type="button"
-                      className="faq-q"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenIdx(isOpen ? -1 : idx)}
-                    >
-                      <span>{faq.q}</span>
-                      <span>{isOpen ? "−" : "+"}</span>
-                    </button>
-                    {isOpen && <div className="faq-a">{faq.a}</div>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                    <span>{faq.q}</span>
+                    <span>{isOpen ? "−" : "+"}</span>
+                  </button>
+                  {isOpen && <div className="faq-a">{faq.a}</div>}
+                </div>
+              );
+            })}
+          </div>
+        )}
 
-          <div className="panel panel--faq-submit">
-            <span className="eyebrow">Any Other Question?</span>
-            <h3 className="mb-xs">
-              Didn&apos;t find what you were looking for?
-            </h3>
-            <p className="text-sm text-muted mb-md">
-              Type your question below and our Khurda HQ desk will respond or
-              add it to our district FAQ.
-            </p>
-            <form className="form-stack" onSubmit={handleSubmit}>
+        <div className="panel panel--faq-submit">
+          {sections.ask?.eyebrow && (
+            <span className="eyebrow">{sections.ask.eyebrow}</span>
+          )}
+          {sections.ask?.title && (
+            <h3 className="mb-xs">{sections.ask.title}</h3>
+          )}
+          <p className="form-status-note mb-md" role="note">
+            {PREVIEW_NOTICE}
+          </p>
+          <form className="form-stack" onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="faqQuestion" className="form-label">
+                Your Question
+              </label>
               <input
+                id="faqQuestion"
                 type="text"
                 className="input"
                 required
@@ -80,26 +90,26 @@ export default function FaqsPage({ onNavigate }) {
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
               />
-              <div className="flex-row--md">
-                <button type="submit" className="btn btn--primary btn--sm">
-                  Submit Question (Preview)
-                </button>
-                <a
-                  href="#/contact"
-                  className="btn btn--outline btn--sm"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate("/contact");
-                  }}
-                >
-                  Go to Full Contact Page
-                </a>
-              </div>
-              {statusMsg && <p className="form-status-note">{statusMsg}</p>}
-            </form>
-          </div>
+            </div>
+            <div className="flex-row--md">
+              <button type="submit" className="btn btn--primary btn--sm">
+                Submit Question (Preview)
+              </button>
+              <a
+                href="#/contact"
+                className="btn btn--outline btn--sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate("/contact");
+                }}
+              >
+                Go to Full Contact Page
+              </a>
+            </div>
+            {statusMsg && <p className="form-status-note">{statusMsg}</p>}
+          </form>
         </div>
-      </section>
+      </SectionBackground>
     </>
   );
 }

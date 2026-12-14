@@ -5,7 +5,7 @@ import SiteImage from "../common/SiteImage";
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer({ onNavigate }) {
-  const { data: settings } = useAsyncData(getSiteSettings);
+  const { data: settings, error, retry } = useAsyncData(getSiteSettings);
   const year = CURRENT_YEAR;
   const footer = settings?.footer || {};
 
@@ -32,11 +32,9 @@ export default function Footer({ onNavigate }) {
               )}
               <div className="brand__text">
                 <span className="brand__title footer__brand-title">
-                  {footer.brandTitle || "KHURDA DISTRICT WUSHU ASSOCIATION"}
+                  {footer.brandTitle || ""}
                 </span>
-                <span className="brand__sub">
-                  {footer.brandSub || "Affiliated to WAO & WAI · State HQ Hub"}
-                </span>
+                <span className="brand__sub">{footer.brandSub || ""}</span>
               </div>
             </div>
             <p className="footer__desc">{footer.summary || ""}</p>
@@ -45,6 +43,7 @@ export default function Footer({ onNavigate }) {
           <div>
             <h3 className="footer__heading">Quick Navigation</h3>
             <div className="footer__links">
+              <a {...linkProps("/")}>Home</a>
               <a {...linkProps("/about")}>
                 About Association &amp; Core Values
               </a>
@@ -59,7 +58,7 @@ export default function Footer({ onNavigate }) {
             <div className="footer__links">
               <a {...linkProps("/members")}>Members Hierarchy</a>
               <a {...linkProps("/recognitions")}>
-                Official Recognitions &amp; Docs
+                Affiliations &amp; Recognitions
               </a>
               <a {...linkProps("/faqs")}>FAQs &amp; Ask a Question</a>
               <a {...linkProps("/contact")}>
@@ -69,15 +68,27 @@ export default function Footer({ onNavigate }) {
           </div>
         </div>
 
+        {error && (
+          <div className="footer__bottom" role="status">
+            <span>Portal summary details unavailable right now.</span>
+            <button
+              type="button"
+              className="btn btn--sm btn--outline"
+              onClick={retry}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         <div className="footer__bottom">
           <span>
-            © {year}{" "}
-            {settings?.districtName || "Khurda District Wushu Association"} ·{" "}
-            {settings?.contactInfo?.footerLocation || ""}
+            © {year} {settings?.districtName || ""}
+            {settings?.contactInfo?.footerLocation
+              ? ` · ${settings.contactInfo.footerLocation}`
+              : ""}
           </span>
-          <span>
-            {footer.rightNote || "Affiliated to WAO & WAI · Public Portal"}
-          </span>
+          <span>{footer.rightNote || ""}</span>
         </div>
       </div>
     </footer>

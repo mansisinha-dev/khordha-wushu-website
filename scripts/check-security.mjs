@@ -39,7 +39,11 @@ for (const dir of TARGET_DIRS) {
     const isServiceOrData =
       normalized.startsWith("client/src/services/") ||
       normalized.startsWith("client/src/data/");
-    if (isClientSrc && !isServiceOrData && /from\s+["'][^"']*\/data\//.test(text)) {
+    if (
+      isClientSrc &&
+      !isServiceOrData &&
+      /from\s+["'][^"']*\/data\//.test(text)
+    ) {
       issues.push(
         `${filePath}: imports from data/ directly (only client/src/services/ may import data/)`,
       );

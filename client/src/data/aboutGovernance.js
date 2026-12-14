@@ -1,6 +1,6 @@
 export const ABOUT_STORY = {
   eyebrow: "Our Story",
-  heading: "Leading Odisha's Wushu Movement From Khurda HQ",
+  heading: "Khurda District Wushu Training & Programs",
   image: "/assets/taolu-action.webp",
   imageAlt: "Khurda Wushu Training Session",
   statsTitle: "Athletes Number Track",
@@ -63,7 +63,7 @@ export const TESTIMONIALS = [
     name: "Parent Name (Sample)",
     role: "Parent · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with verified feedback from a student's parent.",
+      "Sample content, to be replaced by the association with confirmed feedback from a student's parent.",
   },
   {
     id: "test-2",
@@ -73,7 +73,7 @@ export const TESTIMONIALS = [
     name: "Athlete Name (Sample)",
     role: "Wushu Athlete · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with a verified athlete quote.",
+      "Sample content, to be replaced by the association with a confirmed athlete quote.",
   },
   {
     id: "test-3",
@@ -83,7 +83,7 @@ export const TESTIMONIALS = [
     name: "Coach Name (Sample)",
     role: "Affiliated Coach · Khurda District",
     quote:
-      "Sample content, to be replaced by the association with a verified coach statement.",
+      "Sample content, to be replaced by the association with a confirmed coach statement.",
   },
 ];
 
@@ -193,18 +193,18 @@ export const RECOGNITIONS = [
     visible: true,
     displayOrder: 1,
     body: "Wushu Association of Orissa (WAO)",
-    status: "Confirmed State Governing Body",
+    status: "Listed on wushuodisha.com (Pending District Confirmation)",
     summary:
-      "Khurda District Wushu Association operates as an affiliated district unit under the Wushu Association of Orissa (wushuodisha.com). Official certificate scans will be uploaded once provided by the association.",
+      "Public state directory reference via Wushu Association of Orissa (wushuodisha.com). District affiliation documentation will be published once confirmed and provided by the association.",
   },
   {
     id: "rec-2",
     visible: true,
     displayOrder: 2,
     body: "Wushu Association of India (WAI)",
-    status: "Confirmed National Federation Link",
+    status: "National Link Pending Association Confirmation",
     summary:
-      "State affiliation through WAO aligns Khurda competitions and technical rules with the Wushu Association of India. Official supporting documents will be published upon association upload.",
+      "National Wushu governance framework through WAI (affiliated via state body per wushuodisha.com). Supporting district registration papers will be published once confirmed.",
   },
 ];
 

@@ -10,7 +10,7 @@ export default function Navbar({
   onShare,
   onNavigate,
 }) {
-  const { data: navData } = useAsyncData(getNavigation);
+  const { data: navData, error } = useAsyncData(getNavigation);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
@@ -69,12 +69,8 @@ export default function Navbar({
             />
           )}
           <span className="brand__text">
-            <span className="brand__title">
-              {settings?.shortName || "KHURDA DISTRICT WUSHU"}
-            </span>
-            <span className="brand__sub">
-              {settings?.hqBadge || "Affiliated to WAO & WAI"}
-            </span>
+            <span className="brand__title">{settings?.shortName || ""}</span>
+            <span className="brand__sub">{settings?.hqBadge || ""}</span>
           </span>
         </a>
 
@@ -82,6 +78,24 @@ export default function Navbar({
           className={`nav-links${mobileOpen ? " is-open" : ""}`}
           aria-label="Primary Navigation"
         >
+          {error && primaryLinks.length === 0 && (
+            <>
+              <a
+                href="#/"
+                className={`nav-link${activeRoute === "/" ? " is-active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLinkClick("/");
+                }}
+              >
+                Home
+              </a>
+              <span className="text-xs text-muted">
+                Menu unavailable right now
+              </span>
+            </>
+          )}
+
           {primaryLinks.map((item) => (
             <a
               key={item.id || item.route}
@@ -96,42 +110,44 @@ export default function Navbar({
             </a>
           ))}
 
-          <div
-            ref={moreRef}
-            className={`nav-dropdown${moreOpen ? " is-open" : ""}`}
-          >
-            <button
-              ref={moreButtonRef}
-              type="button"
-              className={`nav-link${
-                moreLinks.some((m) => m.route === activeRoute)
-                  ? " is-active"
-                  : ""
-              }`}
-              aria-expanded={moreOpen}
-              onClick={(e) => {
-                e.stopPropagation();
-                setMoreOpen((prev) => !prev);
-              }}
+          {moreLinks.length > 0 && (
+            <div
+              ref={moreRef}
+              className={`nav-dropdown${moreOpen ? " is-open" : ""}`}
             >
-              More ▾
-            </button>
-            <div className="nav-dropdown__menu">
-              {moreLinks.map((item) => (
-                <a
-                  key={item.id || item.route}
-                  href={`#${item.route}`}
-                  className={activeRoute === item.route ? "is-active" : ""}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleLinkClick(item.route);
-                  }}
-                >
-                  {item.label}
-                </a>
-              ))}
+              <button
+                ref={moreButtonRef}
+                type="button"
+                className={`nav-link${
+                  moreLinks.some((m) => m.route === activeRoute)
+                    ? " is-active"
+                    : ""
+                }`}
+                aria-expanded={moreOpen}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMoreOpen((prev) => !prev);
+                }}
+              >
+                More ▾
+              </button>
+              <div className="nav-dropdown__menu">
+                {moreLinks.map((item) => (
+                  <a
+                    key={item.id || item.route}
+                    href={`#${item.route}`}
+                    className={activeRoute === item.route ? "is-active" : ""}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleLinkClick(item.route);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <a
             href="#/contact"

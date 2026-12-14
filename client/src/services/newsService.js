@@ -1,6 +1,6 @@
-import { ANNOUNCEMENTS, NEWS_ITEMS } from "../data/landingNewsEvents";
-import { formatIsoDate } from "../utils/dates";
-import { prepareList } from "./serviceUtils";
+import { ANNOUNCEMENTS, NEWS_ITEMS } from "../data/landingNewsEvents.js";
+import { formatIsoDate } from "../utils/dates.js";
+import { cachedService, prepareList } from "./serviceUtils.js";
 
 function byNewestDate(a, b) {
   return (b.publishedOn || "").localeCompare(a.publishedOn || "");
@@ -14,11 +14,15 @@ function enrichDatedItem(item) {
 }
 
 export async function getAnnouncements() {
-  return prepareList(ANNOUNCEMENTS).sort(byNewestDate).map(enrichDatedItem);
+  return cachedService("announcements", () =>
+    prepareList(ANNOUNCEMENTS).sort(byNewestDate).map(enrichDatedItem),
+  );
 }
 
 export async function getNewsItems() {
-  return prepareList(NEWS_ITEMS).sort(byNewestDate).map(enrichDatedItem);
+  return cachedService("newsItems", () =>
+    prepareList(NEWS_ITEMS).sort(byNewestDate).map(enrichDatedItem),
+  );
 }
 
 export async function getNewsFeed() {

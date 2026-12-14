@@ -1,0 +1,230 @@
+.card--news {
+  border-left: 4px solid var(--accent);
+}
+
+.card--news .card__media {
+  margin: 0.8rem 0.8rem 0;
+  border-radius: 14px;
+}
+
+.card--news .card__foot {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.card--news .news-link {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.card--news:hover {
+  border-color: var(--accent);
+  box-shadow: 0 14px 32px rgba(185, 28, 28, 0.16);
+}
+
+.card--event {
+  border-top: 3px solid var(--gold-bright);
+  overflow: visible;
+}
+
+.card--event .card__media {
+  border-radius: calc(var(--r-card) - 2px) calc(var(--r-card) - 2px) 0 0;
+}
+
+.event-info-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.card--event .card__foot {
+  position: relative;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 2px dashed var(--border-strong);
+}
+
+.card--event .card__foot::before,
+.card--event .card__foot::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.card--event .card__foot::before {
+  left: -27px;
+}
+
+.card--event .card__foot::after {
+  right: -27px;
+}
+
+.card--gallery {
+  background: var(--dark-card-bg);
+  color: var(--footer-text);
+  border: 1px solid rgba(234, 179, 8, 0.38);
+  box-shadow:
+    0 7px 0 -2px var(--surface),
+    0 7px 0 -1px rgba(212, 175, 55, 0.55),
+    0 16px 32px rgba(0, 0, 0, 0.22);
+}
+
+.card--gallery .card__media {
+  aspect-ratio: 16 / 10;
+}
+
+.card--gallery .card__body {
+  text-align: center;
+  align-items: center;
+  background: linear-gradient(
+    180deg,
+    var(--dark-card-grad-top),
+    var(--dark-card-grad-bot)
+  );
+}
+
+.card--gallery h3 {
+  color: var(--white);
+}
+
+.card--gallery .card__desc {
+  color: var(--slate-muted);
+}
+
+.card--gallery .btn--outline {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(250, 204, 21, 0.45);
+  color: var(--gold-light);
+}
+
+.card--gallery .btn--outline:hover {
+  background: rgba(250, 204, 21, 0.2);
+}
+
+.gallery-play-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.gallery-play-center span {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(185, 28, 28, 0.92);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.card--gallery:hover {
+  border-color: var(--gold-bright);
+  transform: translateY(-5px);
+}
+
+.dojo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dojo-row {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 0.85rem;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.22s var(--ease),
+    border-color 0.22s;
+}
+
+.dojo-row:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.dojo-row__img {
+  width: 150px;
+  height: 98px;
+  border-radius: var(--r-box);
+  object-fit: cover;
+}
+
+.dojo-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.dojo-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.dojo-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.map-card {
+  position: relative;
+  margin-top: 0.85rem;
+  border-radius: var(--r-box);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.map-card__bar {
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .dojo-row {
+    grid-template-columns: 1fr;
+  }
+  .dojo-row__img {
+    width: 100%;
+    height: 165px;
+  }
+}

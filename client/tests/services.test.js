@@ -1,0 +1,111 @@
+import { beforeEach, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  cachedService,
+  clearServiceCache,
+  prepareList,
+} from "../src/services/serviceUtils.js";
+import {
+  getPageContent,
+  getSiteSettings,
+} from "../src/services/siteService.js";
+import { getEvents } from "../src/services/eventsService.js";
+import { getNewsItems } from "../src/services/newsService.js";
+import { getDojos } from "../src/services/dojosService.js";
+
+describe("services layer", () => {
+  beforeEach(() => {
+    clearServiceCache();
+  });
+
+  it("filters hidden items, sorts by displayOrder, and does not mutate source arrays", () => {
+    const source = [
+      { id: "b", displayOrder: 2, visible: true },
+      { id: "hidden", displayOrder: 0, visible: false },
+      { id: "a", displayOrder: 1, visible: true },
+    ];
+    const result = prepareList(source);
+    assert.deepEqual(
+      result.map((x) => x.id),
+      ["a", "b"],
+    );
+    result[0].id = "mutated";
+    assert.equal(source[2].id, "a");
+  });
+
+  it("caches repeated requests and resets cleanly on clearServiceCache", async () => {
+    let calls = 0;
+    const loader = () => {
+      calls += 1;
+      return { count: calls, nested: { value: "initial" } };
+    };
+
+    const [first, second] = await Promise.all([
+      cachedService("test:key", loader),
+      cachedService("test:key", loader),
+    ]);
+    assert.equal(calls, 1);
+    assert.equal(first.count, 1);
+    assert.equal(second.count, 1);
+
+    first.nested.value = "changed";
+    const third = await cachedService("test:key", loader);
+    assert.equal(calls, 1);
+    assert.equal(third.nested.value, "initial");
+
+    clearServiceCache();
+    const fourth = await cachedService("test:key", loader);
+    assert.equal(calls, 2);
+    assert.equal(fourth.count, 2);
+  });
+
+  it("drops failed cache entries so retries run again", async () => {
+    let calls = 0;
+    const flakyLoader = () => {
+      calls += 1;
+      if (calls === 1) throw new Error("Network error");
+      return { ok: true };
+    };
+
+    await assert.rejects(
+      () => cachedService("test:flaky", flakyLoader),
+      /Network error/,
+    );
+    const recovered = await cachedService("test:flaky", flakyLoader);
+    assert.deepEqual(recovered, { ok: true });
+    assert.equal(calls, 2);
+  });
+
+  it("returns independent defensive copies from domain services", async () => {
+    const settingsA = await getSiteSettings();
+    const originalName = settingsA.districtName;
+    settingsA.districtName = "Tampered Name";
+
+    const settingsB = await getSiteSettings();
+    assert.equal(settingsB.districtName, originalName);
+
+    const dojosA = await getDojos();
+    const firstDojoName = dojosA[0].name;
+    dojosA[0].name = "Tampered Dojo";
+    const dojosB = await getDojos();
+    assert.equal(dojosB[0].name, firstDojoName);
+
+    const aboutContent = await getPageContent("about");
+    assert.ok(aboutContent?.hero?.title);
+  });
+
+  it("orders news newest-first and computes event status and displayDate", async () => {
+    const news = await getNewsItems();
+    for (let i = 1; i < news.length; i += 1) {
+      assert.ok(news[i - 1].publishedOn >= news[i].publishedOn);
+      assert.ok(news[i].displayDate.length > 0);
+    }
+
+    const events = await getEvents();
+    assert.ok(events.length > 0);
+    for (const ev of events) {
+      assert.ok(["upcoming", "ongoing", "completed"].includes(ev.status));
+      assert.ok(ev.displayDate.length > 0);
+    }
+  });
+});
