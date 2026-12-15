@@ -1,13 +1,6 @@
 import { getImageUrl } from "../../services/mediaService";
 
-export default function PageHero({
-  id,
-  crumb,
-  title,
-  subtitle,
-  bgImage,
-  onNavigate,
-}) {
+export default function PageHero({ id, title, subtitle, bgImage }) {
   return (
     <section
       id={id}
@@ -20,23 +13,6 @@ export default function PageHero({
     >
       <div className="container">
         <div className="page-hero__inner fade-in">
-          <div className="breadcrumb">
-            <a
-              href="#/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/");
-              }}
-            >
-              Home
-            </a>
-            {crumb && (
-              <>
-                <span>/</span>
-                <span>{crumb}</span>
-              </>
-            )}
-          </div>
           {title && <h1>{title}</h1>}
           {subtitle && <p>{subtitle}</p>}
         </div>

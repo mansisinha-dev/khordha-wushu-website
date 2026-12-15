@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getNavigation } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import SiteImage from "../common/SiteImage";
+import Icon from "../common/Icon";
 
 export default function Navbar({
   activeRoute,
@@ -169,7 +170,7 @@ export default function Navbar({
             aria-label="Toggle Light or Dark Mode"
             onClick={onToggleTheme}
           >
-            {theme === "dark" ? "☀️" : "🌙"}
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />
           </button>
           <button
             type="button"
@@ -178,7 +179,7 @@ export default function Navbar({
             aria-label="Share Website"
             onClick={onShare}
           >
-            🔗
+            <Icon name="link" size={16} />
           </button>
           <button
             type="button"
@@ -187,7 +188,7 @@ export default function Navbar({
             aria-label="Open Navigation Menu"
             onClick={() => setMobileOpen((prev) => !prev)}
           >
-            ☰
+            <Icon name={mobileOpen ? "close" : "menu"} size={18} />
           </button>
         </div>
       </div>

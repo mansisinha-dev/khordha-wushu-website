@@ -5,6 +5,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 
@@ -135,12 +136,19 @@ export default function ContactPage({ onNavigate }) {
                   type="tel"
                   className="input"
                   required
-                  maxLength={16}
-                  pattern="^(\+[1-9][0-9]{0,2}[\s-]?)?([0-9][\s-]?){9}[0-9]$"
-                  title="Enter 10 digits or a country code (+91) followed by 10 digits"
-                  placeholder="10 digits or +91 followed by 10 digits"
+                  minLength={10}
+                  maxLength={phone.trim().startsWith("+") ? 14 : 10}
+                  pattern="^(\+[1-9][0-9]{0,2}[\s-]?)?[0-9]{10}$"
+                  title="Enter exact 10 digits, or +country code (e.g. +91) followed by 10 digits"
+                  placeholder="10 digits or +91 10 digits"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    const cleaned = e.target.value.replace(/[^\d+\s-]/g, "");
+                    const digits = cleaned.replace(/\D/g, "");
+                    if (!cleaned.startsWith("+") && digits.length > 10) return;
+                    if (cleaned.startsWith("+") && digits.length > 13) return;
+                    setPhone(cleaned);
+                  }}
                 />
               </div>
 
@@ -182,29 +190,39 @@ export default function ContactPage({ onNavigate }) {
                     <>
                       <div>
                         <strong>
-                          📍 WAO State Training Centre (per wushuodisha.com):
+                          <Icon name="mapPin" size={14} /> WAO State Training
+                          Centre (per wushuodisha.com):
                         </strong>{" "}
                         {info.stateTrainingHq}
                       </div>
                       <div>
-                        <strong>🏛️ WAO State Office:</strong> {info.stateOffice}
+                        <strong>
+                          <Icon name="building" size={14} /> WAO State Office:
+                        </strong>{" "}
+                        {info.stateOffice}
                       </div>
                       <div>
-                        <strong>📮 Correspondence Office:</strong>{" "}
+                        <strong>
+                          <Icon name="mail" size={14} /> Correspondence Office:
+                        </strong>{" "}
                         {info.correspondence}
                       </div>
                     </>
                   )}
                   {opts.phone && info.statePhones?.length > 0 && (
                     <div>
-                      <strong>📞 WAO State Phone:</strong>{" "}
+                      <strong>
+                        <Icon name="phone" size={14} /> WAO State Phone:
+                      </strong>{" "}
                       {info.statePhones.join(", ")}
                     </div>
                   )}
                   {opts.email && info.email && (
                     <div className="flex-between">
                       <div>
-                        <strong>✉️ WAO Email:</strong>{" "}
+                        <strong>
+                          <Icon name="mail" size={14} /> WAO Email:
+                        </strong>{" "}
                         <a
                           href={safeUrl(`mailto:${info.email}`)}
                           className="news-link"

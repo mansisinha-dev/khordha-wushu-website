@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -278,7 +279,7 @@ export default function AchievementsPage({
               </div>
             ) : (
               <EmptyState
-                icon="🏅"
+                icon={<Icon name="award" size={28} />}
                 title="No Achievements Found"
                 message="No records match this level, age group, discipline, or search filter."
               />

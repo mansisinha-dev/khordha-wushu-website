@@ -9,36 +9,42 @@ export default function SectionDots({ activeRoute, sections }) {
   useEffect(() => {
     if (sections.length < 2) return undefined;
 
-    let observer = null;
-    const attach = () => {
-      observer?.disconnect();
-      const elements = sections
-        .map((s) => document.getElementById(s.id))
-        .filter(Boolean);
-      if (!elements.length) return;
+    const updateActive = () => {
+      if (window.scrollY < 40) {
+        setActiveId(sections[0].id);
+        return;
+      }
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        setActiveId(sections[sections.length - 1].id);
+        return;
+      }
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              setActiveId(entry.target.id);
-            }
-          }
-        },
-        { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 },
-      );
-      elements.forEach((el) => observer.observe(el));
+      let picked = sections[0].id;
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          picked = sec.id;
+        }
+      }
+      setActiveId(picked);
     };
 
-    attach();
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+
     const mainEl = document.getElementById("main");
-    const mutationObserver = mainEl ? new MutationObserver(attach) : null;
+    const mutationObserver = mainEl ? new MutationObserver(updateActive) : null;
     if (mainEl && mutationObserver) {
       mutationObserver.observe(mainEl, { childList: true, subtree: true });
     }
 
     return () => {
-      observer?.disconnect();
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
       mutationObserver?.disconnect();
     };
   }, [activeRoute, sections]);

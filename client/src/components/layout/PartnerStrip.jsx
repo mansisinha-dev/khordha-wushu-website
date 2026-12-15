@@ -3,6 +3,7 @@ import { getPartners } from "../../services/siteService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import SiteImage from "../common/SiteImage";
+import Icon from "../common/Icon";
 
 export default function PartnerStrip({ isHome }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -52,7 +53,8 @@ export default function PartnerStrip({ isHome }) {
             className="partner-toggle-btn"
             onClick={() => setCollapsed((prev) => !prev)}
           >
-            {isCollapsed ? "👁 Show Partners Strip" : "✕ Hide White Strip"}
+            <Icon name={isCollapsed ? "eye" : "close"} size={14} />{" "}
+            {isCollapsed ? "Show Partners Strip" : "Hide White Strip"}
           </button>
         )}
       </div>

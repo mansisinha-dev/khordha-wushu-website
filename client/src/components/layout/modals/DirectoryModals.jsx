@@ -8,6 +8,7 @@ import { safeUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
 import SiteImage from "../../common/SiteImage";
+import Icon from "../../common/Icon";
 import Modal from "../Modal";
 
 export function DojoModal({ id, onClose, onNavigate }) {
@@ -57,7 +58,7 @@ export function DojoModal({ id, onClose, onNavigate }) {
                 rel="noopener noreferrer"
                 className="btn btn--primary btn--sm"
               >
-                📍 Open in Google Maps
+                <Icon name="mapPin" size={14} /> Open in Google Maps
               </a>
             ) : (
               <button
@@ -66,7 +67,7 @@ export function DojoModal({ id, onClose, onNavigate }) {
                 disabled
                 title="Google Maps link pending association confirmation"
               >
-                📍 Map Link Pending
+                <Icon name="mapPin" size={14} /> Map Link Pending
               </button>
             )}
             <button
@@ -113,7 +114,9 @@ export function MemberModal({ id, onClose }) {
                 <span className="pill pill--gold">Tenure: {m.tenure}</span>
                 <SampleBadge show={m.sample} />
               </div>
-              <div className="text-sm text-muted">📍 {m.location}</div>
+              <div className="text-sm text-muted">
+                <Icon name="mapPin" size={13} /> {m.location}
+              </div>
             </div>
           </div>
           <p className="mb-md lh-relaxed">{m.bio}</p>
@@ -138,7 +141,7 @@ export function ShareModal({ onClose }) {
 
   const copyShareUrl = () => {
     navigator.clipboard?.writeText(shareUrl);
-    setShareNote("✓ Link copied to clipboard!");
+    setShareNote("Link copied to clipboard!");
   };
   const nativeShare = async () => {
     if (navigator.share) {

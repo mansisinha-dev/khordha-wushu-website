@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -101,9 +102,15 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                   </div>
                   <h3>{dojo.name}</h3>
                   <div className="dojo-row__meta">
-                    <span>🥋 {dojo.coach}</span>
-                    <span>🕒 {dojo.timings}</span>
-                    <span>📍 {dojo.address}</span>
+                    <span>
+                      <Icon name="user" size={14} /> {dojo.coach}
+                    </span>
+                    <span>
+                      <Icon name="clock" size={14} /> {dojo.timings}
+                    </span>
+                    <span>
+                      <Icon name="mapPin" size={14} /> {dojo.address}
+                    </span>
                   </div>
                 </div>
                 <div className="dojo-row__actions">
@@ -139,7 +146,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
           </div>
         ) : (
           <EmptyState
-            icon="🥋"
+            icon={<Icon name="mapPin" size={28} />}
             title="No Dojos Match That Filter"
             message='Clear your search or select "All Locations in Khurda" to see all centres.'
           />

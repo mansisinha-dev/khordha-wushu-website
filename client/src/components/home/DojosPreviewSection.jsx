@@ -2,6 +2,7 @@ import { getDojos } from "../../services/dojosService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 import SectionHead from "../common/SectionHead";
@@ -40,9 +41,17 @@ export default function DojosPreviewSection({ onOpenDojo, onNavigate }) {
                 </div>
                 <h3>{dojo.name}</h3>
                 <div className="dojo-row__meta">
-                  <span>🥋 {dojo.coach}</span>
-                  <span>🕒 {dojo.timings}</span>
-                  {dojo.phone && <span>📞 {dojo.phone}</span>}
+                  <span>
+                    <Icon name="user" size={14} /> {dojo.coach}
+                  </span>
+                  <span>
+                    <Icon name="clock" size={14} /> {dojo.timings}
+                  </span>
+                  {dojo.phone && (
+                    <span>
+                      <Icon name="phone" size={14} /> {dojo.phone}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="dojo-row__actions">

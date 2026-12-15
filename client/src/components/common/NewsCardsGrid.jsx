@@ -1,4 +1,5 @@
 import EmptyState from "./EmptyState";
+import Icon from "./Icon";
 import SampleBadge from "./SampleBadge";
 import SiteImage from "./SiteImage";
 import { getGridClass } from "../../utils/gridClass";
@@ -7,7 +8,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
   if (!items.length) {
     return (
       <EmptyState
-        icon="📰"
+        icon={<Icon name="newspaper" size={28} />}
         title="No News Updates Available"
         message="Check back soon for Khurda District Wushu squad announcements, results, and dojo updates."
       />
@@ -19,12 +20,7 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
   return (
     <div className={getGridClass(items.length)}>
       {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={`card card--clickable card--news${horizontalClass}`}
-          onClick={() => onOpenNews(item.id)}
-        >
+        <article key={item.id} className={`card card--news${horizontalClass}`}>
           <div className="card__media">
             {item.isRecent && (
               <span className="pill pill--crimson card__badge-tl">Recent</span>
@@ -33,16 +29,24 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
           </div>
           <div className="card__body">
             <div className="card__meta">
-              <span>📅 {item.displayDate}</span>
+              <span>
+                <Icon name="calendar" size={14} /> {item.displayDate}
+              </span>
               <SampleBadge show={item.sample} />
             </div>
             <h3>{item.title}</h3>
             <p className="card__desc">{item.summary}</p>
             <div className="card__foot">
-              <span className="news-link">Read Story ↗</span>
+              <button
+                type="button"
+                className="btn btn--sm btn--outline"
+                onClick={() => onOpenNews(item.id)}
+              >
+                Read Story ↗
+              </button>
             </div>
           </div>
-        </button>
+        </article>
       ))}
     </div>
   );

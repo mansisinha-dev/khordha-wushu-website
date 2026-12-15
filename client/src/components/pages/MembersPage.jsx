@@ -2,17 +2,14 @@ import { getMembersHierarchy } from "../../services/membersService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 
 function MemberCard({ member, isTop = false, onSelect }) {
   return (
-    <button
-      type="button"
-      className={`member-node${isTop ? " member-node--top" : ""}`}
-      onClick={() => onSelect(member.id)}
-    >
+    <article className={`member-node${isTop ? " member-node--top" : ""}`}>
       <div className="member-node__top">
         <div className="member-avatar">{member.initials}</div>
         <div className="flex-end-wrap">
@@ -26,10 +23,18 @@ function MemberCard({ member, isTop = false, onSelect }) {
       </div>
       <p className="member-node__cred">{member.credentials}</p>
       <div className="member-node__foot">
-        <span>📍 {member.location}</span>
-        <span className="member-node__profile-link">Profile ↗</span>
+        <span>
+          <Icon name="mapPin" size={13} /> {member.location}
+        </span>
+        <button
+          type="button"
+          className="btn btn--sm btn--outline"
+          onClick={() => onSelect(member.id)}
+        >
+          Profile ↗
+        </button>
       </div>
-    </button>
+    </article>
   );
 }
 

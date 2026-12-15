@@ -26,7 +26,6 @@ export default function HeroSection({ onNavigate }) {
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (
           <>
-            <div className="home-hero__pill">★ {settings.hqBadge}</div>
             <h1>{settings.tagline}</h1>
             <p className="home-hero__desc">{settings.heroSummary}</p>
             <div className="home-hero__cta">

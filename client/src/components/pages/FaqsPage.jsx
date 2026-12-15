@@ -8,6 +8,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 
@@ -126,7 +127,7 @@ export default function FaqsPage({ onNavigate }) {
           </div>
         ) : (
           <EmptyState
-            icon="❓"
+            icon={<Icon name="helpCircle" size={28} />}
             title="No Matching Questions"
             message="Try another keyword or switch back to All Topics."
           />

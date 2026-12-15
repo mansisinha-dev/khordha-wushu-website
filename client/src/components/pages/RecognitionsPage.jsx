@@ -2,6 +2,7 @@ import { getRecognitions } from "../../services/recognitionsService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -56,7 +57,7 @@ export default function RecognitionsPage({ onOpenCertificate, onNavigate }) {
                       className="btn btn--sm btn--outline"
                       onClick={() => onOpenCertificate(rec.id)}
                     >
-                      📄{" "}
+                      <Icon name="fileText" size={14} />{" "}
                       {rec.sample
                         ? "Preview Sample Certificate"
                         : "View Certificate"}

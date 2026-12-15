@@ -1,6 +1,7 @@
 import { getNewsFeed } from "../../services/newsService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 
 export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
   const { data: feed, loading, error, retry } = useAsyncData(getNewsFeed);
@@ -77,7 +78,7 @@ export default function NewsTickerBanner({ onOpenAnnouncement, onOpenNews }) {
           <div className="container announce-bar__inner">
             <div className="announce-bar__left">
               <span className="announce-tag">
-                <span className="emoji-badge">📢</span> {primaryAnn.badge}
+                <Icon name="megaphone" size={14} /> {primaryAnn.badge}
               </span>
               <span>{primaryAnn.text}</span>
             </div>
