@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { buildPresetPermissions, ROLE_PRESETS } from "../../config/rolePresets";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
   createRole,
@@ -121,8 +122,21 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
   return (
     <div className="form-stack">
       <div className="panel">
-        <span className="eyebrow">Roles &amp; Permissions</span>
-        <h2 className="mb-xs">Roles Directory</h2>
+        <div className="flex-between mb-sm">
+          <div>
+            <span className="eyebrow">Roles &amp; Permissions</span>
+            <h2 className="mb-xs">Roles Directory</h2>
+          </div>
+          {can("admin.roles.create") && (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={resetForm}
+            >
+              <Icon name="plus" size={14} /> Add New Role
+            </button>
+          )}
+        </div>
         <p className="text-sm text-muted mb-md">
           Roles group three-part permissions (<code>page.section.action</code>)
           without changing code.
@@ -252,8 +266,24 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
 
             <div>
               <div className="flex-between mb-sm">
-                <div className="form-label mb-0">Permissions Matrix</div>
+                <div className="form-label mb-0">
+                  Permissions Matrix ({selectedPerms.length} selected)
+                </div>
                 <div className="flex-row--sm">
+                  {ROLE_PRESETS.slice(0, 4).map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      onClick={() =>
+                        setSelectedPerms(
+                          buildPresetPermissions(preset, catalog, can),
+                        )
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
                   <button
                     type="button"
                     className="btn btn--sm btn--outline"

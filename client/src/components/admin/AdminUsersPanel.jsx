@@ -10,8 +10,13 @@ import {
 } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
+import AdminQuickRoleModal from "./AdminQuickRoleModal";
 
-export default function AdminUsersPanel({ currentUser }) {
+export default function AdminUsersPanel({
+  currentUser,
+  catalog = [],
+  onOpenRoles,
+}) {
   const fetchUsersAndRoles = useCallback(
     () =>
       Promise.all([listUsers(), listRoles()]).then(([uRes, rRes]) => ({
@@ -36,6 +41,7 @@ export default function AdminUsersPanel({ currentUser }) {
   const [roleIds, setRoleIds] = useState([]);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showRoleModal, setShowRoleModal] = useState(false);
 
   const can = (code) =>
     currentUser.isPlatformAdmin ||
@@ -312,7 +318,29 @@ export default function AdminUsersPanel({ currentUser }) {
             )}
 
             <div>
-              <div className="form-label">Assign Roles</div>
+              <div className="flex-between mb-sm">
+                <div className="form-label mb-0">Assign Roles</div>
+                <div className="flex-row--sm">
+                  {can("admin.roles.create") && (
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      onClick={() => setShowRoleModal(true)}
+                    >
+                      <Icon name="plus" size={13} /> Add New Role
+                    </button>
+                  )}
+                  {onOpenRoles && can("admin.roles.view") && (
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      onClick={onOpenRoles}
+                    >
+                      <Icon name="shield" size={13} /> Manage Roles
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="admin-checkbox-grid">
                 {roles.map((role) => (
                   <label key={role.id} className="admin-checkbox-card">
@@ -321,7 +349,10 @@ export default function AdminUsersPanel({ currentUser }) {
                       checked={roleIds.includes(role.id)}
                       onChange={() => toggleRoleId(role.id)}
                     />
-                    <span>{role.name}</span>
+                    <span>
+                      {role.name}
+                      {role.isActive === false ? " (Hidden)" : ""}
+                    </span>
                   </label>
                 ))}
               </div>
@@ -341,6 +372,21 @@ export default function AdminUsersPanel({ currentUser }) {
           </form>
         </div>
       )}
+      <AdminQuickRoleModal
+        isOpen={showRoleModal}
+        catalog={catalog}
+        canAssign={can}
+        onClose={() => setShowRoleModal(false)}
+        onCreated={async (createdRole) => {
+          setShowRoleModal(false);
+          if (createdRole?.id) {
+            setRoleIds((prev) =>
+              prev.includes(createdRole.id) ? prev : [...prev, createdRole.id],
+            );
+          }
+          await loadData();
+        }}
+      />
     </div>
   );
 }

@@ -137,7 +137,11 @@ export default function AdminWorkspace({
   const renderBody = () => {
     if (activeTab === "users") {
       return hasPerm("admin.users.view") ? (
-        <AdminUsersPanel currentUser={user} />
+        <AdminUsersPanel
+          currentUser={user}
+          catalog={catalog}
+          onOpenRoles={() => onNavigate("/admin/roles")}
+        />
       ) : (
         renderDenied("admin.users.view")
       );

@@ -109,7 +109,7 @@ export const SCREEN_CATALOG = [
   },
   {
     word: "global.partners",
-    label: "Affiliations strip",
+    label: "Sponsors & partners",
     type: "Many",
     actions: ["view", "create", "edit", "hide", "delete"],
   },
