@@ -168,6 +168,26 @@ export const PARTNERS = [
     visible: true,
     displayOrder: 2,
   },
+  {
+    id: "sponsor-championship",
+    sample: true,
+    code: "SPONSOR",
+    name: "District Championship Sponsor (Sample)",
+    role: "Event Sponsor · Sample Slot",
+    logo: "/assets/khurda-logo.webp",
+    visible: true,
+    displayOrder: 3,
+  },
+  {
+    id: "sponsor-kit",
+    sample: true,
+    code: "KIT PARTNER",
+    name: "Training Kit & Gear Partner (Sample)",
+    role: "Gear Sponsor · Sample Slot",
+    logo: "/assets/khurda-logo.webp",
+    visible: true,
+    displayOrder: 4,
+  },
 ];
 
 export const STATS = [

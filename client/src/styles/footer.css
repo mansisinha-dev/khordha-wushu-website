@@ -53,21 +53,42 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.15rem 0.25rem;
+  gap: 0.45rem;
+  padding: 0.25rem 0.55rem;
   border-radius: 10px;
-  background: var(--white);
+  border: 1px solid rgba(20, 24, 32, 0.12);
+  background: var(--light-warm-chip);
   transition: transform 0.2s var(--ease);
 }
 
 .partner-logo-card:hover {
-  transform: translateY(-2px) scale(1.06);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .partner-logo-card img {
-  height: 46px;
+  height: 36px;
   width: auto;
-  max-width: 92px;
+  max-width: 72px;
   object-fit: contain;
+}
+
+.partner-logo-card__info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.partner-logo-card__code {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--ink-dark);
+}
+
+.partner-logo-card__role {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted-cool);
 }
 
 .partner-toggle-btn {

@@ -228,7 +228,7 @@ export const CMS_DIRECTORY_MODULES = {
     ],
   },
   partners: {
-    label: "Affiliations Strip",
+    label: "Sponsors & Partners",
     permPrefix: "global.partners",
     kind: "many",
     columns: ["code", "name", "role"],
@@ -242,24 +242,25 @@ export const CMS_DIRECTORY_MODULES = {
       },
       {
         name: "name",
-        label: "Organization Name",
+        label: "Sponsor / Organization Name",
         type: "text",
         required: true,
         maxLength: 90,
       },
       {
         name: "role",
-        label: "Role",
+        label: "Role (e.g. Event Sponsor, Affiliation)",
         type: "text",
         required: true,
         maxLength: 80,
       },
       {
         name: "logo",
-        label: "Organization Logo",
+        label: "Sponsor / Organization Logo",
         type: "image",
-        defaultValue: "/assets/logo-wao.webp",
+        defaultValue: "/assets/khurda-logo.webp",
       },
+      { name: "sample", label: "Mark as Sample Content", type: "checkbox" },
     ],
   },
 };

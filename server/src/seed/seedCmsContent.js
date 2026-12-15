@@ -98,7 +98,33 @@ function buildSeedRecords({ site, gov, newsEvents, showcase }) {
 
 export async function ensureInitialCmsContent() {
   const count = await CmsRecord.countDocuments();
-  if (count > 0) return { seededCms: false, count };
+  if (count > 0) {
+    const existingPartners = await CmsRecord.find({ moduleKey: "partners" });
+    const hasSponsor = existingPartners.some((doc) =>
+      /sponsor/i.test(`${doc.data?.code || ""} ${doc.data?.role || ""}`),
+    );
+    if (!hasSponsor && existingPartners.length <= 2) {
+      const sources = await loadClientInitialData().catch(() => null);
+      const defaults = (sources?.site?.PARTNERS || []).filter((p) =>
+        /sponsor/i.test(`${p.code || ""} ${p.role || ""}`),
+      );
+      if (defaults.length) {
+        await CmsRecord.insertMany(
+          defaults.map((p, idx) => {
+            const { id: _id, visible, displayOrder, ...rest } = p;
+            return {
+              moduleKey: "partners",
+              visible: visible !== false,
+              displayOrder:
+                typeof displayOrder === "number" ? displayOrder : idx + 3,
+              data: rest,
+            };
+          }),
+        );
+      }
+    }
+    return { seededCms: false, count };
+  }
 
   let sources;
   try {

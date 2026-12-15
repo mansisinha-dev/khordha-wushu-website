@@ -36,6 +36,14 @@ export default function PartnerStrip({ isHome }) {
                 title={`${partner.name} — ${partner.role}`}
               >
                 <SiteImage src={partner.logo} alt={`${partner.name} logo`} />
+                <span className="partner-logo-card__info">
+                  <strong className="partner-logo-card__code">
+                    {partner.code}
+                  </strong>
+                  <span className="partner-logo-card__role">
+                    {partner.sample ? "Sample Sponsor" : partner.role}
+                  </span>
+                </span>
               </span>
             ))}
           </div>
@@ -54,7 +62,7 @@ export default function PartnerStrip({ isHome }) {
             onClick={() => setCollapsed((prev) => !prev)}
           >
             <Icon name={isCollapsed ? "eye" : "close"} size={14} />{" "}
-            {isCollapsed ? "Show Partners Strip" : "Hide White Strip"}
+            {isCollapsed ? "Show Partners & Sponsors" : "Hide White Strip"}
           </button>
         )}
       </div>

@@ -264,7 +264,8 @@ export const CMS_MODULES = {
       code: z.string().trim().min(1).max(16),
       name: z.string().trim().min(2).max(90),
       role: z.string().trim().min(2).max(80),
-      logo: optionalHttpsOrAsset.default("/assets/logo-wao.webp"),
+      logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
+      sample: z.boolean().default(false),
     }),
   },
   contact: {
