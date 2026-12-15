@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -24,9 +25,17 @@ export default function NewsPage({
   const { data: content } = usePageContent("news");
   const hero = content?.hero;
   const sections = content?.sections || {};
-  const announcements = feed?.announcements || [];
+  const allAnnouncements = feed?.announcements || [];
   const allNews = feed?.news || [];
   const query = search.trim().toLowerCase();
+
+  const announcements = allAnnouncements.filter(
+    (ann) =>
+      !query ||
+      `${ann.badge} ${ann.docTitle} ${ann.text} ${ann.docCode}`
+        .toLowerCase()
+        .includes(query),
+  );
 
   let items = allNews.filter(
     (n) =>
@@ -63,54 +72,11 @@ export default function NewsPage({
         alt
         bgImage={sections.announcements?.bgImage}
       >
-        <SectionHead content={sections.announcements} />
-
-        {loading || error ? (
-          <AsyncState loading={loading} error={error} onRetry={retry} />
-        ) : announcements.length ? (
-          <div className={getGridClass(Math.min(announcements.length, 2))}>
-            {announcements.map((ann) => (
-              <button
-                key={ann.id}
-                type="button"
-                className="panel card--clickable"
-                onClick={() => onOpenAnnouncement(ann.id)}
-              >
-                <div className="card__meta mb-sm">
-                  <span className="pill pill--crimson">{ann.badge}</span>
-                  <SampleBadge show={ann.sample} />
-                  <span className="pill pill--gold">{ann.docCode}</span>
-                </div>
-                <h3 className="mb-xs">{ann.docTitle}</h3>
-                <p className="text-sm text-muted mb-md">{ann.text}</p>
-                <div className="card__foot">
-                  <span className="text-xs text-muted">
-                    📅 {ann.displayDate}
-                  </span>
-                  <span className="btn btn--sm btn--outline">
-                    Read Notice ↗
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="📢"
-            title={sections.announcements?.emptyTitle || ""}
-            message={sections.announcements?.emptyMessage || ""}
-          />
-        )}
-      </SectionBackground>
-
-      <SectionBackground id="sec-news-list" bgImage={sections.list?.bgImage}>
-        <SectionHead content={sections.list} />
-
-        <div className="toolbar">
+        <div className="toolbar mb-lg">
           <input
             type="search"
             className="input input--search-wide"
-            aria-label="Search district news"
+            aria-label="Search district news and announcements"
             placeholder="Search district news..."
             maxLength={80}
             value={search}
@@ -128,7 +94,7 @@ export default function NewsPage({
             className={`tab-btn${sortOrder === "oldest" ? " is-active" : ""}`}
             onClick={() => setSortOrder("oldest")}
           >
-            Chronological
+            Date-Wise News
           </button>
           <a
             href="#/events"
@@ -138,18 +104,60 @@ export default function NewsPage({
               onNavigate("/events");
             }}
           >
-            Go to Events →
+            Go to Events Page
           </a>
           {allNews[0] && (
             <button
               type="button"
-              className="btn btn--primary btn--sm btn--leading-icon"
+              className="btn btn--primary btn--sm"
               onClick={() => onOpenNews(allNews[0].id)}
             >
-              <span className="emoji-badge">📢</span> Latest Highlight
+              <Icon name="megaphone" size={14} /> Latest Highlight
             </button>
           )}
         </div>
+
+        <SectionHead content={sections.announcements} />
+
+        {loading || error ? (
+          <AsyncState loading={loading} error={error} onRetry={retry} />
+        ) : announcements.length ? (
+          <div className={getGridClass(Math.min(announcements.length, 2))}>
+            {announcements.map((ann) => (
+              <article key={ann.id} className="panel">
+                <div className="card__meta mb-sm">
+                  <span className="pill pill--crimson">{ann.badge}</span>
+                  <SampleBadge show={ann.sample} />
+                  <span className="pill pill--gold">{ann.docCode}</span>
+                </div>
+                <h3 className="mb-xs">{ann.docTitle}</h3>
+                <p className="text-sm text-muted mb-md">{ann.text}</p>
+                <div className="card__foot">
+                  <span className="text-xs text-muted">
+                    <Icon name="calendar" size={13} /> {ann.displayDate}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--outline"
+                    onClick={() => onOpenAnnouncement(ann.id)}
+                  >
+                    Read Notice ↗
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={<Icon name="megaphone" size={28} />}
+            title={sections.announcements?.emptyTitle || ""}
+            message={sections.announcements?.emptyMessage || ""}
+          />
+        )}
+      </SectionBackground>
+
+      <SectionBackground id="sec-news-list" bgImage={sections.list?.bgImage}>
+        <SectionHead content={sections.list} />
 
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />

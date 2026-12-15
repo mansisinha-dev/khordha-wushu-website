@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 import SectionHead from "../common/SectionHead";
@@ -58,7 +59,8 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
                 className="btn btn--outline btn--sm"
                 onClick={() => onOpenCircular(ev.id)}
               >
-                📄 {ev.sample ? "View Sample Circular" : "View Circular"}
+                <Icon name="fileText" size={14} />{" "}
+                {ev.sample ? "View Sample Circular" : "View Circular"}
               </button>
             </div>
 

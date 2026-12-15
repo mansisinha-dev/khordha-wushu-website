@@ -8,6 +8,7 @@ import {
 } from "../../utils/dates";
 import { EventStatusPill } from "../common/EventCardsGrid";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 
 const DOW_LABELS = [
   { id: "sun", label: "S" },
@@ -54,11 +55,7 @@ export default function EventsCalendar({
 
   const getEventsForDay = (day) => {
     const iso = toDayIso(current.year, current.monthIndex, day);
-    return monthEvents.filter((e) => {
-      const start = e.startDate || "";
-      const end = e.endDate || start;
-      return iso >= start && iso <= end;
-    });
+    return monthEvents.filter((e) => e.startDate === iso);
   };
 
   const selectedIso = selectedDay
@@ -112,14 +109,12 @@ export default function EventsCalendar({
           {monthDays.map((day) => {
             const iso = toDayIso(current.year, current.monthIndex, day);
             const activeEvents = getEventsForDay(day);
-            const startsHere = activeEvents.find((e) => e.startDate === iso);
-            const inRange = activeEvents.length > 0 && !startsHere;
+            const isEventDay = activeEvents.length > 0;
             const isToday = isCurrentMonth && INITIAL_TODAY.day === day;
             const isSelected = selectedDay === day;
             const classes = [
               "cal-day",
-              startsHere ? "cal-day--event" : "",
-              inRange ? "cal-day--range" : "",
+              isEventDay ? "cal-day--event" : "",
               isToday ? "cal-day--today" : "",
               isSelected ? "cal-day--selected" : "",
             ]
@@ -152,10 +147,6 @@ export default function EventsCalendar({
           <span>
             <span className="cal-dot cal-dot--event" />
             Event Day
-          </span>
-          <span>
-            <span className="cal-dot cal-dot--range" />
-            Active Days
           </span>
           <span>
             <span className="cal-dot cal-dot--today" />
@@ -209,7 +200,7 @@ export default function EventsCalendar({
                 </div>
                 <h3 className="text-md">{ev.title}</h3>
                 <div className="text-xs text-muted mt-xs">
-                  {ev.displayDate} · 📍 {ev.venue}
+                  {ev.displayDate} · <Icon name="mapPin" size={12} /> {ev.venue}
                 </div>
               </div>
               <span className="btn btn--sm btn--outline">Sub Events →</span>
@@ -217,7 +208,7 @@ export default function EventsCalendar({
           ))
         ) : (
           <EmptyState
-            icon="📅"
+            icon={<Icon name="calendar" size={28} />}
             title={
               selectedIso
                 ? `No Events on ${formatIsoDate(selectedIso)}`

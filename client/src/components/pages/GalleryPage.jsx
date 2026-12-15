@@ -4,6 +4,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -14,15 +15,7 @@ function AlbumCards({ albums, onNavigate }) {
   return (
     <div className="grid grid--2">
       {albums.map((alb) => (
-        <a
-          key={alb.id}
-          href={`#/gallery/${alb.id}`}
-          className="card card--clickable card--gallery"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate(`/gallery/${alb.id}`);
-          }}
-        >
+        <article key={alb.id} className="card card--gallery">
           <div className="card__media">
             <span className="pill pill--gold card__badge-tl">
               {alb.count} Photos
@@ -34,12 +27,51 @@ function AlbumCards({ albums, onNavigate }) {
             <h3>{alb.title}</h3>
             <p className="card__desc">{alb.subtitle}</p>
             <div className="card__foot">
-              <span className="btn btn--sm btn--outline">
+              <a
+                href={`#/gallery/${alb.id}`}
+                className="btn btn--sm btn--outline"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/gallery/${alb.id}`);
+                }}
+              >
                 Open Sub Gallery →
-              </span>
+              </a>
             </div>
           </div>
-        </a>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function PhotoGrid({ photos, onOpenPhoto }) {
+  return (
+    <div className="grid grid--3">
+      {photos.map((photo) => (
+        <article key={photo.id} className="card card--gallery">
+          <div className="card__media">
+            <span className="pill pill--gold card__badge-tl">{photo.date}</span>
+            <SiteImage src={photo.src} alt={photo.title} />
+          </div>
+          <div className="card__body">
+            <div className="card__meta">
+              <span>{photo.albumTitle}</span>
+              <SampleBadge show={photo.sample} />
+            </div>
+            <h3>{photo.title}</h3>
+            <p className="card__desc">{photo.caption}</p>
+            <div className="card__foot">
+              <button
+                type="button"
+                className="btn btn--sm btn--outline"
+                onClick={() => onOpenPhoto(photo.albumId, photo.photoIdx)}
+              >
+                <Icon name="camera" size={14} /> View Photo
+              </button>
+            </div>
+          </div>
+        </article>
       ))}
     </div>
   );
@@ -49,40 +81,34 @@ function VideoCards({ videos, onOpenVideo }) {
   return (
     <div className="grid grid--3">
       {videos.map((vid) => (
-        <button
-          key={vid.id}
-          type="button"
-          className="card card--clickable card--gallery"
-          onClick={() => onOpenVideo(vid.id)}
-        >
+        <article key={vid.id} className="card card--gallery">
           <div className="card__media">
             <span className="pill pill--crimson card__badge-tl">
-              {vid.videoUrl ? `▶ ${vid.duration}` : "Video coming soon"}
+              {vid.videoUrl ? vid.duration : "Video coming soon"}
             </span>
-            {vid.videoUrl && (
-              <div className="gallery-play-center">
-                <span>▶</span>
-              </div>
-            )}
             <SiteImage src={vid.thumb} alt={vid.title} />
           </div>
           <div className="card__body">
             <div className="card__meta">
-              <span>🎥 Highlight Video</span>
+              <span>
+                <Icon name="video" size={14} /> Highlight Video
+              </span>
               <SampleBadge show={vid.sample} />
               <span>{vid.date}</span>
             </div>
             <h3>{vid.title}</h3>
             <p className="card__desc">{vid.description}</p>
             <div className="card__foot">
-              {vid.videoUrl ? (
-                <span className="btn btn--sm btn--primary">Play Video ▶</span>
-              ) : (
-                <span className="pill">Video coming soon</span>
-              )}
+              <button
+                type="button"
+                className={`btn btn--sm ${vid.videoUrl ? "btn--primary" : "btn--outline"}`}
+                onClick={() => onOpenVideo(vid.id)}
+              >
+                {vid.videoUrl ? "Play Video" : "Video Details"}
+              </button>
             </div>
           </div>
-        </button>
+        </article>
       ))}
     </div>
   );
@@ -104,17 +130,6 @@ export default function GalleryPage({
   const albums = gallery?.albums || [];
   const videos = gallery?.videos || [];
   const q = search.trim().toLowerCase();
-
-  const filteredAlbums = albums.filter(
-    (alb) =>
-      !q ||
-      `${alb.title} ${alb.subtitle} ${alb.photos.map((p) => `${p.title} ${p.caption}`).join(" ")}`
-        .toLowerCase()
-        .includes(q),
-  );
-  const filteredVideos = videos.filter(
-    (vid) => !q || `${vid.title} ${vid.description}`.toLowerCase().includes(q),
-  );
 
   if (albumId) {
     if (loading || error) {
@@ -149,35 +164,54 @@ export default function GalleryPage({
                 ← Back to Gallery Albums
               </button>
             </div>
-            <div className="grid grid--2">
-              {album.photos.map((photo, idx) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  className="card card--clickable card--gallery"
-                  onClick={() => onOpenPhoto(album.id, idx)}
-                >
-                  <div className="card__media">
-                    <span className="pill pill--gold card__badge-tl">
-                      {photo.date}
-                    </span>
-                    <SiteImage src={photo.src} alt={photo.title} />
-                  </div>
-                  <div className="card__body">
-                    <div className="card__meta">
-                      <span>{photo.event}</span>
-                    </div>
-                    <h3>{photo.title}</h3>
-                    <p className="card__desc">{photo.caption}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
+            <PhotoGrid
+              photos={album.photos.map((ph, photoIdx) => ({
+                ...ph,
+                albumId: album.id,
+                albumTitle: album.title,
+                sample: album.sample,
+                photoIdx,
+              }))}
+              onOpenPhoto={onOpenPhoto}
+            />
           </SectionBackground>
         </>
       );
     }
   }
+
+  const allPhotos = albums.flatMap((alb) =>
+    (alb.photos || []).map((ph, photoIdx) => ({
+      ...ph,
+      albumId: alb.id,
+      albumTitle: alb.title,
+      sample: alb.sample,
+      photoIdx,
+    })),
+  );
+
+  const filteredAlbums = albums.filter(
+    (alb) => !q || `${alb.title} ${alb.subtitle}`.toLowerCase().includes(q),
+  );
+  const filteredPhotos = allPhotos.filter(
+    (ph) =>
+      !q ||
+      `${ph.title} ${ph.caption} ${ph.event} ${ph.albumTitle}`
+        .toLowerCase()
+        .includes(q),
+  );
+  const filteredVideos = videos.filter(
+    (vid) => !q || `${vid.title} ${vid.description}`.toLowerCase().includes(q),
+  );
+
+  const noResults =
+    (tab === "all" &&
+      !filteredAlbums.length &&
+      !filteredPhotos.length &&
+      !filteredVideos.length) ||
+    (tab === "photos" && !filteredPhotos.length) ||
+    (tab === "videos" && !filteredVideos.length) ||
+    (tab === "albums" && !filteredAlbums.length);
 
   return (
     <>
@@ -201,8 +235,8 @@ export default function GalleryPage({
               <input
                 type="search"
                 className="input input--search-wide"
-                aria-label="Search gallery albums and videos"
-                placeholder="Search albums, photos, or videos..."
+                aria-label="Search gallery content"
+                placeholder="Search gallery content..."
                 maxLength={80}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -212,49 +246,73 @@ export default function GalleryPage({
                 className={`tab-btn${tab === "all" ? " is-active" : ""}`}
                 onClick={() => setTab("all")}
               >
-                All Media ({filteredAlbums.length + filteredVideos.length})
+                All Media (
+                {filteredAlbums.length +
+                  filteredPhotos.length +
+                  filteredVideos.length}
+                )
               </button>
               <button
                 type="button"
-                className={`tab-btn${tab === "albums" ? " is-active" : ""}`}
-                onClick={() => setTab("albums")}
+                className={`tab-btn${tab === "photos" ? " is-active" : ""}`}
+                onClick={() => setTab("photos")}
               >
-                📷 Photo Sub Galleries ({filteredAlbums.length})
+                <Icon name="camera" size={14} /> Photo Gallery (
+                {filteredPhotos.length})
               </button>
               <button
                 type="button"
                 className={`tab-btn${tab === "videos" ? " is-active" : ""}`}
                 onClick={() => setTab("videos")}
               >
-                🎥 Videos ({filteredVideos.length})
+                <Icon name="video" size={14} /> Video Gallery (
+                {filteredVideos.length})
+              </button>
+              <button
+                type="button"
+                className={`tab-btn${tab === "albums" ? " is-active" : ""}`}
+                onClick={() => setTab("albums")}
+              >
+                <Icon name="layers" size={14} /> Albums ({filteredAlbums.length}
+                )
               </button>
             </div>
 
-            {tab !== "videos" && filteredAlbums.length > 0 && (
-              <div className={tab === "all" ? "mb-xl" : undefined}>
-                {tab === "all" && (
-                  <h3 className="mb-md">Photo Sub Galleries</h3>
-                )}
-                <AlbumCards albums={filteredAlbums} onNavigate={onNavigate} />
-              </div>
-            )}
+            {(tab === "all" || tab === "albums") &&
+              filteredAlbums.length > 0 && (
+                <div className="mb-xl">
+                  {tab === "all" && <h3 className="mb-md">Albums</h3>}
+                  <AlbumCards albums={filteredAlbums} onNavigate={onNavigate} />
+                </div>
+              )}
 
-            {tab !== "albums" && filteredVideos.length > 0 && (
-              <div>
-                {tab === "all" && <h3 className="mb-md">Highlight Videos</h3>}
-                <VideoCards videos={filteredVideos} onOpenVideo={onOpenVideo} />
-              </div>
-            )}
+            {(tab === "all" || tab === "photos") &&
+              filteredPhotos.length > 0 && (
+                <div className="mb-xl">
+                  {tab === "all" && <h3 className="mb-md">Photo Gallery</h3>}
+                  <PhotoGrid
+                    photos={filteredPhotos}
+                    onOpenPhoto={onOpenPhoto}
+                  />
+                </div>
+              )}
 
-            {((tab === "all" &&
-              filteredAlbums.length === 0 &&
-              filteredVideos.length === 0) ||
-              (tab === "albums" && filteredAlbums.length === 0) ||
-              (tab === "videos" && filteredVideos.length === 0)) && (
+            {(tab === "all" || tab === "videos") &&
+              filteredVideos.length > 0 && (
+                <div>
+                  {tab === "all" && <h3 className="mb-md">Video Gallery</h3>}
+                  <VideoCards
+                    videos={filteredVideos}
+                    onOpenVideo={onOpenVideo}
+                  />
+                </div>
+              )}
+
+            {noResults && (
               <EmptyState
-                icon="📷"
+                icon={<Icon name="camera" size={28} />}
                 title="No Matching Media"
-                message="Try clearing your search or switching between Photo Sub Galleries and Videos."
+                message="Try clearing your search or switching gallery filter buttons."
               />
             )}
           </>

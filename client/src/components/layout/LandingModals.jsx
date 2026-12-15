@@ -45,7 +45,13 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
     return <MemberModal id={modal.id} onClose={close} />;
   }
   if (modal.type === "recognition") {
-    return <RecognitionCertificateModal id={modal.id} onClose={close} />;
+    return (
+      <RecognitionCertificateModal
+        id={modal.id}
+        onClose={close}
+        onNavigate={onNavigate}
+      />
+    );
   }
   if (modal.type === "achievement") {
     return (

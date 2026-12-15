@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Icon from "../common/Icon";
 import SiteImage from "../common/SiteImage";
 
 function prefersReducedMotion() {
@@ -85,7 +86,15 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
             setVisitorPaused((prev) => !prev);
           }}
         >
-          {visitorPaused ? "▶ Resume" : "⏸ Pause"}
+          {visitorPaused ? (
+            <>
+              <Icon name="play" size={13} /> Resume
+            </>
+          ) : (
+            <>
+              <Icon name="pause" size={13} /> Pause
+            </>
+          )}
         </button>
         <button
           type="button"

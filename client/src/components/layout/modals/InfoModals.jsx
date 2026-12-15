@@ -121,7 +121,7 @@ export function EventCircularModal({ id, mode, onClose }) {
   );
 }
 
-export function RecognitionCertificateModal({ id, onClose }) {
+export function RecognitionCertificateModal({ id, onClose, onNavigate }) {
   const {
     data: recognitions,
     loading,
@@ -155,7 +155,41 @@ export function RecognitionCertificateModal({ id, onClose }) {
           <p className="text-sm mb-sm">
             <strong>Signatory:</strong> {cert.signatoryLabel || ""}
           </p>
-          {cert.note && <p className="text-xs text-muted">{cert.note}</p>}
+          {cert.note && <p className="text-xs text-muted mb-md">{cert.note}</p>}
+          {onNavigate && (
+            <div className="flex-row--md">
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/news");
+                }}
+              >
+                Read Related News
+              </button>
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/events");
+                }}
+              >
+                Explore Events
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/gallery");
+                }}
+              >
+                View Gallery
+              </button>
+            </div>
+          )}
         </div>
       )}
     </Modal>
@@ -215,13 +249,23 @@ export function AchievementModal({ id, onClose, onNavigate }) {
             </button>
             <button
               type="button"
-              className="btn btn--primary btn--sm"
+              className="btn btn--outline btn--sm"
               onClick={() => {
                 onClose();
                 onNavigate("/events");
               }}
             >
-              View Events Schedule
+              Explore Events
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/gallery");
+              }}
+            >
+              View Gallery
             </button>
           </div>
         </div>
