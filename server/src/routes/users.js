@@ -24,7 +24,7 @@ export function createUsersRouter(store, middleware) {
 
   router.get(
     "/",
-    middleware.requirePermission("users.view"),
+    middleware.requirePermission("admin.users.view"),
     async (_req, res, next) => {
       try {
         const users = await store.listUsers();
@@ -37,7 +37,7 @@ export function createUsersRouter(store, middleware) {
 
   router.post(
     "/",
-    middleware.requirePermission("users.create"),
+    middleware.requirePermission("admin.users.create"),
     validateBody(createUserSchema),
     async (req, res, next) => {
       try {
@@ -90,7 +90,7 @@ export function createUsersRouter(store, middleware) {
 
   router.patch(
     "/:id",
-    middleware.requirePermission("users.edit"),
+    middleware.requirePermission("admin.users.edit"),
     validateBody(updateUserSchema),
     async (req, res, next) => {
       try {
@@ -153,7 +153,7 @@ export function createUsersRouter(store, middleware) {
 
   router.patch(
     "/:id/toggle",
-    middleware.requirePermission("users.hide"),
+    middleware.requirePermission("admin.users.hide"),
     async (req, res, next) => {
       try {
         const target = await store.findUserById(req.params.id);
@@ -183,7 +183,7 @@ export function createUsersRouter(store, middleware) {
 
   router.delete(
     "/:id",
-    middleware.requirePermission("users.delete"),
+    middleware.requirePermission("admin.users.delete"),
     async (req, res, next) => {
       try {
         const target = await store.findUserById(req.params.id);

@@ -1,11 +1,35 @@
 import { useCallback, useState } from "react";
+import { CMS_UI_MODULES } from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getSession, logoutAdmin } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
 import AdminAccountPanel from "./AdminAccountPanel";
+import AdminCmsModulePanel from "./AdminCmsModulePanel";
+import AdminInboxPanel from "./AdminInboxPanel";
 import AdminLoginPanel from "./AdminLoginPanel";
 import AdminRolesPanel from "./AdminRolesPanel";
 import AdminUsersPanel from "./AdminUsersPanel";
+
+const CONTENT_ORDER = [
+  "announcements",
+  "news",
+  "events",
+  "albums",
+  "photos",
+  "videos",
+  "achievements",
+  "dojos",
+  "members",
+  "recognitions",
+  "faqs",
+  "partners",
+  "hero",
+  "about",
+  "values",
+  "testimonials",
+  "stats",
+  "contact",
+];
 
 export default function AdminWorkspace({
   subRoute,
@@ -60,46 +84,65 @@ export default function AdminWorkspace({
     reloadSession();
   };
 
-  const navItems = [
+  const accountNav = [
     { id: "account", label: "My Account", allowed: true },
-    { id: "users", label: "Users", allowed: hasPerm("users.view") },
+    { id: "users", label: "Users", allowed: hasPerm("admin.users.view") },
     {
       id: "roles",
       label: "Roles & Permissions",
-      allowed: hasPerm("roles.view"),
+      allowed: hasPerm("admin.roles.view"),
     },
-  ];
+  ].filter((x) => x.allowed);
 
-  const contentModules = catalog.filter(
-    (s) => s.type !== "Account" && hasPerm(`${s.word}.view`),
+  const contentNav = CONTENT_ORDER.map((key) => ({
+    id: key,
+    ...CMS_UI_MODULES[key],
+  })).filter((cfg) => hasPerm(`${cfg.permPrefix}.view`));
+
+  const canInbox =
+    hasPerm("contact.messages.view") || hasPerm("faqs.questions.view");
+  const canLook = hasPerm("global.look.view");
+
+  const renderDenied = (perm) => (
+    <div className="panel">
+      <h2>Access Denied</h2>
+      <p className="text-sm text-muted">Your roles do not include `{perm}`.</p>
+    </div>
   );
 
   const renderBody = () => {
     if (activeTab === "users") {
-      if (!hasPerm("users.view")) {
-        return (
-          <div className="panel">
-            <h2>Access Denied</h2>
-            <p className="text-sm text-muted">
-              Your roles do not include `users.view`.
-            </p>
-          </div>
-        );
-      }
-      return <AdminUsersPanel currentUser={user} />;
+      return hasPerm("admin.users.view") ? (
+        <AdminUsersPanel currentUser={user} />
+      ) : (
+        renderDenied("admin.users.view")
+      );
     }
     if (activeTab === "roles") {
-      if (!hasPerm("roles.view")) {
-        return (
-          <div className="panel">
-            <h2>Access Denied</h2>
-            <p className="text-sm text-muted">
-              Your roles do not include `roles.view`.
-            </p>
-          </div>
-        );
-      }
-      return <AdminRolesPanel currentUser={user} catalog={catalog} />;
+      return hasPerm("admin.roles.view") ? (
+        <AdminRolesPanel currentUser={user} catalog={catalog} />
+      ) : (
+        renderDenied("admin.roles.view")
+      );
+    }
+    if (activeTab === "inbox") {
+      return canInbox ? (
+        <AdminInboxPanel currentUser={user} />
+      ) : (
+        renderDenied("contact.messages.view")
+      );
+    }
+    if (CMS_UI_MODULES[activeTab]) {
+      const cfg = CMS_UI_MODULES[activeTab];
+      return hasPerm(`${cfg.permPrefix}.view`) ? (
+        <AdminCmsModulePanel
+          key={activeTab}
+          moduleKey={activeTab}
+          currentUser={user}
+        />
+      ) : (
+        renderDenied(`${cfg.permPrefix}.view`)
+      );
     }
     return <AdminAccountPanel user={user} onPasswordChanged={refreshSession} />;
   };
@@ -141,28 +184,54 @@ export default function AdminWorkspace({
       <div className="admin-layout">
         <aside className="admin-sidebar" aria-label="Admin Navigation">
           <div className="admin-sidebar__group">Account &amp; Access</div>
-          {navItems
-            .filter((item) => item.allowed)
-            .map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
-                onClick={() => onNavigate(`/admin/${item.id}`)}
-              >
-                {item.label}
-              </button>
-            ))}
+          {accountNav.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
+              onClick={() => onNavigate(`/admin/${item.id}`)}
+            >
+              {item.label}
+            </button>
+          ))}
 
-          {contentModules.length > 0 && (
+          {contentNav.length > 0 && (
             <>
-              <div className="admin-sidebar__group">
-                Permitted CMS Modules ({contentModules.length})
-              </div>
-              <div className="text-xs text-muted px-xs">
-                Unlocked once Step 6 CMS v1.0 screens are added:{" "}
-                {contentModules.map((m) => m.label).join(", ")}.
-              </div>
+              <div className="admin-sidebar__group">Website Content</div>
+              {contentNav.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
+                  onClick={() => onNavigate(`/admin/${item.id}`)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </>
+          )}
+
+          {(canInbox || canLook) && (
+            <>
+              <div className="admin-sidebar__group">Inbox &amp; Settings</div>
+              {canInbox && (
+                <button
+                  type="button"
+                  className={`admin-nav-btn${activeTab === "inbox" ? " is-active" : ""}`}
+                  onClick={() => onNavigate("/admin/inbox")}
+                >
+                  Visitor Inbox
+                </button>
+              )}
+              {canLook && (
+                <button
+                  type="button"
+                  className={`admin-nav-btn${activeTab === "look" ? " is-active" : ""}`}
+                  onClick={() => onNavigate("/admin/look")}
+                >
+                  Site Settings
+                </button>
+              )}
             </>
           )}
         </aside>

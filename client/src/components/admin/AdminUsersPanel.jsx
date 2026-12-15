@@ -118,7 +118,8 @@ export default function AdminUsersPanel({ currentUser }) {
   };
 
   const showForm =
-    (editingId && can("users.edit")) || (!editingId && can("users.create"));
+    (editingId && can("admin.users.edit")) ||
+    (!editingId && can("admin.users.create"));
 
   return (
     <div className="form-stack">
@@ -188,7 +189,7 @@ export default function AdminUsersPanel({ currentUser }) {
                           <span className="text-xs text-muted">Protected</span>
                         ) : (
                           <div className="flex-row--sm">
-                            {can("users.edit") && (
+                            {can("admin.users.edit") && (
                               <button
                                 type="button"
                                 className="btn btn--sm btn--outline"
@@ -197,7 +198,7 @@ export default function AdminUsersPanel({ currentUser }) {
                                 Edit
                               </button>
                             )}
-                            {can("users.hide") &&
+                            {can("admin.users.hide") &&
                               !isSelf &&
                               !u.isPlatformAdmin && (
                                 <button
@@ -208,7 +209,7 @@ export default function AdminUsersPanel({ currentUser }) {
                                   {u.isActive ? "Turn Off" : "Activate"}
                                 </button>
                               )}
-                            {can("users.delete") &&
+                            {can("admin.users.delete") &&
                               !isSelf &&
                               !u.isPlatformAdmin && (
                                 <button

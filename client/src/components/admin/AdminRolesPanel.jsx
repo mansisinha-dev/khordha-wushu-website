@@ -103,7 +103,8 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
   };
 
   const showForm =
-    (editingId && can("roles.edit")) || (!editingId && can("roles.create"));
+    (editingId && can("admin.roles.edit")) ||
+    (!editingId && can("admin.roles.create"));
 
   return (
     <div className="form-stack">
@@ -151,7 +152,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                     </td>
                     <td>
                       <div className="flex-row--sm">
-                        {can("roles.edit") && (
+                        {can("admin.roles.edit") && (
                           <button
                             type="button"
                             className="btn btn--sm btn--outline"
@@ -160,7 +161,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                             Edit
                           </button>
                         )}
-                        {can("roles.hide") && (
+                        {can("admin.roles.hide") && (
                           <button
                             type="button"
                             className="btn btn--sm btn--outline"
@@ -169,7 +170,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                             {role.isActive ? "Hide" : "Show"}
                           </button>
                         )}
-                        {can("roles.delete") && (
+                        {can("admin.roles.delete") && (
                           <button
                             type="button"
                             className="btn btn--sm btn--outline"

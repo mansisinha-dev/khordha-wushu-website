@@ -23,7 +23,7 @@ export function createRolesRouter(store, middleware) {
 
   router.get(
     "/",
-    middleware.requirePermission("roles.view"),
+    middleware.requirePermission("admin.roles.view"),
     async (_req, res, next) => {
       try {
         const roles = await store.listRoles();
@@ -36,7 +36,7 @@ export function createRolesRouter(store, middleware) {
 
   router.post(
     "/",
-    middleware.requirePermission("roles.create"),
+    middleware.requirePermission("admin.roles.create"),
     validateBody(createRoleSchema),
     async (req, res, next) => {
       try {
@@ -63,7 +63,7 @@ export function createRolesRouter(store, middleware) {
 
   router.patch(
     "/:id",
-    middleware.requirePermission("roles.edit"),
+    middleware.requirePermission("admin.roles.edit"),
     validateBody(updateRoleSchema),
     async (req, res, next) => {
       try {
@@ -93,10 +93,10 @@ export function createRolesRouter(store, middleware) {
           if (
             !req.auth.isPlatformAdmin &&
             callerHasRole &&
-            !permissions.includes("roles.edit")
+            !permissions.includes("admin.roles.edit")
           ) {
             return res.status(400).json({
-              error: "Cannot remove roles.edit from your own active role",
+              error: "Cannot remove admin.roles.edit from your own active role",
             });
           }
         }
@@ -114,7 +114,7 @@ export function createRolesRouter(store, middleware) {
 
   router.patch(
     "/:id/toggle",
-    middleware.requirePermission("roles.hide"),
+    middleware.requirePermission("admin.roles.hide"),
     async (req, res, next) => {
       try {
         const existing = await store.findRoleById(req.params.id);
@@ -145,7 +145,7 @@ export function createRolesRouter(store, middleware) {
 
   router.delete(
     "/:id",
-    middleware.requirePermission("roles.delete"),
+    middleware.requirePermission("admin.roles.delete"),
     async (req, res, next) => {
       try {
         const existing = await store.findRoleById(req.params.id);

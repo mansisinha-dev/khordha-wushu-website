@@ -8,7 +8,15 @@ import { hashPassword } from "../utils/password.js";
 
 async function ensureRole(name, description, permissions, isSystem = false) {
   const existing = await Role.findOne({ name });
-  if (existing) return existing;
+  if (existing) {
+    const cur = JSON.stringify(existing.permissions || []);
+    const next = JSON.stringify(permissions);
+    if (cur !== next) {
+      existing.permissions = permissions;
+      await existing.save();
+    }
+    return existing;
+  }
   return Role.create({
     name,
     description,
@@ -28,7 +36,12 @@ export async function ensureDefaultRolesAndPlatformAdmin() {
   await ensureRole(
     "Media Volunteer",
     "Can view gallery albums and upload or edit event photos.",
-    ["albums.view", "photos.view", "photos.create", "photos.edit"],
+    [
+      "gallery.albums.view",
+      "gallery.photos.view",
+      "gallery.photos.create",
+      "gallery.photos.edit",
+    ],
     false,
   );
 

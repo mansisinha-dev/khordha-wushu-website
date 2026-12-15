@@ -200,10 +200,10 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       name: "Media Volunteer",
       description: "Gallery photo uploader",
       permissions: [
-        "albums.view",
-        "photos.view",
-        "photos.create",
-        "photos.edit",
+        "gallery.albums.view",
+        "gallery.photos.view",
+        "gallery.photos.create",
+        "gallery.photos.edit",
       ],
     });
     mediaRoleId = mediaRole.id;
@@ -291,7 +291,7 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       cookie: adminCookie,
       body: {
         name: "Fake Platform",
-        permissions: ["settings.edit"],
+        permissions: ["global.look.edit"],
       },
     });
     assert.equal(escalateRole.status, 403);
@@ -355,6 +355,6 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       cookie: platformCookie,
     });
     assert.equal(pMe.status, 200);
-    assert.equal(pMe.data.user.permissions.includes("settings.edit"), true);
+    assert.equal(pMe.data.user.permissions.includes("global.look.edit"), true);
   });
 });
