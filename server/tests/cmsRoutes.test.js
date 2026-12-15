@@ -1,0 +1,292 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";
+import { createApp } from "../src/app.js";
+import { hashPassword } from "../src/utils/password.js";
+
+function createMemoryAuthStore() {
+  let seq = 1;
+  const users = new Map();
+  const roles = new Map();
+  return {
+    async findUserByEmail(email) {
+      const u = Array.from(users.values()).find(
+        (x) => x.email === email.toLowerCase().trim(),
+      );
+      return u
+        ? { ...u, roles: u.roleIds.map((id) => roles.get(id)).filter(Boolean) }
+        : null;
+    },
+    async findUserById(id) {
+      const u = users.get(String(id));
+      return u
+        ? {
+            ...u,
+            roles: u.roleIds.map((rid) => roles.get(rid)).filter(Boolean),
+          }
+        : null;
+    },
+    async createRole(data) {
+      const id = `r-${seq++}`;
+      const r = { id, isActive: true, ...data };
+      roles.set(id, r);
+      return r;
+    },
+    async createUser(data) {
+      const id = `u-${seq++}`;
+      const u = { id, isActive: true, roleIds: [], ...data };
+      users.set(id, u);
+      return u;
+    },
+    serializeUser: (u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      isActive: u.isActive !== false,
+      isPlatformAdmin: Boolean(u.isPlatformAdmin),
+      roles: [],
+    }),
+  };
+}
+
+function createMemoryCmsStore() {
+  let seq = 1;
+  const records = new Map();
+  const messages = new Map();
+  return {
+    async listPublicAll() {
+      return Array.from(records.values()).filter((r) => r.visible !== false);
+    },
+    async listByModule(moduleKey) {
+      return Array.from(records.values()).filter(
+        (r) => r.moduleKey === moduleKey,
+      );
+    },
+    async createRecord(moduleKey, data, displayOrder = 1) {
+      const id = `c-${seq++}`;
+      const rec = { id, moduleKey, visible: true, displayOrder, ...data };
+      records.set(id, rec);
+      return rec;
+    },
+    async updateRecord(moduleKey, id, data, displayOrder) {
+      const cur = records.get(id);
+      if (!cur || cur.moduleKey !== moduleKey) return null;
+      const next = {
+        ...cur,
+        ...data,
+        displayOrder: displayOrder ?? cur.displayOrder,
+      };
+      records.set(id, next);
+      return next;
+    },
+    async upsertSingleton(moduleKey, data) {
+      const existing = Array.from(records.values()).find(
+        (r) => r.moduleKey === moduleKey,
+      );
+      if (existing) return this.updateRecord(moduleKey, existing.id, data);
+      return this.createRecord(moduleKey, data, 1);
+    },
+    async toggleRecordVisibility(moduleKey, id) {
+      const cur = records.get(id);
+      if (!cur || cur.moduleKey !== moduleKey) return null;
+      cur.visible = cur.visible === false;
+      return cur;
+    },
+    async deleteRecord(moduleKey, id) {
+      const cur = records.get(id);
+      if (!cur || cur.moduleKey !== moduleKey) return false;
+      return records.delete(id);
+    },
+    async createMessage(payload) {
+      const id = `m-${seq++}`;
+      const msg = { id, createdAt: new Date().toISOString(), ...payload };
+      messages.set(id, msg);
+      return msg;
+    },
+    async listMessages(types) {
+      return Array.from(messages.values()).filter((m) =>
+        types.includes(m.type),
+      );
+    },
+    async findMessageById(id) {
+      return messages.get(id) || null;
+    },
+    async deleteMessage(id) {
+      return messages.delete(id);
+    },
+  };
+}
+
+async function reqJson(baseUrl, path, { method = "GET", body, cookie } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (cookie) headers.Cookie = cookie;
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  const setCookie = res.headers.get("set-cookie");
+  return {
+    status: res.status,
+    data,
+    cookie: setCookie ? setCookie.split(";")[0] : "",
+  };
+}
+
+describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
+  let server;
+  let baseUrl;
+  let adminCookie;
+  let mediaCookie;
+
+  before(async () => {
+    const store = createMemoryAuthStore();
+    const cmsStore = createMemoryCmsStore();
+    const adminRole = await store.createRole({
+      name: "Association Admin",
+      permissions: ADMIN_DEFAULT_PERMISSIONS,
+    });
+    const mediaRole = await store.createRole({
+      name: "Media Volunteer",
+      permissions: [
+        "gallery.albums.view",
+        "gallery.photos.view",
+        "gallery.photos.create",
+      ],
+    });
+    await store.createUser({
+      name: "Admin",
+      email: "admin@khurda.test",
+      passwordHash: await hashPassword("AdminPass123"),
+      roleIds: [adminRole.id],
+    });
+    await store.createUser({
+      name: "Media",
+      email: "media@khurda.test",
+      passwordHash: await hashPassword("MediaPass123"),
+      roleIds: [mediaRole.id],
+    });
+
+    const app = createApp({
+      store,
+      cmsStore,
+      loginLimiter: (_req, _res, next) => next(),
+      enquiryLimiter: (_req, _res, next) => next(),
+    });
+    await new Promise((resolve) => {
+      server = app.listen(0, () => {
+        baseUrl = `http://127.0.0.1:${server.address().port}`;
+        resolve();
+      });
+    });
+
+    const aRes = await reqJson(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "admin@khurda.test", password: "AdminPass123" },
+    });
+    adminCookie = aRes.cookie;
+
+    const mRes = await reqJson(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "media@khurda.test", password: "MediaPass123" },
+    });
+    mediaCookie = mRes.cookie;
+  });
+
+  after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  it("enforces 3-part RBAC on CMS modules and hides toggled items from public API", async () => {
+    const blockedNews = await reqJson(baseUrl, "/api/cms/news", {
+      method: "POST",
+      cookie: mediaCookie,
+      body: {
+        title: "Unauthorized",
+        publishedOn: "2026-12-15",
+        summary: "Test summary",
+        body: "Test body",
+      },
+    });
+    assert.equal(blockedNews.status, 403);
+
+    const blockedSettings = await reqJson(baseUrl, "/api/cms/look", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        districtName: "Changed",
+        shortName: "KDWA",
+        partnerStripPosition: "top",
+        footerSummary: "Summary",
+      },
+    });
+    assert.equal(blockedSettings.status, 403);
+
+    const created = await reqJson(baseUrl, "/api/cms/news", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        title: "District Selection Camp",
+        publishedOn: "2026-12-15",
+        image: "/assets/taolu-action.webp",
+        summary: "Selection summary text.",
+        body: "Full article content.",
+      },
+    });
+    assert.equal(created.status, 201);
+    const id = created.data.item.id;
+
+    let pub = await reqJson(baseUrl, "/api/cms/public");
+    assert.equal(pub.data.data.news.length, 1);
+
+    const hidden = await reqJson(baseUrl, `/api/cms/news/${id}/toggle`, {
+      method: "PATCH",
+      cookie: adminCookie,
+    });
+    assert.equal(hidden.status, 200);
+    assert.equal(hidden.data.item.visible, false);
+
+    pub = await reqJson(baseUrl, "/api/cms/public");
+    assert.equal(pub.data.data.news.length, 0);
+  });
+
+  it("stores visitor contact and FAQ messages and enforces inbox permissions", async () => {
+    const contactPost = await reqJson(baseUrl, "/api/messages/contact", {
+      method: "POST",
+      body: {
+        topic: "General Inquiry",
+        name: "Parent User",
+        email: "parent@example.com",
+        phone: "9876543210",
+        message: "Looking for beginner Taolu class timings.",
+      },
+    });
+    assert.equal(contactPost.status, 201);
+
+    const faqPost = await reqJson(baseUrl, "/api/messages/faq", {
+      method: "POST",
+      body: { question: "What gear is required for Sanda?" },
+    });
+    assert.equal(faqPost.status, 201);
+
+    const mediaInbox = await reqJson(baseUrl, "/api/messages", {
+      cookie: mediaCookie,
+    });
+    assert.equal(mediaInbox.status, 403);
+
+    const adminInbox = await reqJson(baseUrl, "/api/messages", {
+      cookie: adminCookie,
+    });
+    assert.equal(adminInbox.status, 200);
+    assert.equal(adminInbox.data.messages.length, 2);
+
+    const delRes = await reqJson(
+      baseUrl,
+      `/api/messages/${adminInbox.data.messages[0].id}`,
+      { method: "DELETE", cookie: adminCookie },
+    );
+    assert.equal(delRes.status, 200);
+  });
+});
