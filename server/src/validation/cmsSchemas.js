@@ -16,18 +16,19 @@ const optionalHttpsUrl = z
   .refine((v) => !v || v.startsWith("https://"), {
     message: "URL must start with https://",
   });
-const optionalYoutubeUrl = z
+const YOUTUBE_RE =
+  /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)[\w-]{6,}/;
+const DIRECT_VIDEO_RE =
+  /^https:\/\/(res\.cloudinary\.com\/[^/]+\/video\/|.*\.(mp4|webm|mov)(\?.*)?$)/i;
+
+const optionalVideoUrl = z
   .string()
   .trim()
-  .max(300)
-  .refine(
-    (v) =>
-      !v ||
-      /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{6,}/.test(
-        v,
-      ),
-    { message: "Use a valid https:// YouTube URL or leave blank" },
-  );
+  .max(400)
+  .refine((v) => !v || YOUTUBE_RE.test(v) || DIRECT_VIDEO_RE.test(v), {
+    message:
+      "Use a valid https:// YouTube link, Cloudinary video URL, or .mp4/.webm URL",
+  });
 
 const subEventSchema = z.object({
   id: z.string().trim().max(60).optional(),
@@ -97,6 +98,7 @@ export const CMS_MODULES = {
       docTitle: z.string().trim().min(2).max(140),
       text: z.string().trim().min(5).max(200),
       publishedOn: isoDate,
+      attachmentUrl: optionalHttpsOrAsset.default(""),
       details: z.string().trim().min(5).max(2000),
       sample: z.boolean().default(false),
     }),
@@ -163,7 +165,7 @@ export const CMS_MODULES = {
     kind: "many",
     schema: z.object({
       title: z.string().trim().min(2).max(120),
-      videoUrl: optionalYoutubeUrl.default(""),
+      videoUrl: optionalVideoUrl.default(""),
       thumb: optionalHttpsOrAsset.default("/assets/sanda-leitai.webp"),
       duration: z.string().trim().max(20).default("Coming Soon"),
       date: z.string().trim().max(30).default(""),
@@ -184,6 +186,7 @@ export const CMS_MODULES = {
       disciplineType: z.enum(["Taolu", "Sanda", "Taolu & Sanda"]),
       medal: z.string().trim().min(2).max(20),
       year: z.string().trim().min(2).max(16),
+      certificateImage: optionalHttpsOrAsset.default(""),
       sample: z.boolean().default(false),
     }),
   },
@@ -220,6 +223,7 @@ export const CMS_MODULES = {
       tenure: z.string().trim().max(40).default("Pending"),
       location: z.string().trim().min(2).max(80),
       credentials: z.string().trim().max(140).default(""),
+      photo: optionalHttpsOrAsset.default(""),
       bio: z.string().trim().max(600).default(""),
       sample: z.boolean().default(false),
     }),
@@ -235,6 +239,7 @@ export const CMS_MODULES = {
       validityLabel: z.string().trim().max(100).default(""),
       signatoryLabel: z.string().trim().max(100).default(""),
       note: z.string().trim().max(260).default(""),
+      certificateImage: optionalHttpsOrAsset.default(""),
       sample: z.boolean().default(false),
     }),
   },

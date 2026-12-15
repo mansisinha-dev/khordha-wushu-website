@@ -34,6 +34,11 @@ export const CMS_SITE_AND_NEWS_MODULES = {
         required: true,
       },
       {
+        name: "attachmentUrl",
+        label: "Circular Scan / Photo (Optional)",
+        type: "image",
+      },
+      {
         name: "details",
         label: "Full Notice Details",
         type: "textarea",
@@ -64,8 +69,8 @@ export const CMS_SITE_AND_NEWS_MODULES = {
       },
       {
         name: "image",
-        label: "Cover Image URL / Asset",
-        type: "text",
+        label: "Cover Photo / Attachment",
+        type: "image",
         required: true,
         defaultValue: "/assets/taolu-action.webp",
       },
@@ -119,8 +124,8 @@ export const CMS_SITE_AND_NEWS_MODULES = {
       },
       {
         name: "image",
-        label: "Cover Image URL / Asset",
-        type: "text",
+        label: "Event Cover Photo",
+        type: "image",
         defaultValue: "/assets/hero-wushu.webp",
       },
       {
@@ -172,8 +177,8 @@ export const CMS_SITE_AND_NEWS_MODULES = {
       },
       {
         name: "heroImage",
-        label: "Hero Image Asset",
-        type: "text",
+        label: "Hero Background Photo",
+        type: "image",
         defaultValue: "/assets/hero-wushu.webp",
       },
     ],
@@ -203,7 +208,7 @@ export const CMS_SITE_AND_NEWS_MODULES = {
         type: "textarea",
         maxLength: 800,
       },
-      { name: "image", label: "Feature Image Asset", type: "text" },
+      { name: "image", label: "Feature Story Photo", type: "image" },
       {
         name: "imageAlt",
         label: "Feature Image Alt Text",

@@ -1,3 +1,5 @@
+import AdminMediaInput from "./AdminMediaInput";
+
 export default function AdminCmsForm({
   moduleKey,
   cfg,
@@ -45,6 +47,20 @@ export default function AdminCmsForm({
                 />
                 <span>{field.label}</span>
               </label>
+            );
+          }
+          if (field.type === "image" || field.type === "video") {
+            return (
+              <AdminMediaInput
+                key={field.name}
+                id={id}
+                label={field.label}
+                value={val}
+                kind={field.type}
+                required={field.required}
+                maxLength={field.maxLength}
+                onChange={(nextVal) => onChangeField(field.name, nextVal)}
+              />
             );
           }
           return (

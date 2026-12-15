@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandlers.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCmsRouter } from "./routes/cms.js";
 import healthRouter from "./routes/health.js";
+import { createMediaRouter } from "./routes/media.js";
 import { createMessagesRouter } from "./routes/messages.js";
 import { createRolesRouter } from "./routes/roles.js";
 import { createUsersRouter } from "./routes/users.js";
@@ -28,6 +29,7 @@ export function createApp(options = {}) {
   app.use("/api/roles", createRolesRouter(authStore, middleware));
   app.use("/api/users", createUsersRouter(authStore, middleware));
   app.use("/api/cms", createCmsRouter(cmsStore, middleware));
+  app.use("/api/media", createMediaRouter(middleware));
   app.use("/api/messages", createMessagesRouter(cmsStore, middleware, options));
 
   app.use(notFoundHandler);

@@ -3,7 +3,7 @@ import {
   getHighlightVideos,
 } from "../../../services/galleryService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
-import { getYouTubeEmbedUrl } from "../../../utils/safeUrl";
+import { getDirectVideoUrl, getYouTubeEmbedUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
 import SiteImage from "../../common/SiteImage";
@@ -72,7 +72,9 @@ export function VideoModal({ id, onClose }) {
     retry,
   } = useAsyncData(getHighlightVideos, []);
   const vid = videos.find((v) => v.id === id) || videos[0];
-  const safeVideo = vid?.videoUrl ? getYouTubeEmbedUrl(vid.videoUrl) : "";
+  const safeYoutube = vid?.videoUrl ? getYouTubeEmbedUrl(vid.videoUrl) : "";
+  const safeDirectVideo =
+    !safeYoutube && vid?.videoUrl ? getDirectVideoUrl(vid.videoUrl) : "";
 
   return (
     <Modal
@@ -86,13 +88,21 @@ export function VideoModal({ id, onClose }) {
       ) : (
         <>
           <div className="video-stage">
-            {safeVideo ? (
+            {safeYoutube ? (
               <iframe
                 title={vid.title}
-                src={safeVideo}
+                src={safeYoutube}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                className="video-stage__frame"
+              />
+            ) : safeDirectVideo ? (
+              <video
+                controls
+                preload="metadata"
+                poster={vid.thumb}
+                src={safeDirectVideo}
                 className="video-stage__frame"
               />
             ) : (

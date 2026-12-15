@@ -34,6 +34,13 @@ export function AnnouncementModal({ id, onClose }) {
             <span className="pill">{ann.displayDate}</span>
           </div>
           <p className="fw-bold mb-sm">{ann.text}</p>
+          {ann.attachmentUrl && (
+            <SiteImage
+              src={ann.attachmentUrl}
+              alt={ann.docTitle}
+              className="modal__img"
+            />
+          )}
           <p className="text-md text-muted lh-relaxed">{ann.details}</p>
         </div>
       )}
@@ -147,6 +154,13 @@ export function RecognitionCertificateModal({ id, onClose, onNavigate }) {
             <SampleBadge show={rec.sample} />
           </div>
           {cert.title && <h4 className="mb-sm">{cert.title}</h4>}
+          {cert.certificateImage && (
+            <SiteImage
+              src={cert.certificateImage}
+              alt={cert.title || rec.body}
+              className="modal__img"
+            />
+          )}
           <p className="text-md text-muted lh-relaxed mb-md">{rec.summary}</p>
           <hr className="modal__divider" />
           <p className="text-sm mb-xs">
@@ -230,6 +244,13 @@ export function AchievementModal({ id, onClose, onNavigate }) {
           <p className="text-sm mb-xs">
             <strong>Category &amp; Year:</strong> {ach.category} · {ach.year}
           </p>
+          {ach.certificateImage && (
+            <SiteImage
+              src={ach.certificateImage}
+              alt={ach.tournament}
+              className="modal__img"
+            />
+          )}
           <hr className="modal__divider" />
           <p className="text-xs text-muted mb-md">
             {ach.sample

@@ -17,6 +17,7 @@ export async function getRecognitions() {
         validityLabel: rec.validityLabel || "",
         signatoryLabel: rec.signatoryLabel || "",
         note: rec.note || "",
+        certificateImage: rec.certificateImage || "",
       },
     }));
   });

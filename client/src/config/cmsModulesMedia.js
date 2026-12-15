@@ -20,8 +20,8 @@ export const CMS_MEDIA_AND_MEDALS_MODULES = {
       },
       {
         name: "cover",
-        label: "Cover Image URL / Asset",
-        type: "text",
+        label: "Album Cover Photo",
+        type: "image",
         defaultValue: "/assets/championship-podium.webp",
       },
       { name: "sample", label: "Mark as Sample Content", type: "checkbox" },
@@ -49,8 +49,8 @@ export const CMS_MEDIA_AND_MEDALS_MODULES = {
       },
       {
         name: "src",
-        label: "Image URL / Asset",
-        type: "text",
+        label: "Gallery Photo",
+        type: "image",
         required: true,
         defaultValue: "/assets/taolu-action.webp",
       },
@@ -80,14 +80,14 @@ export const CMS_MEDIA_AND_MEDALS_MODULES = {
       },
       {
         name: "videoUrl",
-        label: "YouTube Link (blank = coming soon)",
-        type: "text",
-        maxLength: 300,
+        label: "Video Link (YouTube Recommended or Direct MP4)",
+        type: "video",
+        maxLength: 400,
       },
       {
         name: "thumb",
-        label: "Thumbnail Asset",
-        type: "text",
+        label: "Video Thumbnail Photo",
+        type: "image",
         defaultValue: "/assets/sanda-leitai.webp",
       },
       {
@@ -181,6 +181,11 @@ export const CMS_MEDIA_AND_MEDALS_MODULES = {
         required: true,
         maxLength: 16,
         defaultValue: "2026",
+      },
+      {
+        name: "certificateImage",
+        label: "Certificate / Podium Photo (Optional)",
+        type: "image",
       },
       { name: "sample", label: "Mark as Sample Content", type: "checkbox" },
     ],

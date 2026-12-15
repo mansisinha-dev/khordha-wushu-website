@@ -147,3 +147,37 @@ export function deleteVisitorMessage(id) {
     method: "DELETE",
   });
 }
+
+export async function uploadMediaToCloudinary(file, resourceType = "image") {
+  const sig = await requestJson("/api/media/signature", {
+    method: "POST",
+    body: JSON.stringify({ resourceType }),
+  });
+  if (!sig.configured) {
+    throw new Error(
+      sig.message || "Cloudinary is not configured in server/.env yet.",
+    );
+  }
+  const type = sig.resourceType || resourceType;
+  const form = new FormData();
+  form.append("file", file);
+  if (sig.folder) form.append("folder", sig.folder);
+  if (sig.mode === "signed") {
+    form.append("api_key", sig.apiKey);
+    form.append("timestamp", String(sig.timestamp));
+    form.append("signature", sig.signature);
+  } else {
+    form.append("upload_preset", sig.uploadPreset);
+  }
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(sig.cloudName)}/${encodeURIComponent(type)}/upload`,
+    { method: "POST", body: form },
+  );
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.secure_url) {
+    throw new Error(
+      body?.error?.message || "Cloudinary upload failed. Check preset/keys.",
+    );
+  }
+  return body.secure_url;
+}

@@ -133,4 +133,14 @@ describe("Server security, error handlers, and validation", () => {
     });
     assert.equal(limitedRes.status, 429);
   });
+
+  it("blocks unauthenticated requests to /api/media/signature", async (t) => {
+    const baseUrl = await startTempServer(app, t);
+    const res = await fetch(`${baseUrl}/api/media/signature`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ resourceType: "image" }),
+    });
+    assert.equal(res.status, 401);
+  });
 });
