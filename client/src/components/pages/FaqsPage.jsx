@@ -45,6 +45,9 @@ export default function FaqsPage({ onNavigate }) {
     if (!cleaned) return;
     const result = await submitFaqQuestion(cleaned);
     setStatusMsg(result.message);
+    if (result.delivered) {
+      setQuestion("");
+    }
   };
 
   return (
@@ -157,7 +160,7 @@ export default function FaqsPage({ onNavigate }) {
             </div>
             <div className="flex-row--md">
               <button type="submit" className="btn btn--primary btn--sm">
-                Submit Question (Preview)
+                Submit Question
               </button>
               <a
                 href="#/contact"

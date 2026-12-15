@@ -1,5 +1,6 @@
 import { ANNOUNCEMENTS, NEWS_ITEMS } from "../data/landingNewsEvents.js";
 import { formatIsoDate } from "../utils/dates.js";
+import { getPublicCmsSlice } from "./publicCmsCache.js";
 import { cachedService, prepareList } from "./serviceUtils.js";
 
 function byNewestDate(a, b) {
@@ -14,15 +15,19 @@ function enrichDatedItem(item) {
 }
 
 export async function getAnnouncements() {
-  return cachedService("announcements", () =>
-    prepareList(ANNOUNCEMENTS).sort(byNewestDate).map(enrichDatedItem),
-  );
+  return cachedService("announcements", async () => {
+    const live = await getPublicCmsSlice("announcements");
+    const source = Array.isArray(live) ? live : ANNOUNCEMENTS;
+    return prepareList(source).sort(byNewestDate).map(enrichDatedItem);
+  });
 }
 
 export async function getNewsItems() {
-  return cachedService("newsItems", () =>
-    prepareList(NEWS_ITEMS).sort(byNewestDate).map(enrichDatedItem),
-  );
+  return cachedService("newsItems", async () => {
+    const live = await getPublicCmsSlice("news");
+    const source = Array.isArray(live) ? live : NEWS_ITEMS;
+    return prepareList(source).sort(byNewestDate).map(enrichDatedItem);
+  });
 }
 
 export async function getNewsFeed() {

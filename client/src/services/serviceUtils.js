@@ -1,3 +1,5 @@
+import { clearPublicCmsCache } from "./publicCmsCache.js";
+
 const serviceCache = new Map();
 
 export function cloneValue(value) {
@@ -13,6 +15,7 @@ export function prepareList(items) {
 
 export function clearServiceCache() {
   serviceCache.clear();
+  clearPublicCmsCache();
 }
 
 export function cachedService(key, loader) {

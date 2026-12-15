@@ -43,6 +43,12 @@ export default function ContactPage({ onNavigate }) {
       message: message.trim(),
     });
     setStatusMsg(result.message);
+    if (result.delivered) {
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+    }
   };
 
   return (
@@ -154,7 +160,7 @@ export default function ContactPage({ onNavigate }) {
               </div>
 
               <button type="submit" className="btn btn--primary">
-                Send Inquiry (Preview)
+                Send Inquiry
               </button>
               {statusMsg && <p className="form-status-note">{statusMsg}</p>}
             </form>
