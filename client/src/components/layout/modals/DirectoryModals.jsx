@@ -108,7 +108,17 @@ export function MemberModal({ id, onClose }) {
       ) : (
         <>
           <div className="flex-row gap-md mb-lg">
-            <div className="member-avatar member-avatar--lg">{m.initials}</div>
+            <div className="member-avatar member-avatar--lg">
+              {m.photo ? (
+                <img
+                  src={safeUrl(m.photo, "")}
+                  alt={m.name}
+                  className="member-avatar__img"
+                />
+              ) : (
+                m.initials
+              )}
+            </div>
             <div>
               <div className="flex-row--sm mb-xs">
                 <span className="pill pill--gold">Tenure: {m.tenure}</span>

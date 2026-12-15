@@ -1,27 +1,44 @@
 import { getMembersHierarchy } from "../../services/membersService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
+import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 
-function MemberCard({ member, isTop = false, onSelect }) {
+function MemberCard({ member, tierClass = "", onSelect }) {
+  const photoUrl = member.photo ? safeUrl(member.photo, "") : "";
   return (
-    <article className={`member-node${isTop ? " member-node--top" : ""}`}>
-      <div className="member-node__top">
-        <div className="member-avatar">{member.initials}</div>
-        <div className="flex-end-wrap">
-          <SampleBadge show={member.sample} />
-          <span className="pill pill--gold">{member.tenure}</span>
+    <article className={`member-node ${tierClass}`}>
+      <div className="member-node__header">
+        <div className="member-avatar">
+          {photoUrl ? (
+            <img
+              src={photoUrl}
+              alt={member.name}
+              className="member-avatar__img"
+            />
+          ) : (
+            member.initials
+          )}
+        </div>
+        <div className="member-node__titles">
+          <div className="member-node__role">{member.role}</div>
+          <h3 className="member-node__name">{member.name}</h3>
         </div>
       </div>
-      <div>
-        <div className="member-node__role">{member.role}</div>
-        <h3 className="text-md mt-xs">{member.name}</h3>
+
+      <div className="member-node__badges">
+        <span className="pill pill--gold">{member.tenure}</span>
+        <SampleBadge show={member.sample} />
       </div>
-      <p className="member-node__cred">{member.credentials}</p>
+
+      {member.credentials && (
+        <p className="member-node__cred">{member.credentials}</p>
+      )}
+
       <div className="member-node__foot">
         <span>
           <Icon name="mapPin" size={13} /> {member.location}
@@ -31,10 +48,46 @@ function MemberCard({ member, isTop = false, onSelect }) {
           className="btn btn--sm btn--outline"
           onClick={() => onSelect(member.id)}
         >
-          Profile ↗
+          View Profile
         </button>
       </div>
     </article>
+  );
+}
+
+function getRowModifier(count) {
+  if (count <= 1) return "org-row--one";
+  if (count === 2) return "org-row--two";
+  return "org-row--three";
+}
+
+function TreeBranchSection({
+  tierLabel,
+  members,
+  tierClass,
+  onSelect,
+  hasParentStem = true,
+}) {
+  if (!members.length) return null;
+  return (
+    <>
+      {hasParentStem && <div className="org-stem" />}
+      <span className="org-tier-label">
+        <span>{tierLabel}</span>
+        <span className="org-tier-count">{members.length}</span>
+      </span>
+      <div className="org-stem org-stem--sm" />
+      <div className={`org-row ${getRowModifier(members.length)}`}>
+        {members.map((m) => (
+          <MemberCard
+            key={m.id}
+            member={m}
+            tierClass={tierClass}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -68,39 +121,25 @@ export default function MembersPage({ onOpenMember, onNavigate }) {
           <AsyncState loading={loading} error={error} onRetry={retry} />
         ) : (
           <div className="org-tree">
-            <span className="org-tier-label">Tier 1 · Executive Head</span>
-            <div className="org-apex">
-              {tier1.map((m) => (
-                <MemberCard
-                  key={m.id}
-                  member={m}
-                  isTop
-                  onSelect={onOpenMember}
-                />
-              ))}
-            </div>
-
-            <div className="org-stem" />
-            <span className="org-tier-label mb-0">
-              Tier 2 · Core Office Bearers
-            </span>
-            <div className="org-stem org-stem--sm" />
-            <div className="org-row">
-              {tier2.map((m) => (
-                <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
-              ))}
-            </div>
-
-            <div className="org-stem" />
-            <span className="org-tier-label mb-0">
-              Tier 3 · Technical &amp; District Coordinators
-            </span>
-            <div className="org-stem org-stem--sm" />
-            <div className="org-row">
-              {tier3.map((m) => (
-                <MemberCard key={m.id} member={m} onSelect={onOpenMember} />
-              ))}
-            </div>
+            <TreeBranchSection
+              tierLabel="Tier 1 · Executive Head"
+              members={tier1}
+              tierClass="member-node--top"
+              onSelect={onOpenMember}
+              hasParentStem={false}
+            />
+            <TreeBranchSection
+              tierLabel="Tier 2 · Core Office Bearers"
+              members={tier2}
+              tierClass="member-node--core"
+              onSelect={onOpenMember}
+            />
+            <TreeBranchSection
+              tierLabel="Tier 3 · Technical & District Coordinators"
+              members={tier3}
+              tierClass="member-node--coord"
+              onSelect={onOpenMember}
+            />
           </div>
         )}
       </SectionBackground>
