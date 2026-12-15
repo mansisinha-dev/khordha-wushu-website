@@ -10,6 +10,7 @@ import {
 } from "../../services/adminApi";
 import { clearServiceCache } from "../../services/serviceUtils";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import AdminCmsForm from "./AdminCmsForm";
 
 function toFormValues(fields, item, relationItems) {
@@ -181,7 +182,7 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
               className="btn btn--primary btn--sm"
               onClick={openNew}
             >
-              + Add New
+              <Icon name="plus" size={14} /> Add New
             </button>
           )}
         </div>
@@ -243,7 +244,7 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
                               className="btn btn--sm btn--outline"
                               onClick={() => openEdit(item)}
                             >
-                              Edit
+                              <Icon name="edit" size={13} /> Edit
                             </button>
                           )}
                           {can("hide") && (
@@ -252,6 +253,10 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
                               className="btn btn--sm btn--outline"
                               onClick={() => handleToggle(item)}
                             >
+                              <Icon
+                                name={item.visible !== false ? "eyeOff" : "eye"}
+                                size={13}
+                              />{" "}
                               {item.visible !== false ? "Hide" : "Show"}
                             </button>
                           )}
@@ -261,7 +266,7 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
                               className="btn btn--sm btn--outline"
                               onClick={() => handleDelete(item)}
                             >
-                              Delete
+                              <Icon name="trash" size={13} /> Delete
                             </button>
                           )}
                         </div>

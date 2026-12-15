@@ -8,6 +8,7 @@ import {
   updateRole,
 } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 
 const ACTION_COLS = ["view", "create", "edit", "hide", "delete"];
 
@@ -53,6 +54,17 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
     setSelectedPerms((prev) =>
       prev.includes(code) ? prev.filter((x) => x !== code) : [...prev, code],
     );
+  };
+
+  const selectAllAssignable = () => {
+    const allCodes = catalog
+      .filter((screen) => !screen.platformOnly)
+      .flatMap((screen) =>
+        screen.actions
+          .map((act) => `${screen.word}.${act}`)
+          .filter((code) => can(code)),
+      );
+    setSelectedPerms(allCodes);
   };
 
   const handleSave = async (e) => {
@@ -109,10 +121,11 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
   return (
     <div className="form-stack">
       <div className="panel">
-        <span className="eyebrow">Step 5 · Roles &amp; Permissions</span>
+        <span className="eyebrow">Roles &amp; Permissions</span>
         <h2 className="mb-xs">Roles Directory</h2>
         <p className="text-sm text-muted mb-md">
-          Roles group permissions (`word.action`) without changing code.
+          Roles group three-part permissions (<code>page.section.action</code>)
+          without changing code.
         </p>
 
         {actionError && (
@@ -158,7 +171,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                             className="btn btn--sm btn--outline"
                             onClick={() => startEdit(role)}
                           >
-                            Edit
+                            <Icon name="edit" size={13} /> Edit
                           </button>
                         )}
                         {can("admin.roles.hide") && (
@@ -167,6 +180,10 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                             className="btn btn--sm btn--outline"
                             onClick={() => handleToggle(role)}
                           >
+                            <Icon
+                              name={role.isActive ? "eyeOff" : "eye"}
+                              size={13}
+                            />{" "}
                             {role.isActive ? "Hide" : "Show"}
                           </button>
                         )}
@@ -176,7 +193,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                             className="btn btn--sm btn--outline"
                             onClick={() => handleDelete(role)}
                           >
-                            Delete
+                            <Icon name="trash" size={13} /> Delete
                           </button>
                         )}
                       </div>
@@ -234,12 +251,30 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
             </div>
 
             <div>
-              <div className="form-label">Permissions Matrix</div>
+              <div className="flex-between mb-sm">
+                <div className="form-label mb-0">Permissions Matrix</div>
+                <div className="flex-row--sm">
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--outline"
+                    onClick={selectAllAssignable}
+                  >
+                    <Icon name="check" size={13} /> Select All
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--outline"
+                    onClick={() => setSelectedPerms([])}
+                  >
+                    <Icon name="close" size={13} /> Clear All
+                  </button>
+                </div>
+              </div>
               <div className="admin-matrix-wrap">
                 <table className="admin-matrix">
                   <thead>
                     <tr>
-                      <th>Admin Screen (`word`)</th>
+                      <th>Module (`page.section`)</th>
                       {ACTION_COLS.map((act) => (
                         <th key={act}>{act[0].toUpperCase() + act.slice(1)}</th>
                       ))}

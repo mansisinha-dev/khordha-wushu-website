@@ -3,12 +3,35 @@ import { CMS_UI_MODULES } from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getSession, logoutAdmin } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import AdminAccountPanel from "./AdminAccountPanel";
 import AdminCmsModulePanel from "./AdminCmsModulePanel";
 import AdminInboxPanel from "./AdminInboxPanel";
 import AdminLoginPanel from "./AdminLoginPanel";
+import AdminOverviewStrip from "./AdminOverviewStrip";
 import AdminRolesPanel from "./AdminRolesPanel";
 import AdminUsersPanel from "./AdminUsersPanel";
+
+const MODULE_ICONS = {
+  announcements: "megaphone",
+  news: "newspaper",
+  events: "calendar",
+  albums: "layers",
+  photos: "camera",
+  videos: "video",
+  achievements: "award",
+  dojos: "mapPin",
+  members: "users",
+  recognitions: "fileText",
+  faqs: "helpCircle",
+  partners: "shield",
+  hero: "compass",
+  about: "building",
+  values: "check",
+  testimonials: "user",
+  stats: "grid",
+  contact: "mail",
+};
 
 const CONTENT_ORDER = [
   "announcements",
@@ -96,6 +119,7 @@ export default function AdminWorkspace({
 
   const contentNav = CONTENT_ORDER.map((key) => ({
     id: key,
+    icon: MODULE_ICONS[key] || "layers",
     ...CMS_UI_MODULES[key],
   })).filter((cfg) => hasPerm(`${cfg.permPrefix}.view`));
 
@@ -150,11 +174,24 @@ export default function AdminWorkspace({
   return (
     <div className="admin-shell">
       <header className="admin-topbar">
-        <div className="flex-row--md">
-          <strong>Khurda District Wushu · Admin Panel</strong>
-          <span className="pill pill--gold">
-            {user.isPlatformAdmin ? "Platform Admin" : user.name}
-          </span>
+        <div className="admin-brand">
+          <img
+            src="/assets/khurda-logo.webp"
+            alt="Khurda District Wushu Emblem"
+            className="admin-brand__logo"
+          />
+          <div>
+            <span className="admin-brand__title">
+              Khurda District Wushu · CMS Console
+            </span>
+            <span className="admin-brand__sub">
+              Signed in as {user.name} (
+              {user.isPlatformAdmin
+                ? "Platform Admin"
+                : user.roles?.[0]?.name || "Staff"}
+              )
+            </span>
+          </div>
         </div>
         <div className="flex-row--sm">
           <button
@@ -162,21 +199,22 @@ export default function AdminWorkspace({
             className="btn btn--sm btn--outline"
             onClick={onToggleTheme}
           >
-            {theme === "dark" ? "Light Theme" : "Dark Theme"}
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={14} />{" "}
+            {theme === "dark" ? "Light" : "Dark"}
           </button>
           <button
             type="button"
             className="btn btn--sm btn--outline"
             onClick={() => onNavigate("/")}
           >
-            View Website ↗
+            <Icon name="link" size={14} /> Visitor Site
           </button>
           <button
             type="button"
             className="btn btn--sm btn--primary"
             onClick={handleLogout}
           >
-            Log Out
+            <Icon name="logOut" size={14} /> Log Out
           </button>
         </div>
       </header>
@@ -191,7 +229,17 @@ export default function AdminWorkspace({
               className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
               onClick={() => onNavigate(`/admin/${item.id}`)}
             >
-              {item.label}
+              <Icon
+                name={
+                  item.id === "users"
+                    ? "users"
+                    : item.id === "roles"
+                      ? "shield"
+                      : "user"
+                }
+                size={15}
+              />
+              <span>{item.label}</span>
             </button>
           ))}
 
@@ -205,7 +253,8 @@ export default function AdminWorkspace({
                   className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
                   onClick={() => onNavigate(`/admin/${item.id}`)}
                 >
-                  {item.label}
+                  <Icon name={item.icon} size={15} />
+                  <span>{item.label}</span>
                 </button>
               ))}
             </>
@@ -220,7 +269,8 @@ export default function AdminWorkspace({
                   className={`admin-nav-btn${activeTab === "inbox" ? " is-active" : ""}`}
                   onClick={() => onNavigate("/admin/inbox")}
                 >
-                  Visitor Inbox
+                  <Icon name="inbox" size={15} />
+                  <span>Visitor Inbox</span>
                 </button>
               )}
               {canLook && (
@@ -229,14 +279,24 @@ export default function AdminWorkspace({
                   className={`admin-nav-btn${activeTab === "look" ? " is-active" : ""}`}
                   onClick={() => onNavigate("/admin/look")}
                 >
-                  Site Settings
+                  <Icon name="sliders" size={15} />
+                  <span>Site Settings</span>
                 </button>
               )}
             </>
           )}
         </aside>
 
-        <section className="admin-main">{renderBody()}</section>
+        <section className="admin-main">
+          <AdminOverviewStrip
+            user={user}
+            contentNav={contentNav}
+            canInbox={canInbox}
+            activeTab={activeTab}
+            onNavigate={onNavigate}
+          />
+          {renderBody()}
+        </section>
       </div>
     </div>
   );

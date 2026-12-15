@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { loginAdmin } from "../../services/adminApi";
+import Icon from "../common/Icon";
 
 export default function AdminLoginPanel({ onSuccess, onBackToSite }) {
   const [email, setEmail] = useState("");
@@ -24,12 +25,21 @@ export default function AdminLoginPanel({ onSuccess, onBackToSite }) {
   return (
     <div className="admin-shell admin-login-wrap">
       <div className="panel admin-login-card">
-        <span className="eyebrow">Khurda District Wushu · Admin Portal</span>
-        <h1 className="mb-xs">Admin Sign In</h1>
-        <p className="text-sm text-muted mb-md">
-          Accounts are created by your Platform Admin or Association Admin.
-          Public sign-up is disabled.
-        </p>
+        <div className="admin-login-brand">
+          <img src="/assets/khurda-logo.webp" alt="Khurda Wushu Crest" />
+          <div>
+            <span className="eyebrow">Khurda District Wushu</span>
+            <h1 className="mb-0">Admin &amp; CMS Portal</h1>
+          </div>
+        </div>
+
+        <div className="admin-security-note">
+          <Icon name="shield" size={16} />
+          <span>
+            Role-based access control is active. Accounts are provisioned by
+            your Platform Admin; public sign-up is disabled.
+          </span>
+        </div>
 
         {error && (
           <div className="admin-alert mb-md" role="alert">
@@ -74,14 +84,15 @@ export default function AdminLoginPanel({ onSuccess, onBackToSite }) {
               className="btn btn--primary"
               disabled={submitting}
             >
-              {submitting ? "Signing in..." : "Sign In"}
+              <Icon name="shield" size={15} />{" "}
+              {submitting ? "Signing in..." : "Sign In to Console"}
             </button>
             <button
               type="button"
               className="btn btn--outline"
               onClick={onBackToSite}
             >
-              ← Back to Website
+              <Icon name="compass" size={15} /> Back to Website
             </button>
           </div>
         </form>

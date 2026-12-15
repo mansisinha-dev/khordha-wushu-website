@@ -9,6 +9,7 @@ import {
   updateUser,
 } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 
 export default function AdminUsersPanel({ currentUser }) {
   const fetchUsersAndRoles = useCallback(
@@ -124,7 +125,7 @@ export default function AdminUsersPanel({ currentUser }) {
   return (
     <div className="form-stack">
       <div className="panel">
-        <span className="eyebrow">Step 4 &amp; 5 · Accounts</span>
+        <span className="eyebrow">Accounts &amp; Access</span>
         <h2 className="mb-xs">Admin &amp; Staff Users</h2>
         <p className="text-sm text-muted mb-md">
           Platform Admin accounts are protected and cannot be altered or
@@ -195,7 +196,7 @@ export default function AdminUsersPanel({ currentUser }) {
                                 className="btn btn--sm btn--outline"
                                 onClick={() => startEdit(u)}
                               >
-                                Edit
+                                <Icon name="edit" size={13} /> Edit
                               </button>
                             )}
                             {can("admin.users.hide") &&
@@ -206,6 +207,10 @@ export default function AdminUsersPanel({ currentUser }) {
                                   className="btn btn--sm btn--outline"
                                   onClick={() => handleToggle(u)}
                                 >
+                                  <Icon
+                                    name={u.isActive ? "eyeOff" : "eye"}
+                                    size={13}
+                                  />{" "}
                                   {u.isActive ? "Turn Off" : "Activate"}
                                 </button>
                               )}
@@ -217,7 +222,7 @@ export default function AdminUsersPanel({ currentUser }) {
                                   className="btn btn--sm btn--outline"
                                   onClick={() => handleDelete(u)}
                                 >
-                                  Delete
+                                  <Icon name="trash" size={13} /> Delete
                                 </button>
                               )}
                           </div>

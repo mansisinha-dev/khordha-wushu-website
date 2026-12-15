@@ -5,6 +5,7 @@ import {
   listVisitorMessages,
 } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import Modal from "../layout/Modal";
 
 export default function AdminInboxPanel({ currentUser }) {
@@ -112,7 +113,7 @@ export default function AdminInboxPanel({ currentUser }) {
                         className="btn btn--sm btn--outline"
                         onClick={() => setSelected(msg)}
                       >
-                        Read
+                        <Icon name="eye" size={13} /> Read
                       </button>
                       {canDelete(msg) && (
                         <button
@@ -120,7 +121,7 @@ export default function AdminInboxPanel({ currentUser }) {
                           className="btn btn--sm btn--outline"
                           onClick={() => handleDelete(msg)}
                         >
-                          Delete
+                          <Icon name="trash" size={13} /> Delete
                         </button>
                       )}
                     </div>
