@@ -24,6 +24,7 @@ export const SITE_SETTINGS = {
       "/recognitions": "Affiliations & Recognitions",
       "/faqs": "FAQs",
       "/contact": "Contact Us",
+      "/admin": "Admin Portal",
     },
   },
   partnerStripPosition: "top",

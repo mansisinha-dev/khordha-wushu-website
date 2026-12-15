@@ -28,6 +28,7 @@ const RecognitionsPage = lazy(
 );
 const FaqsPage = lazy(() => import("./components/pages/FaqsPage"));
 const ContactPage = lazy(() => import("./components/pages/ContactPage"));
+const AdminWorkspace = lazy(() => import("./components/admin/AdminWorkspace"));
 
 function readHashRoute() {
   const raw = (window.location.hash || "#/").replace(/^#/, "");
@@ -164,10 +165,36 @@ export default function App() {
         return <FaqsPage onNavigate={navigate} />;
       case "/contact":
         return <ContactPage onNavigate={navigate} />;
+      case "/admin":
+        return (
+          <AdminWorkspace
+            subRoute={route.param}
+            theme={theme}
+            onToggleTheme={() =>
+              setTheme((t) => (t === "dark" ? "light" : "dark"))
+            }
+            onNavigate={navigate}
+          />
+        );
       default:
         return <NotFoundPage onNavigate={navigate} />;
     }
   };
+
+  const isAdminRoute = route.path === "/admin";
+  if (isAdminRoute) {
+    return (
+      <Suspense
+        fallback={
+          <div className="admin-shell admin-login-wrap">
+            <AsyncState loading loadingText="Loading admin workspace..." />
+          </div>
+        }
+      >
+        {renderPage()}
+      </Suspense>
+    );
+  }
 
   const isHome = route.path === "/";
   const partnerStrip = <PartnerStrip isHome={isHome} />;
