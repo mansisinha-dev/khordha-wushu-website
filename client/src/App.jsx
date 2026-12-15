@@ -64,7 +64,14 @@ export default function App() {
   } = useDemoSettings();
   const [modal, setModal] = useState(null);
 
+  const isAdminRoute = route.path === "/admin";
+
   useDocumentTitle(route.path);
+
+  useEffect(() => {
+    document.body.classList.toggle("is-admin-route", isAdminRoute);
+    return () => document.body.classList.remove("is-admin-route");
+  }, [isAdminRoute]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -181,7 +188,6 @@ export default function App() {
     }
   };
 
-  const isAdminRoute = route.path === "/admin";
   if (isAdminRoute) {
     return (
       <Suspense
