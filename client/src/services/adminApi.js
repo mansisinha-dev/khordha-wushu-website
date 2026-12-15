@@ -103,3 +103,47 @@ export function deleteUser(id) {
     method: "DELETE",
   });
 }
+export function listCmsItems(moduleKey) {
+  return requestJson(`/api/cms/${encodeURIComponent(moduleKey)}`);
+}
+
+export function createCmsItem(moduleKey, payload) {
+  return requestJson(`/api/cms/${encodeURIComponent(moduleKey)}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateCmsItem(moduleKey, id, payload) {
+  return requestJson(
+    `/api/cms/${encodeURIComponent(moduleKey)}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export function toggleCmsItem(moduleKey, id) {
+  return requestJson(
+    `/api/cms/${encodeURIComponent(moduleKey)}/${encodeURIComponent(id)}/toggle`,
+    { method: "PATCH" },
+  );
+}
+
+export function deleteCmsItem(moduleKey, id) {
+  return requestJson(
+    `/api/cms/${encodeURIComponent(moduleKey)}/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+}
+
+export function listVisitorMessages() {
+  return requestJson("/api/messages");
+}
+
+export function deleteVisitorMessage(id) {
+  return requestJson(`/api/messages/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
