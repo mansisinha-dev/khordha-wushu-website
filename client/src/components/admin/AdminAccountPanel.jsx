@@ -1,13 +1,28 @@
 import { useState } from "react";
-import { updateOwnPassword } from "../../services/adminApi";
+import {
+  requestPasswordReset,
+  updateOwnPassword,
+} from "../../services/adminApi";
 
 export default function AdminAccountPanel({ user, onPasswordChanged }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [status, setStatus] = useState("");
+  const [resetNote, setResetNote] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const handleForgotInside = async () => {
+    setError("");
+    setResetNote("");
+    try {
+      const res = await requestPasswordReset(user.email);
+      setResetNote(res.message);
+    } catch (err) {
+      setError(err.message || "Unable to submit reset request");
+    }
+  };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
@@ -115,13 +130,29 @@ export default function AdminAccountPanel({ user, onPasswordChanged }) {
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
-          <button
-            type="submit"
-            className="btn btn--primary btn--sm"
-            disabled={saving}
-          >
-            {saving ? "Saving..." : "Update Password"}
-          </button>
+          <div className="flex-row--md">
+            <button
+              type="submit"
+              className="btn btn--primary btn--sm"
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Update Password"}
+            </button>
+            {!user.isPlatformAdmin && (
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={handleForgotInside}
+              >
+                Forgot Current Password? Request Reset
+              </button>
+            )}
+          </div>
+          {resetNote && (
+            <p className="form-status-note" role="status">
+              {resetNote}
+            </p>
+          )}
         </form>
       </div>
 

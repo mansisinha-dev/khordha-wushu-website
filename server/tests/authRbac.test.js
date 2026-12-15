@@ -32,6 +32,7 @@ function createMemoryAuthStore() {
     isActive: u.isActive !== false,
     isPlatformAdmin: Boolean(u.isPlatformAdmin),
     mustChangePassword: Boolean(u.mustChangePassword),
+    resetRequestedAt: u.resetRequestedAt || null,
     roles: u.roleIds
       .map((rid) => roles.get(rid))
       .filter(Boolean)
@@ -72,12 +73,16 @@ function createMemoryAuthStore() {
       if (patch.name !== undefined) cur.name = patch.name;
       if (patch.email !== undefined)
         cur.email = patch.email.toLowerCase().trim();
-      if (patch.passwordHash !== undefined)
+      if (patch.passwordHash !== undefined) {
         cur.passwordHash = patch.passwordHash;
+        cur.resetRequestedAt = null;
+      }
       if (patch.roleIds !== undefined) cur.roleIds = [...patch.roleIds];
       if (patch.isActive !== undefined) cur.isActive = patch.isActive;
       if (patch.mustChangePassword !== undefined)
         cur.mustChangePassword = patch.mustChangePassword;
+      if (patch.resetRequestedAt !== undefined)
+        cur.resetRequestedAt = patch.resetRequestedAt;
       return serializeUser(cur);
     },
     async deleteUser(id) {
@@ -356,5 +361,21 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(pMe.status, 200);
     assert.equal(pMe.data.user.permissions.includes("global.look.edit"), true);
+  });
+
+  it("logs forgot-password requests safely without user enumeration", async () => {
+    const unknownRes = await jsonReq(baseUrl, "/api/auth/forgot-password", {
+      method: "POST",
+      body: { email: "nobody@example.com" },
+    });
+    assert.equal(unknownRes.status, 200);
+
+    const knownRes = await jsonReq(baseUrl, "/api/auth/forgot-password", {
+      method: "POST",
+      body: { email: "secretary@example.com" },
+    });
+    assert.equal(knownRes.status, 200);
+    const updatedUser = await store.findUserById(adminId);
+    assert.ok(updatedUser.resetRequestedAt);
   });
 });

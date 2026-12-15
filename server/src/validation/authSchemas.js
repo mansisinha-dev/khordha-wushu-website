@@ -15,6 +15,10 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(72),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email().max(120),
+});
+
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1).max(72),
   newPassword: z.string().regex(STRONG_PASSWORD_REGEX),

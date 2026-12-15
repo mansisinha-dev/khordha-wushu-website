@@ -11,6 +11,7 @@ import {
 import { validateBody } from "../validation/enquirySchema.js";
 import {
   changePasswordSchema,
+  forgotPasswordSchema,
   loginSchema,
 } from "../validation/authSchemas.js";
 
@@ -65,6 +66,28 @@ export function createAuthRouter(store, middleware, options = {}) {
     res.clearCookie(SESSION_COOKIE_NAME, cookieOptions(0));
     res.json({ ok: true });
   });
+
+  router.post(
+    "/forgot-password",
+    limiter,
+    validateBody(forgotPasswordSchema),
+    async (req, res, next) => {
+      try {
+        const rawUser = await store.findUserByEmail(req.validatedBody.email);
+        if (rawUser && rawUser.isActive !== false && store.updateUser) {
+          await store.updateUser(String(rawUser._id || rawUser.id), {
+            resetRequestedAt: new Date(),
+          });
+        }
+        res.json({
+          message:
+            "If an active account matches that email, a reset request has been logged for your Platform Admin or Association Admin.",
+        });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 
   router.get("/me", middleware.requireAuth, (req, res) => {
     res.json({

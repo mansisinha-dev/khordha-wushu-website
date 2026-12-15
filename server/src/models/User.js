@@ -38,6 +38,10 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    resetRequestedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

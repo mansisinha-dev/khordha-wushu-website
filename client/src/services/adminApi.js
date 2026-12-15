@@ -44,6 +44,13 @@ export function updateOwnPassword(currentPassword, newPassword) {
   });
 }
 
+export function requestPasswordReset(email) {
+  return requestJson("/api/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 export function listRoles() {
   return requestJson("/api/roles");
 }

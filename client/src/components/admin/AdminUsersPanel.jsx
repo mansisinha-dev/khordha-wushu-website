@@ -168,6 +168,11 @@ export default function AdminUsersPanel({
                       <td className="fw-bold">
                         {u.name}{" "}
                         {isSelf && <span className="pill pill--gold">You</span>}
+                        {u.resetRequestedAt && (
+                          <span className="pill pill--crimson">
+                            Reset Requested
+                          </span>
+                        )}
                       </td>
                       <td className="text-sm text-muted">{u.email}</td>
                       <td>

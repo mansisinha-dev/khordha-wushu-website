@@ -38,6 +38,7 @@ function serializeUser(doc, rolesList = []) {
     isActive: doc.isActive !== false,
     isPlatformAdmin: Boolean(doc.isPlatformAdmin),
     mustChangePassword: Boolean(doc.mustChangePassword),
+    resetRequestedAt: doc.resetRequestedAt || null,
     roles,
   };
 }
@@ -81,12 +82,16 @@ export function createMongooseAuthStore() {
       if (patch.name !== undefined) update.name = patch.name;
       if (patch.email !== undefined)
         update.email = patch.email.toLowerCase().trim();
-      if (patch.passwordHash !== undefined)
+      if (patch.passwordHash !== undefined) {
         update.passwordHash = patch.passwordHash;
+        update.resetRequestedAt = null;
+      }
       if (patch.roleIds !== undefined) update.roles = patch.roleIds;
       if (patch.isActive !== undefined) update.isActive = patch.isActive;
       if (patch.mustChangePassword !== undefined)
         update.mustChangePassword = patch.mustChangePassword;
+      if (patch.resetRequestedAt !== undefined)
+        update.resetRequestedAt = patch.resetRequestedAt;
 
       const updated = await User.findByIdAndUpdate(id, update, {
         new: true,
