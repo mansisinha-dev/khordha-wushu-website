@@ -1,0 +1,360 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";
+import { createApp } from "../src/app.js";
+import { hashPassword, verifyPassword } from "../src/utils/password.js";
+import { createSessionToken, verifySessionToken } from "../src/utils/token.js";
+
+function createMemoryAuthStore() {
+  let seq = 1;
+  const users = new Map();
+  const roles = new Map();
+
+  const serializeRole = (r, userCount = 0) => ({
+    id: r.id,
+    name: r.name,
+    description: r.description || "",
+    permissions: [...r.permissions],
+    isActive: r.isActive !== false,
+    isSystem: Boolean(r.isSystem),
+    userCount,
+  });
+
+  const hydrateUser = (u) => ({
+    ...u,
+    roles: u.roleIds.map((rid) => roles.get(rid)).filter(Boolean),
+  });
+
+  const serializeUser = (u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    isActive: u.isActive !== false,
+    isPlatformAdmin: Boolean(u.isPlatformAdmin),
+    mustChangePassword: Boolean(u.mustChangePassword),
+    roles: u.roleIds
+      .map((rid) => roles.get(rid))
+      .filter(Boolean)
+      .map((r) => serializeRole(r)),
+  });
+
+  return {
+    async findUserByEmail(email) {
+      const target = email.toLowerCase().trim();
+      const found = Array.from(users.values()).find((u) => u.email === target);
+      return found ? hydrateUser(found) : null;
+    },
+    async findUserById(id) {
+      const found = users.get(String(id));
+      return found ? hydrateUser(found) : null;
+    },
+    async listUsers() {
+      return Array.from(users.values()).map((u) => serializeUser(u));
+    },
+    async createUser(data) {
+      const id = `u-${seq++}`;
+      const record = {
+        id,
+        name: data.name,
+        email: data.email.toLowerCase().trim(),
+        passwordHash: data.passwordHash,
+        roleIds: [...(data.roleIds || [])],
+        isActive: true,
+        isPlatformAdmin: Boolean(data.isPlatformAdmin),
+        mustChangePassword: Boolean(data.mustChangePassword),
+      };
+      users.set(id, record);
+      return serializeUser(record);
+    },
+    async updateUser(id, patch) {
+      const cur = users.get(String(id));
+      if (!cur) return null;
+      if (patch.name !== undefined) cur.name = patch.name;
+      if (patch.email !== undefined)
+        cur.email = patch.email.toLowerCase().trim();
+      if (patch.passwordHash !== undefined)
+        cur.passwordHash = patch.passwordHash;
+      if (patch.roleIds !== undefined) cur.roleIds = [...patch.roleIds];
+      if (patch.isActive !== undefined) cur.isActive = patch.isActive;
+      if (patch.mustChangePassword !== undefined)
+        cur.mustChangePassword = patch.mustChangePassword;
+      return serializeUser(cur);
+    },
+    async deleteUser(id) {
+      return users.delete(String(id));
+    },
+    async findRoleById(id) {
+      const r = roles.get(String(id));
+      if (!r) return null;
+      const count = Array.from(users.values()).filter((u) =>
+        u.roleIds.includes(r.id),
+      ).length;
+      return serializeRole(r, count);
+    },
+    async findRolesByIds(ids) {
+      return (ids || [])
+        .map((id) => roles.get(String(id)))
+        .filter(Boolean)
+        .map((r) => serializeRole(r));
+    },
+    async findRoleByName(name) {
+      const r = Array.from(roles.values()).find((x) => x.name === name);
+      return r ? serializeRole(r) : null;
+    },
+    async listRoles() {
+      return Array.from(roles.values()).map((r) => {
+        const count = Array.from(users.values()).filter((u) =>
+          u.roleIds.includes(r.id),
+        ).length;
+        return serializeRole(r, count);
+      });
+    },
+    async createRole(data) {
+      const id = `r-${seq++}`;
+      const record = {
+        id,
+        name: data.name,
+        description: data.description || "",
+        permissions: [...new Set(data.permissions || [])],
+        isActive: true,
+        isSystem: Boolean(data.isSystem),
+      };
+      roles.set(id, record);
+      return serializeRole(record, 0);
+    },
+    async updateRole(id, patch) {
+      const cur = roles.get(String(id));
+      if (!cur) return null;
+      if (patch.name !== undefined) cur.name = patch.name;
+      if (patch.description !== undefined) cur.description = patch.description;
+      if (patch.permissions !== undefined)
+        cur.permissions = [...new Set(patch.permissions)];
+      if (patch.isActive !== undefined) cur.isActive = patch.isActive;
+      return this.findRoleById(id);
+    },
+    async deleteRole(id) {
+      return roles.delete(String(id));
+    },
+    serializeUser,
+    serializeRole,
+  };
+}
+
+async function jsonReq(baseUrl, path, { method = "GET", body, cookie } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (cookie) headers.Cookie = cookie;
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  const rawSetCookie = res.headers.get("set-cookie");
+  const cookiePair = rawSetCookie ? rawSetCookie.split(";")[0] : "";
+  return {
+    status: res.status,
+    data,
+    cookiePair,
+    setCookie: rawSetCookie || "",
+  };
+}
+
+describe("Password hashing and session tokens", () => {
+  it("hashes passwords with scrypt and rejects tampered/expired tokens", async () => {
+    const hashed = await hashPassword("PassWord123");
+    assert.equal(await verifyPassword("PassWord123", hashed), true);
+    assert.equal(await verifyPassword("WrongPass123", hashed), false);
+
+    const token = createSessionToken("user-1", 60_000);
+    assert.equal(verifySessionToken(token)?.sub, "user-1");
+    assert.equal(verifySessionToken(`${token}tampered`), null);
+    assert.equal(verifySessionToken(createSessionToken("user-1", -1000)), null);
+  });
+});
+
+describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
+  let server;
+  let baseUrl;
+  let store;
+  let platformCookie;
+  let platformId;
+  let adminCookie;
+  let adminId;
+  let mediaCookie;
+  let mediaId;
+  let adminRoleId;
+  let mediaRoleId;
+
+  before(async () => {
+    store = createMemoryAuthStore();
+    const adminRole = await store.createRole({
+      name: "Association Admin",
+      description: "Full district access except settings",
+      permissions: ADMIN_DEFAULT_PERMISSIONS,
+      isSystem: true,
+    });
+    adminRoleId = adminRole.id;
+
+    const mediaRole = await store.createRole({
+      name: "Media Volunteer",
+      description: "Gallery photo uploader",
+      permissions: [
+        "albums.view",
+        "photos.view",
+        "photos.create",
+        "photos.edit",
+      ],
+    });
+    mediaRoleId = mediaRole.id;
+
+    const pUser = await store.createUser({
+      name: "Platform Root",
+      email: "platform@example.com",
+      passwordHash: await hashPassword("PlatformPass1"),
+      isPlatformAdmin: true,
+    });
+    platformId = pUser.id;
+
+    const aUser = await store.createUser({
+      name: "Secretary Admin",
+      email: "secretary@example.com",
+      passwordHash: await hashPassword("AdminPass123"),
+      roleIds: [adminRoleId],
+    });
+    adminId = aUser.id;
+
+    const mUser = await store.createUser({
+      name: "Photo Helper",
+      email: "media@example.com",
+      passwordHash: await hashPassword("MediaPass123"),
+      roleIds: [mediaRoleId],
+    });
+    mediaId = mUser.id;
+
+    const app = createApp({
+      store,
+      loginLimiter: (_req, _res, next) => next(),
+    });
+    await new Promise((resolve) => {
+      server = app.listen(0, () => {
+        baseUrl = `http://127.0.0.1:${server.address().port}`;
+        resolve();
+      });
+    });
+
+    const pRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "platform@example.com", password: "PlatformPass1" },
+    });
+    assert.equal(pRes.status, 200);
+    assert.match(pRes.setCookie, /HttpOnly/i);
+    platformCookie = pRes.cookiePair;
+
+    const aRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "secretary@example.com", password: "AdminPass123" },
+    });
+    assert.equal(aRes.status, 200);
+    adminCookie = aRes.cookiePair;
+
+    const mRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "media@example.com", password: "MediaPass123" },
+    });
+    assert.equal(mRes.status, 200);
+    mediaCookie = mRes.cookiePair;
+  });
+
+  after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  it("blocks unauthenticated and unauthorized direct API calls with 401/403", async () => {
+    const unauth = await jsonReq(baseUrl, "/api/users");
+    assert.equal(unauth.status, 401);
+
+    const mediaUsers = await jsonReq(baseUrl, "/api/users", {
+      cookie: mediaCookie,
+    });
+    assert.equal(mediaUsers.status, 403);
+
+    const mediaRoles = await jsonReq(baseUrl, "/api/roles", {
+      cookie: mediaCookie,
+    });
+    assert.equal(mediaRoles.status, 403);
+  });
+
+  it("prevents privilege escalation when creating roles or setting platform admin", async () => {
+    const escalateRole = await jsonReq(baseUrl, "/api/roles", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        name: "Fake Platform",
+        permissions: ["settings.edit"],
+      },
+    });
+    assert.equal(escalateRole.status, 403);
+
+    const escalateUser = await jsonReq(baseUrl, "/api/users", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        name: "Rogue",
+        email: "rogue@example.com",
+        password: "Password123",
+        roleIds: [],
+        isPlatformAdmin: true,
+      },
+    });
+    assert.equal(escalateUser.status, 403);
+  });
+
+  it("protects Platform Admin and blocks self-lockout and deleting assigned roles", async () => {
+    const editPlatform = await jsonReq(baseUrl, `/api/users/${platformId}`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { name: "Hacked" },
+    });
+    assert.equal(editPlatform.status, 403);
+
+    const disablePlatform = await jsonReq(
+      baseUrl,
+      `/api/users/${platformId}/toggle`,
+      { method: "PATCH", cookie: adminCookie },
+    );
+    assert.equal(disablePlatform.status, 403);
+
+    const deleteSelf = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "DELETE",
+      cookie: adminCookie,
+    });
+    assert.equal(deleteSelf.status, 400);
+
+    const deleteAssignedRole = await jsonReq(
+      baseUrl,
+      `/api/roles/${mediaRoleId}`,
+      { method: "DELETE", cookie: adminCookie },
+    );
+    assert.equal(deleteAssignedRole.status, 409);
+
+    const disableMedia = await jsonReq(
+      baseUrl,
+      `/api/users/${mediaId}/toggle`,
+      { method: "PATCH", cookie: adminCookie },
+    );
+    assert.equal(disableMedia.status, 200);
+    assert.equal(disableMedia.data.user.isActive, false);
+
+    const blockedMe = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: mediaCookie,
+    });
+    assert.equal(blockedMe.status, 403);
+
+    const pMe = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: platformCookie,
+    });
+    assert.equal(pMe.status, 200);
+    assert.equal(pMe.data.user.permissions.includes("settings.edit"), true);
+  });
+});

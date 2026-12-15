@@ -1,0 +1,169 @@
+import express from "express";
+import {
+  PLATFORM_ONLY_PERMISSIONS,
+  SCREEN_CATALOG,
+} from "../constants/permissions.js";
+import { validateBody } from "../validation/enquirySchema.js";
+import {
+  createRoleSchema,
+  updateRoleSchema,
+} from "../validation/authSchemas.js";
+
+function findDisallowedPermissions(auth, requested) {
+  if (auth.isPlatformAdmin) return [];
+  const callerSet = new Set(auth.permissions || []);
+  return requested.filter(
+    (code) => PLATFORM_ONLY_PERMISSIONS.has(code) || !callerSet.has(code),
+  );
+}
+
+export function createRolesRouter(store, middleware) {
+  const router = express.Router();
+  router.use(middleware.requireAuth);
+
+  router.get(
+    "/",
+    middleware.requirePermission("roles.view"),
+    async (_req, res, next) => {
+      try {
+        const roles = await store.listRoles();
+        return res.json({ roles, catalog: SCREEN_CATALOG });
+      } catch (err) {
+        return next(err);
+      }
+    },
+  );
+
+  router.post(
+    "/",
+    middleware.requirePermission("roles.create"),
+    validateBody(createRoleSchema),
+    async (req, res, next) => {
+      try {
+        const { name, description, permissions } = req.validatedBody;
+        const disallowed = findDisallowedPermissions(req.auth, permissions);
+        if (disallowed.length > 0) {
+          return res.status(403).json({
+            error: `Cannot grant permissions you do not hold: ${disallowed.join(", ")}`,
+          });
+        }
+        const existing = await store.findRoleByName(name);
+        if (existing) {
+          return res
+            .status(409)
+            .json({ error: "A role with this name already exists" });
+        }
+        const role = await store.createRole({ name, description, permissions });
+        return res.status(201).json({ role });
+      } catch (err) {
+        return next(err);
+      }
+    },
+  );
+
+  router.patch(
+    "/:id",
+    middleware.requirePermission("roles.edit"),
+    validateBody(updateRoleSchema),
+    async (req, res, next) => {
+      try {
+        const existing = await store.findRoleById(req.params.id);
+        if (!existing) {
+          return res.status(404).json({ error: "Role not found" });
+        }
+        const { name, description, permissions } = req.validatedBody;
+        if (name && name !== existing.name) {
+          const dup = await store.findRoleByName(name);
+          if (dup && dup.id !== existing.id) {
+            return res
+              .status(409)
+              .json({ error: "A role with this name already exists" });
+          }
+        }
+        if (permissions !== undefined) {
+          const disallowed = findDisallowedPermissions(req.auth, permissions);
+          if (disallowed.length > 0) {
+            return res.status(403).json({
+              error: `Cannot grant permissions you do not hold: ${disallowed.join(", ")}`,
+            });
+          }
+          const callerHasRole = (req.auth.roles || []).some(
+            (r) => r.id === existing.id,
+          );
+          if (
+            !req.auth.isPlatformAdmin &&
+            callerHasRole &&
+            !permissions.includes("roles.edit")
+          ) {
+            return res.status(400).json({
+              error: "Cannot remove roles.edit from your own active role",
+            });
+          }
+        }
+        const role = await store.updateRole(req.params.id, {
+          name,
+          description,
+          permissions,
+        });
+        return res.json({ role });
+      } catch (err) {
+        return next(err);
+      }
+    },
+  );
+
+  router.patch(
+    "/:id/toggle",
+    middleware.requirePermission("roles.hide"),
+    async (req, res, next) => {
+      try {
+        const existing = await store.findRoleById(req.params.id);
+        if (!existing) {
+          return res.status(404).json({ error: "Role not found" });
+        }
+        const callerHasRole = (req.auth.roles || []).some(
+          (r) => r.id === existing.id,
+        );
+        if (
+          !req.auth.isPlatformAdmin &&
+          callerHasRole &&
+          existing.isActive !== false
+        ) {
+          return res.status(400).json({
+            error: "Cannot turn off a role assigned to your own account",
+          });
+        }
+        const role = await store.updateRole(req.params.id, {
+          isActive: !existing.isActive,
+        });
+        return res.json({ role });
+      } catch (err) {
+        return next(err);
+      }
+    },
+  );
+
+  router.delete(
+    "/:id",
+    middleware.requirePermission("roles.delete"),
+    async (req, res, next) => {
+      try {
+        const existing = await store.findRoleById(req.params.id);
+        if (!existing) {
+          return res.status(404).json({ error: "Role not found" });
+        }
+        if (existing.userCount > 0) {
+          return res.status(409).json({
+            error: `${existing.userCount} user(s) still have this role — reassign them before deleting`,
+          });
+        }
+        await store.deleteRole(req.params.id);
+        return res.json({ ok: true });
+      } catch (err) {
+        return next(err);
+      }
+    },
+  );
+
+  return router;
+}
