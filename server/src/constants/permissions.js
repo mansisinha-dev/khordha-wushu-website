@@ -156,6 +156,12 @@ export const SCREEN_CATALOG = [
     type: "Account",
     actions: ["view", "edit"],
   },
+  {
+    word: "admin.audit",
+    label: "Activity & Audit Log",
+    type: "Account",
+    actions: ["view"],
+  },
 ];
 
 export const ALL_PERMISSION_CODES = SCREEN_CATALOG.flatMap((screen) =>

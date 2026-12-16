@@ -42,6 +42,28 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    resetOtpHash: {
+      type: String,
+      default: null,
+    },
+    resetOtpExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    pendingEmail: {
+      type: String,
+      default: null,
+      trim: true,
+      lowercase: true,
+    },
+    pendingEmailOtpHash: {
+      type: String,
+      default: null,
+    },
+    pendingEmailOtpExpiresAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

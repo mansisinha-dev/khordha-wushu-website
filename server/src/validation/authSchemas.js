@@ -10,13 +10,31 @@ const permissionListSchema = z
     message: "Contains unknown permission code",
   });
 
+const OTP_REGEX = /^\d{6}$/;
+
 export const loginSchema = z.object({
   email: z.string().trim().email().max(120),
   password: z.string().min(1).max(72),
+  rememberMe: z.boolean().optional().default(false),
 });
 
 export const forgotPasswordSchema = z.object({
   email: z.string().trim().email().max(120),
+});
+
+export const resetPasswordOtpSchema = z.object({
+  email: z.string().trim().email().max(120),
+  otp: z.string().trim().regex(OTP_REGEX, "Enter the 6-digit OTP code"),
+  newPassword: z.string().regex(STRONG_PASSWORD_REGEX),
+});
+
+export const requestEmailOtpSchema = z.object({
+  newEmail: z.string().trim().email().max(120),
+});
+
+export const verifyEmailOtpSchema = z.object({
+  newEmail: z.string().trim().email().max(120),
+  otp: z.string().trim().regex(OTP_REGEX, "Enter the 6-digit OTP code"),
 });
 
 export const changePasswordSchema = z.object({

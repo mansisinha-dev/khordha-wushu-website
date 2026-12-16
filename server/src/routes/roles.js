@@ -3,6 +3,7 @@ import {
   PLATFORM_ONLY_PERMISSIONS,
   SCREEN_CATALOG,
 } from "../constants/permissions.js";
+import { safeRecordAudit } from "../services/auditService.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
   createRoleSchema,
@@ -17,7 +18,7 @@ function findDisallowedPermissions(auth, requested) {
   );
 }
 
-export function createRolesRouter(store, middleware) {
+export function createRolesRouter(store, middleware, auditStore) {
   const router = express.Router();
   router.use(middleware.requireAuth);
 
@@ -54,6 +55,12 @@ export function createRolesRouter(store, middleware) {
             .json({ error: "A role with this name already exists" });
         }
         const role = await store.createRole({ name, description, permissions });
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Created",
+          section: "Roles & Permissions",
+          target: role.name,
+          summary: `Created role "${role.name}" with ${permissions.length} permission(s).`,
+        });
         return res.status(201).json({ role });
       } catch (err) {
         return next(err);
@@ -105,6 +112,12 @@ export function createRolesRouter(store, middleware) {
           description,
           permissions,
         });
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Updated",
+          section: "Roles & Permissions",
+          target: role?.name || existing.name,
+          summary: `Updated role settings for "${role?.name || existing.name}".`,
+        });
         return res.json({ role });
       } catch (err) {
         return next(err);
@@ -136,6 +149,12 @@ export function createRolesRouter(store, middleware) {
         const role = await store.updateRole(req.params.id, {
           isActive: !existing.isActive,
         });
+        await safeRecordAudit(auditStore, req.auth, {
+          action: role.isActive ? "Shown" : "Hidden",
+          section: "Roles & Permissions",
+          target: role.name,
+          summary: `${role.isActive ? "Activated" : "Hid"} role "${role.name}".`,
+        });
         return res.json({ role });
       } catch (err) {
         return next(err);
@@ -158,6 +177,12 @@ export function createRolesRouter(store, middleware) {
           });
         }
         await store.deleteRole(req.params.id);
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Deleted",
+          section: "Roles & Permissions",
+          target: existing.name,
+          summary: `Deleted role "${existing.name}".`,
+        });
         return res.json({ ok: true });
       } catch (err) {
         return next(err);

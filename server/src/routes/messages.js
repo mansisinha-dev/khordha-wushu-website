@@ -1,5 +1,6 @@
 import express from "express";
 import { enquiryRateLimiter } from "../middleware/rateLimit.js";
+import { safeRecordAudit } from "../services/auditService.js";
 import {
   enquirySchema,
   faqQuestionSchema,
@@ -13,6 +14,7 @@ function canPerm(auth, code) {
 export function createMessagesRouter(store, middleware, options = {}) {
   const router = express.Router();
   const limiter = options.enquiryLimiter || enquiryRateLimiter;
+  const auditStore = options.auditStore;
 
   router.post(
     "/contact",
@@ -98,6 +100,12 @@ export function createMessagesRouter(store, middleware, options = {}) {
           .json({ error: `Permission denied (${reqPerm})` });
       }
       await store.deleteMessage(req.params.id);
+      await safeRecordAudit(auditStore, req.auth, {
+        action: "Deleted",
+        section: "Visitor Inbox",
+        target: target.name || target.email || target.type,
+        summary: `Removed ${target.type} submission from Visitor Inbox.`,
+      });
       return res.json({ ok: true });
     } catch (err) {
       return next(err);

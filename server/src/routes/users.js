@@ -1,4 +1,6 @@
 import express from "express";
+import { resolveEffectivePermissions } from "../middleware/auth.js";
+import { safeRecordAudit } from "../services/auditService.js";
 import { hashPassword } from "../utils/password.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
@@ -18,16 +20,32 @@ function validateAssignableRoles(auth, roles) {
   return null;
 }
 
-export function createUsersRouter(store, middleware) {
+function getUserRank(u) {
+  if (u?.isPlatformAdmin) return 3;
+  const perms = Array.isArray(u?.permissions)
+    ? u.permissions
+    : resolveEffectivePermissions(u || {});
+  const isAssocAdmin =
+    perms.some(
+      (p) => p.startsWith("admin.users.") || p.startsWith("admin.roles."),
+    ) || (u?.roles || []).some((r) => /association admin/i.test(r?.name || ""));
+  return isAssocAdmin ? 2 : 1;
+}
+
+export function createUsersRouter(store, middleware, auditStore) {
   const router = express.Router();
   router.use(middleware.requireAuth);
 
   router.get(
     "/",
     middleware.requirePermission("admin.users.view"),
-    async (_req, res, next) => {
+    async (req, res, next) => {
       try {
-        const users = await store.listUsers();
+        const callerRank = getUserRank(req.auth);
+        const allUsers = await store.listUsers();
+        const users = req.auth.isPlatformAdmin
+          ? allUsers
+          : allUsers.filter((u) => getUserRank(u) <= callerRank);
         return res.json({ users });
       } catch (err) {
         return next(err);
@@ -81,6 +99,12 @@ export function createUsersRouter(store, middleware) {
           isPlatformAdmin: Boolean(isPlatformAdmin && req.auth.isPlatformAdmin),
           mustChangePassword,
         });
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Created",
+          section: "Users",
+          target: user.email,
+          summary: `Created user account for ${user.name}.`,
+        });
         return res.status(201).json({ user });
       } catch (err) {
         return next(err);
@@ -98,9 +122,13 @@ export function createUsersRouter(store, middleware) {
         if (!target) {
           return res.status(404).json({ error: "User not found" });
         }
-        if (target.isPlatformAdmin && !req.auth.isPlatformAdmin) {
+        if (
+          (target.isPlatformAdmin && !req.auth.isPlatformAdmin) ||
+          (!req.auth.isPlatformAdmin &&
+            getUserRank(target) > getUserRank(req.auth))
+        ) {
           return res.status(403).json({
-            error: "Platform Admin account cannot be edited by other users",
+            error: "Cannot edit an account with higher privileges than yours",
           });
         }
 
@@ -144,6 +172,14 @@ export function createUsersRouter(store, middleware) {
           if (mustChangePassword === undefined) patch.mustChangePassword = true;
         }
         const user = await store.updateUser(req.params.id, patch);
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Updated",
+          section: "Users",
+          target: user?.email || target.email,
+          summary: password
+            ? `Updated user details and issued temporary password for ${user?.name || target.name}.`
+            : `Updated user account details for ${user?.name || target.name}.`,
+        });
         return res.json({ user });
       } catch (err) {
         return next(err);
@@ -166,13 +202,23 @@ export function createUsersRouter(store, middleware) {
             .status(400)
             .json({ error: "Cannot turn off your own active account" });
         }
-        if (target.isPlatformAdmin) {
+        if (
+          target.isPlatformAdmin ||
+          (!req.auth.isPlatformAdmin &&
+            getUserRank(target) > getUserRank(req.auth))
+        ) {
           return res.status(403).json({
-            error: "Platform Admin account cannot be turned off",
+            error: "Cannot change status for this higher-privilege account",
           });
         }
         const user = await store.updateUser(req.params.id, {
           isActive: target.isActive === false,
+        });
+        await safeRecordAudit(auditStore, req.auth, {
+          action: user.isActive ? "Activated" : "Deactivated",
+          section: "Users",
+          target: user.email,
+          summary: `${user.isActive ? "Activated" : "Turned off"} account for ${user.name}.`,
         });
         return res.json({ user });
       } catch (err) {
@@ -196,12 +242,22 @@ export function createUsersRouter(store, middleware) {
             .status(400)
             .json({ error: "Cannot delete your own active account" });
         }
-        if (target.isPlatformAdmin) {
+        if (
+          target.isPlatformAdmin ||
+          (!req.auth.isPlatformAdmin &&
+            getUserRank(target) > getUserRank(req.auth))
+        ) {
           return res.status(403).json({
-            error: "Platform Admin account cannot be deleted",
+            error: "Cannot delete this higher-privilege account",
           });
         }
         await store.deleteUser(req.params.id);
+        await safeRecordAudit(auditStore, req.auth, {
+          action: "Deleted",
+          section: "Users",
+          target: target.email,
+          summary: `Deleted user account ${target.name}.`,
+        });
         return res.json({ ok: true });
       } catch (err) {
         return next(err);

@@ -295,11 +295,32 @@ export const CMS_MODULES = {
     schema: z.object({
       districtName: z.string().trim().min(2).max(80),
       shortName: z.string().trim().min(2).max(40),
+      logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
       partnerStripPosition: z.enum(["top", "bottom"]),
-      newsLimit: z.enum(["all", "2", "1", "0"]).default("all"),
+      newsLimit: z
+        .string()
+        .trim()
+        .regex(/^(all|\d{1,2})$/, "Enter 'all' or a numeric card count")
+        .default("all"),
       hideInternational: z.boolean().default(false),
       footerSummary: z.string().trim().min(5).max(240),
       rightNote: z.string().trim().max(80).default(""),
+    }),
+  },
+  appearance: {
+    permPrefix: "global.navbar",
+    kind: "one",
+    schema: z.object({
+      districtName: z.string().trim().min(2).max(80),
+      shortName: z.string().trim().min(2).max(40),
+      logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
+      partnerStripPosition: z.enum(["top", "bottom"]),
+      newsLimit: z
+        .string()
+        .trim()
+        .regex(/^(all|\d{1,2})$/, "Enter 'all' or a numeric card count")
+        .default("all"),
+      footerSummary: z.string().trim().min(5).max(240),
     }),
   },
 };

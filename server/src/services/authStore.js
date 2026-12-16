@@ -85,6 +85,8 @@ export function createMongooseAuthStore() {
       if (patch.passwordHash !== undefined) {
         update.passwordHash = patch.passwordHash;
         update.resetRequestedAt = null;
+        update.resetOtpHash = null;
+        update.resetOtpExpiresAt = null;
       }
       if (patch.roleIds !== undefined) update.roles = patch.roleIds;
       if (patch.isActive !== undefined) update.isActive = patch.isActive;
@@ -92,6 +94,16 @@ export function createMongooseAuthStore() {
         update.mustChangePassword = patch.mustChangePassword;
       if (patch.resetRequestedAt !== undefined)
         update.resetRequestedAt = patch.resetRequestedAt;
+      if (patch.resetOtpHash !== undefined)
+        update.resetOtpHash = patch.resetOtpHash;
+      if (patch.resetOtpExpiresAt !== undefined)
+        update.resetOtpExpiresAt = patch.resetOtpExpiresAt;
+      if (patch.pendingEmail !== undefined)
+        update.pendingEmail = patch.pendingEmail;
+      if (patch.pendingEmailOtpHash !== undefined)
+        update.pendingEmailOtpHash = patch.pendingEmailOtpHash;
+      if (patch.pendingEmailOtpExpiresAt !== undefined)
+        update.pendingEmailOtpExpiresAt = patch.pendingEmailOtpExpiresAt;
 
       const updated = await User.findByIdAndUpdate(id, update, {
         new: true,

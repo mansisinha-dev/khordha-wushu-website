@@ -76,6 +76,8 @@ function createMemoryAuthStore() {
       if (patch.passwordHash !== undefined) {
         cur.passwordHash = patch.passwordHash;
         cur.resetRequestedAt = null;
+        cur.resetOtpHash = null;
+        cur.resetOtpExpiresAt = null;
       }
       if (patch.roleIds !== undefined) cur.roleIds = [...patch.roleIds];
       if (patch.isActive !== undefined) cur.isActive = patch.isActive;
@@ -83,6 +85,10 @@ function createMemoryAuthStore() {
         cur.mustChangePassword = patch.mustChangePassword;
       if (patch.resetRequestedAt !== undefined)
         cur.resetRequestedAt = patch.resetRequestedAt;
+      if (patch.resetOtpHash !== undefined)
+        cur.resetOtpHash = patch.resetOtpHash;
+      if (patch.resetOtpExpiresAt !== undefined)
+        cur.resetOtpExpiresAt = patch.resetOtpExpiresAt;
       return serializeUser(cur);
     },
     async deleteUser(id) {
@@ -239,6 +245,15 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
 
     const app = createApp({
       store,
+      auditStore: {
+        logs: [],
+        async record(entry) {
+          this.logs.unshift({ id: `a-${this.logs.length + 1}`, ...entry });
+        },
+        async list() {
+          return this.logs;
+        },
+      },
       loginLimiter: (_req, _res, next) => next(),
     });
     await new Promise((resolve) => {
@@ -377,5 +392,28 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     assert.equal(knownRes.status, 200);
     const updatedUser = await store.findUserById(adminId);
     assert.ok(updatedUser.resetRequestedAt);
+    assert.ok(updatedUser.resetOtpHash);
+  });
+
+  it("hides higher-privilege users from lower roles and enforces audit permissions", async () => {
+    const adminList = await jsonReq(baseUrl, "/api/users", {
+      cookie: adminCookie,
+    });
+    assert.equal(adminList.status, 200);
+    assert.equal(
+      adminList.data.users.some((u) => u.isPlatformAdmin),
+      false,
+    );
+
+    const auditDenied = await jsonReq(baseUrl, "/api/audit", {
+      cookie: mediaCookie,
+    });
+    assert.equal(auditDenied.status, 403);
+
+    const auditOk = await jsonReq(baseUrl, "/api/audit", {
+      cookie: adminCookie,
+    });
+    assert.equal(auditOk.status, 200);
+    assert.ok(Array.isArray(auditOk.data.logs));
   });
 });

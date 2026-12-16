@@ -1,4 +1,5 @@
 import express from "express";
+import { safeRecordAudit } from "../services/auditService.js";
 import { CMS_MODULES } from "../validation/cmsSchemas.js";
 
 function groupPublicRecords(records) {
@@ -32,11 +33,26 @@ function parseModulePayload(schema, body, res) {
   return { data: parsed.data, displayOrder };
 }
 
-export function createCmsRouter(store, middleware) {
+function describeCmsTarget(data, fallback) {
+  return (
+    data?.title ||
+    data?.docTitle ||
+    data?.name ||
+    data?.tournament ||
+    data?.heading ||
+    data?.shortName ||
+    data?.body ||
+    data?.q ||
+    fallback
+  );
+}
+
+export function createCmsRouter(store, middleware, auditStore) {
   const router = express.Router();
 
   router.get("/public", async (_req, res, next) => {
     try {
+      res.setHeader("Cache-Control", "no-store");
       const records = await store.listPublicAll();
       return res.json({ data: groupPublicRecords(records) });
     } catch (err) {
@@ -78,6 +94,12 @@ export function createCmsRouter(store, middleware) {
               req.params.module,
               payload.data,
             );
+            await safeRecordAudit(auditStore, req.auth, {
+              action: "Updated",
+              section: req.params.module,
+              target: describeCmsTarget(payload.data, req.params.module),
+              summary: `Updated ${req.params.module} settings/content.`,
+            });
             return res.json({ item });
           },
         );
@@ -95,6 +117,12 @@ export function createCmsRouter(store, middleware) {
             payload.data,
             order,
           );
+          await safeRecordAudit(auditStore, req.auth, {
+            action: "Created",
+            section: req.params.module,
+            target: describeCmsTarget(payload.data, req.params.module),
+            summary: `Added new entry in ${req.params.module}.`,
+          });
           return res.status(201).json({ item });
         },
       );
@@ -120,6 +148,12 @@ export function createCmsRouter(store, middleware) {
             payload.displayOrder,
           );
           if (!item) return res.status(404).json({ error: "Item not found" });
+          await safeRecordAudit(auditStore, req.auth, {
+            action: "Updated",
+            section: req.params.module,
+            target: describeCmsTarget(payload.data, req.params.id),
+            summary: `Edited entry in ${req.params.module}.`,
+          });
           return res.json({ item });
         },
       );
@@ -144,6 +178,12 @@ export function createCmsRouter(store, middleware) {
             req.params.id,
           );
           if (!item) return res.status(404).json({ error: "Item not found" });
+          await safeRecordAudit(auditStore, req.auth, {
+            action: item.visible ? "Shown" : "Hidden",
+            section: req.params.module,
+            target: describeCmsTarget(item, req.params.id),
+            summary: `${item.visible ? "Published" : "Hid"} item in ${req.params.module}.`,
+          });
           return res.json({ item });
         },
       );
@@ -165,6 +205,12 @@ export function createCmsRouter(store, middleware) {
         async () => {
           const ok = await store.deleteRecord(req.params.module, req.params.id);
           if (!ok) return res.status(404).json({ error: "Item not found" });
+          await safeRecordAudit(auditStore, req.auth, {
+            action: "Deleted",
+            section: req.params.module,
+            target: req.params.id,
+            summary: `Deleted item from ${req.params.module}.`,
+          });
           return res.json({ ok: true });
         },
       );
