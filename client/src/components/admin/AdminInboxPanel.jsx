@@ -110,7 +110,7 @@ export default function AdminInboxPanel({ currentUser }) {
                     {msg.type === "faq" ? msg.question : msg.message}
                   </td>
                   <td>
-                    <div className="flex-row--sm">
+                    <div className="admin-actions-row">
                       <button
                         type="button"
                         className="btn btn--sm btn--outline"

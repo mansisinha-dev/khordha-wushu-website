@@ -313,23 +313,43 @@ export default function AdminAccountPanel({
           </div>
           <div className="form-stack">
             {filteredGroups.map((grp) => (
-              <details key={grp.groupName} className="admin-group-details" open>
+              <details
+                key={grp.groupName}
+                className="admin-group-details"
+                open={Boolean(q)}
+              >
                 <summary className="admin-group-summary">
                   <span>{grp.groupName}</span>
                   <span className="pill">{grp.items.length} section(s)</span>
                 </summary>
                 <div className="admin-group-body">
                   {grp.items.map((item) => (
-                    <div key={item.word} className="admin-perm-card">
-                      <strong>{item.title}</strong>
-                      <div className="admin-perm-tags">
+                    <details
+                      key={item.word}
+                      className="admin-perm-card"
+                      open={Boolean(q)}
+                    >
+                      <summary className="admin-group-summary">
+                        <span>
+                          {item.title}
+                          {user.isPlatformAdmin && (
+                            <span className="text-xs text-muted">
+                              {" "}
+                              ({item.word})
+                            </span>
+                          )}
+                        </span>
+                        <span className="pill">{item.actions.length}</span>
+                      </summary>
+                      <div className="admin-perm-tags mt-sm">
                         {item.actions.map((act) => (
                           <span key={act.action} className="pill">
                             {act.label}
+                            {user.isPlatformAdmin ? ` (${act.action})` : ""}
                           </span>
                         ))}
                       </div>
-                    </div>
+                    </details>
                   ))}
                 </div>
               </details>

@@ -233,7 +233,7 @@ export default function AdminUsersPanel({
                         {locked ? (
                           <span className="text-xs text-muted">Protected</span>
                         ) : (
-                          <div className="flex-row--sm">
+                          <div className="admin-actions-row">
                             {can("admin.users.edit") && (
                               <button
                                 type="button"

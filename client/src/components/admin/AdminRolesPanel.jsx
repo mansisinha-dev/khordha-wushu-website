@@ -192,7 +192,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                       </span>
                     </td>
                     <td>
-                      <div className="flex-row--sm">
+                      <div className="admin-actions-row">
                         {can("admin.roles.edit") && (
                           <button
                             type="button"

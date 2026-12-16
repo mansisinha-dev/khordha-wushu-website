@@ -272,8 +272,8 @@ export const CMS_MODULES = {
     permPrefix: "contact.channels",
     kind: "one",
     schema: z.object({
-      stateTrainingHq: z.string().trim().min(3).max(240),
-      stateOffice: z.string().trim().min(3).max(240),
+      stateTrainingHq: z.string().trim().max(240).default(""),
+      stateOffice: z.string().trim().max(240).default(""),
       correspondence: z.string().trim().max(240).default(""),
       statePhones: z.array(z.string().trim().min(4).max(30)).default([]),
       districtPhone: z
@@ -286,24 +286,30 @@ export const CMS_MODULES = {
       mapQueryUrl: optionalHttpsUrl.default(""),
       mapEmbedUrl: optionalHttpsUrl.default(""),
       footerLocation: z.string().trim().max(180).default(""),
-      contactTopics: z.array(z.string().trim().min(1).max(80)).min(1),
+      contactTopics: z
+        .array(z.string().trim().min(1).max(80))
+        .default(["General Inquiry"]),
     }),
   },
   look: {
     permPrefix: "global.look",
     kind: "one",
     schema: z.object({
-      districtName: z.string().trim().min(2).max(80),
-      shortName: z.string().trim().min(2).max(40),
+      districtName: z
+        .string()
+        .trim()
+        .max(80)
+        .default("Khurda District Wushu Association"),
+      shortName: z.string().trim().max(40).default("KHURDA DISTRICT WUSHU"),
       logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
-      partnerStripPosition: z.enum(["top", "bottom"]),
+      partnerStripPosition: z.enum(["top", "bottom"]).default("top"),
       newsLimit: z
         .string()
         .trim()
         .regex(/^(all|\d{1,2})$/, "Enter 'all' or a numeric card count")
         .default("all"),
       hideInternational: z.boolean().default(false),
-      footerSummary: z.string().trim().min(5).max(240),
+      footerSummary: z.string().trim().max(240).default(""),
       rightNote: z.string().trim().max(80).default(""),
     }),
   },
@@ -311,16 +317,20 @@ export const CMS_MODULES = {
     permPrefix: "global.navbar",
     kind: "one",
     schema: z.object({
-      districtName: z.string().trim().min(2).max(80),
-      shortName: z.string().trim().min(2).max(40),
+      districtName: z
+        .string()
+        .trim()
+        .max(80)
+        .default("Khurda District Wushu Association"),
+      shortName: z.string().trim().max(40).default("KHURDA DISTRICT WUSHU"),
       logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
-      partnerStripPosition: z.enum(["top", "bottom"]),
+      partnerStripPosition: z.enum(["top", "bottom"]).default("top"),
       newsLimit: z
         .string()
         .trim()
         .regex(/^(all|\d{1,2})$/, "Enter 'all' or a numeric card count")
         .default("all"),
-      footerSummary: z.string().trim().min(5).max(240),
+      footerSummary: z.string().trim().max(240).default(""),
     }),
   },
 };

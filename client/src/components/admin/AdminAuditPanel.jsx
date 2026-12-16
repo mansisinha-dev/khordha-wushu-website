@@ -4,6 +4,43 @@ import { listAuditLogs } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 
+const SECTION_OPTIONS = [
+  { value: "all", label: "All Sections" },
+  { value: "Account", label: "Account" },
+  { value: "Users", label: "Users" },
+  { value: "Roles & Permissions", label: "Roles & Permissions" },
+  { value: "announcements", label: "Announcements" },
+  { value: "news", label: "News" },
+  { value: "events", label: "Events & Sub Events" },
+  { value: "partners", label: "Sponsors & Partners" },
+  { value: "albums", label: "Gallery Albums" },
+  { value: "photos", label: "Gallery Photos" },
+  { value: "videos", label: "Highlight Videos" },
+  { value: "achievements", label: "Achievements" },
+  { value: "dojos", label: "Affiliated Dojos" },
+  { value: "members", label: "Association Members" },
+  { value: "recognitions", label: "Recognitions" },
+  { value: "faqs", label: "FAQs" },
+  { value: "hero", label: "Hero Banner" },
+  { value: "about", label: "About & Vision" },
+  { value: "values", label: "Core Values" },
+  { value: "testimonials", label: "Testimonials" },
+  { value: "stats", label: "Track Record Stats" },
+  { value: "contact", label: "Contact Details" },
+  { value: "look", label: "Site Settings (Full)" },
+  { value: "appearance", label: "Site Settings" },
+  { value: "Visitor Inbox", label: "Visitor Inbox" },
+];
+
+const SECTION_LABEL_MAP = new Map(
+  SECTION_OPTIONS.map((opt) => [opt.value, opt.label]),
+);
+
+function formatSectionLabel(val) {
+  if (!val) return "—";
+  return SECTION_LABEL_MAP.get(val) || val[0].toUpperCase() + val.slice(1);
+}
+
 export default function AdminAuditPanel() {
   const [section, setSection] = useState("all");
   const [search, setSearch] = useState("");
@@ -17,28 +54,6 @@ export default function AdminAuditPanel() {
     error,
     retry: reload,
   } = useAsyncData(fetchLogs, []);
-
-  const sections = [
-    "all",
-    "Account",
-    "Users",
-    "Roles & Permissions",
-    "news",
-    "announcements",
-    "events",
-    "partners",
-    "albums",
-    "photos",
-    "videos",
-    "achievements",
-    "dojos",
-    "members",
-    "recognitions",
-    "faqs",
-    "look",
-    "appearance",
-    "Visitor Inbox",
-  ];
 
   return (
     <div className="panel">
@@ -74,9 +89,9 @@ export default function AdminAuditPanel() {
           value={section}
           onChange={(e) => setSection(e.target.value)}
         >
-          {sections.map((sec) => (
-            <option key={sec} value={sec}>
-              {sec === "all" ? "All Sections" : sec}
+          {SECTION_OPTIONS.map((sec) => (
+            <option key={sec.value} value={sec.value}>
+              {sec.label}
             </option>
           ))}
         </select>
@@ -114,7 +129,7 @@ export default function AdminAuditPanel() {
                   <td>
                     <span className="pill pill--gold">{row.action}</span>
                   </td>
-                  <td className="text-sm">{row.section}</td>
+                  <td className="text-sm">{formatSectionLabel(row.section)}</td>
                   <td className="text-sm fw-bold">{row.target || "—"}</td>
                   <td className="text-sm text-muted">{row.summary}</td>
                 </tr>

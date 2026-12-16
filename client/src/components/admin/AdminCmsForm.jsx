@@ -1,4 +1,5 @@
 import AdminMediaInput from "./AdminMediaInput";
+import AdminSubEventsEditor from "./AdminSubEventsEditor";
 
 export default function AdminCmsForm({
   moduleKey,
@@ -47,6 +48,17 @@ export default function AdminCmsForm({
                 />
                 <span>{field.label}</span>
               </label>
+            );
+          }
+          if (field.type === "subEvents") {
+            return (
+              <AdminSubEventsEditor
+                key={field.name}
+                id={id}
+                label={field.label}
+                value={val}
+                onChange={(nextList) => onChangeField(field.name, nextList)}
+              />
             );
           }
           if (field.type === "image" || field.type === "video") {

@@ -76,13 +76,22 @@
   padding: 0.6rem;
 }
 
-.admin-account-bar {
+.panel.admin-account-bar {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
   flex-wrap: wrap;
-  padding: 0.9rem 1.15rem;
+  padding: 0.85rem 1.15rem;
+}
+
+.admin-actions-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .admin-account-bar__meta {

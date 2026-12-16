@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { CMS_UI_MODULES } from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getSession, logoutAdmin } from "../../services/adminApi";
@@ -75,6 +76,17 @@ export default function AdminWorkspace({
   const session =
     overrideSession !== undefined ? overrideSession : loadedSession;
   const activeTab = subRoute || "account";
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      setOverrideSession(null);
+      toast.error("Your admin session expired. Please sign in again.");
+      onNavigate("/admin/login");
+    };
+    window.addEventListener("kdwa:unauthorized", onUnauthorized);
+    return () =>
+      window.removeEventListener("kdwa:unauthorized", onUnauthorized);
+  }, [onNavigate]);
 
   if (loading && overrideSession === undefined) {
     return (

@@ -21,6 +21,8 @@ function toFormValues(fields, item, relationItems) {
     if (f.type === "checkbox") {
       values[f.name] =
         raw !== undefined ? Boolean(raw) : Boolean(f.defaultValue);
+    } else if (f.type === "subEvents") {
+      values[f.name] = Array.isArray(raw) ? raw : [];
     } else if (f.type === "csv") {
       values[f.name] = Array.isArray(raw)
         ? raw.join(", ")
@@ -41,6 +43,18 @@ function toPayload(fields, formState, editingItem) {
     const val = formState[f.name];
     if (f.type === "checkbox") {
       payload[f.name] = Boolean(val);
+    } else if (f.type === "subEvents") {
+      payload[f.name] = Array.isArray(val)
+        ? val
+            .filter((s) => s && (s.name || "").trim())
+            .map((s) => ({
+              id: s.id || `sub-${Date.now()}`,
+              name: String(s.name || "").trim(),
+              division: String(s.division || "").trim() || "Open Division",
+              schedule: String(s.schedule || "").trim() || "Schedule TBA",
+              mat: String(s.mat || "").trim() || "Mat TBA",
+            }))
+        : [];
     } else if (f.type === "csv") {
       payload[f.name] = String(val || "")
         .split(",")
@@ -254,7 +268,7 @@ export default function AdminCmsModulePanel({
                         </span>
                       </td>
                       <td>
-                        <div className="flex-row--sm">
+                        <div className="admin-actions-row">
                           {can("edit") && (
                             <button
                               type="button"
@@ -297,24 +311,30 @@ export default function AdminCmsModulePanel({
         ) : null}
       </div>
 
-      {activeForm && (cfg.kind === "one" ? can("edit") : true) && (
-        <AdminCmsForm
-          moduleKey={moduleKey}
-          cfg={cfg}
-          activeForm={activeForm}
-          editingId={editingId}
-          relations={relations}
-          saving={saving}
-          onChangeField={(name, value) =>
-            setFormState((prev) => ({ ...(prev || activeForm), [name]: value }))
-          }
-          onClose={() => {
-            setFormState(null);
-            setEditingId(null);
-          }}
-          onSave={handleSave}
-        />
-      )}
+      {!loading &&
+        !error &&
+        activeForm &&
+        (cfg.kind === "one" ? can("edit") : true) && (
+          <AdminCmsForm
+            moduleKey={moduleKey}
+            cfg={cfg}
+            activeForm={activeForm}
+            editingId={editingId}
+            relations={relations}
+            saving={saving}
+            onChangeField={(name, value) =>
+              setFormState((prev) => ({
+                ...(prev || activeForm),
+                [name]: value,
+              }))
+            }
+            onClose={() => {
+              setFormState(null);
+              setEditingId(null);
+            }}
+            onSave={handleSave}
+          />
+        )}
     </div>
   );
 }

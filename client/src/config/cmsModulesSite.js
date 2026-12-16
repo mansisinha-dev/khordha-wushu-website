@@ -147,6 +147,11 @@ export const CMS_SITE_AND_NEWS_MODULES = {
         type: "textarea",
         maxLength: 2000,
       },
+      {
+        name: "subEvents",
+        label: "Sub Events Schedule",
+        type: "subEvents",
+      },
       { name: "sample", label: "Mark as Sample Content", type: "checkbox" },
     ],
   },

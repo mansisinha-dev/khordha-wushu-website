@@ -15,6 +15,15 @@ async function requestJson(url, options = {}) {
     data = null;
   }
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== "undefined" &&
+      !url.startsWith("/api/auth/login") &&
+      !url.startsWith("/api/auth/forgot-password") &&
+      !url.startsWith("/api/auth/reset-password-otp")
+    ) {
+      window.dispatchEvent(new CustomEvent("kdwa:unauthorized"));
+    }
     const err = new Error(data?.error || `Request failed (${res.status})`);
     err.status = res.status;
     throw err;
