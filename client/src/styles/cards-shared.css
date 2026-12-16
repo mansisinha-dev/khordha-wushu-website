@@ -16,6 +16,20 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.cards-scroll-row {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  scroll-snap-type: x mandatory;
+}
+
+.cards-scroll-row > .card {
+  flex: 0 0 340px;
+  max-width: 86vw;
+  scroll-snap-align: start;
+}
+
 .card {
   height: 100%;
   background: var(--surface);

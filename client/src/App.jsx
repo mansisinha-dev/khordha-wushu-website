@@ -1,5 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Toaster } from "react-hot-toast";
 import { getPageSectionsMap } from "./services/siteService";
+import { clearServiceCache } from "./services/serviceUtils";
 import { useAsyncData } from "./hooks/useAsyncData";
 import { useDemoSettings } from "./hooks/useDemoSettings";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
@@ -90,13 +99,27 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  const navigate = useCallback((nextPath) => {
-    const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
-    window.location.hash = `#${target}`;
-    const parts = target.split("/").filter(Boolean);
-    setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
-    window.scrollTo(0, 0);
-  }, []);
+  const navigate = useCallback(
+    (nextPath) => {
+      const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
+      if (route.path === "/admin" && !target.startsWith("/admin")) {
+        clearServiceCache();
+      }
+      window.location.hash = `#${target}`;
+      const parts = target.split("/").filter(Boolean);
+      setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
+      window.scrollTo(0, 0);
+    },
+    [route.path],
+  );
+
+  const prevRouteRef = useRef(route.path);
+  useEffect(() => {
+    if (prevRouteRef.current === "/admin" && route.path !== "/admin") {
+      clearServiceCache();
+    }
+    prevRouteRef.current = route.path;
+  }, [route.path]);
 
   const renderPage = () => {
     switch (route.path) {
@@ -190,15 +213,18 @@ export default function App() {
 
   if (isAdminRoute) {
     return (
-      <Suspense
-        fallback={
-          <div className="admin-shell admin-login-wrap">
-            <AsyncState loading loadingText="Loading admin workspace..." />
-          </div>
-        }
-      >
-        {renderPage()}
-      </Suspense>
+      <>
+        <Toaster position="top-right" />
+        <Suspense
+          fallback={
+            <div className="admin-shell admin-login-wrap">
+              <AsyncState loading loadingText="Loading admin workspace..." />
+            </div>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+      </>
     );
   }
 
@@ -207,6 +233,7 @@ export default function App() {
 
   return (
     <>
+      <Toaster position="top-right" />
       <a href="#main" className="skip-link">
         Skip to content
       </a>

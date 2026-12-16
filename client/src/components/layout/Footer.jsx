@@ -64,6 +64,7 @@ export default function Footer({ onNavigate }) {
               <a {...linkProps("/contact")}>
                 Contact Us &amp; Feature Your Dojo
               </a>
+              <a {...linkProps("/admin/login")}>Admin &amp; Staff Sign In</a>
             </div>
           </div>
         </div>

@@ -146,7 +146,7 @@ export default function FaqsPage({ onNavigate }) {
           <form className="form-stack" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="faqQuestion" className="form-label">
-                Your Question
+                Your Question <span className="req-star">*</span>
               </label>
               <input
                 id="faqQuestion"

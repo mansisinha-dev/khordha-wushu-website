@@ -9,7 +9,7 @@ export async function loadPublicCmsData() {
     return null;
   }
   if (!cmsPromise) {
-    cmsPromise = fetch("/api/cms/public")
+    cmsPromise = fetch("/api/cms/public", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => body?.data || null)
       .catch(() => null);

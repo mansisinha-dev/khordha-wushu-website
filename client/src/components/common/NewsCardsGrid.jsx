@@ -16,9 +16,11 @@ export default function NewsCardsGrid({ items, onOpenNews }) {
   }
 
   const horizontalClass = items.length === 1 ? " card--horizontal" : "";
+  const containerClass =
+    items.length > 3 ? "cards-scroll-row" : getGridClass(items.length);
 
   return (
-    <div className={getGridClass(items.length)}>
+    <div className={containerClass}>
       {items.map((item) => (
         <article key={item.id} className={`card card--news${horizontalClass}`}>
           <div className="card__media">

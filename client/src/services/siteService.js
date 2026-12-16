@@ -37,19 +37,35 @@ export async function getSiteSettings() {
         base.contactTopics = cms.contact.contactTopics;
       }
     }
-    if (cms.look) {
-      base.districtName = cms.look.districtName ?? base.districtName;
-      base.shortName = cms.look.shortName ?? base.shortName;
-      base.partnerStripPosition =
-        cms.look.partnerStripPosition ?? base.partnerStripPosition;
-      base.newsLimit = cms.look.newsLimit ?? base.newsLimit;
-      base.hideInternational =
-        cms.look.hideInternational ?? base.hideInternational;
+    const applySitePrefs = (src) => {
+      if (!src) return;
+      if (src.districtName) base.districtName = src.districtName;
+      if (src.shortName) base.shortName = src.shortName;
+      if (src.logo) base.logo = src.logo;
+      if (src.partnerStripPosition)
+        base.partnerStripPosition = src.partnerStripPosition;
+      if (src.newsLimit !== undefined && src.newsLimit !== "")
+        base.newsLimit = src.newsLimit;
+      if (src.hideInternational !== undefined)
+        base.hideInternational = src.hideInternational;
       base.footer = {
         ...base.footer,
-        summary: cms.look.footerSummary ?? base.footer.summary,
-        rightNote: cms.look.rightNote ?? base.footer.rightNote,
+        summary: src.footerSummary ?? base.footer.summary,
+        rightNote: src.rightNote ?? base.footer.rightNote,
       };
+    };
+    const lookTime = cms.look?.updatedAt
+      ? new Date(cms.look.updatedAt).getTime()
+      : 0;
+    const appTime = cms.appearance?.updatedAt
+      ? new Date(cms.appearance.updatedAt).getTime()
+      : 0;
+    if (lookTime >= appTime) {
+      applySitePrefs(cms.appearance);
+      applySitePrefs(cms.look);
+    } else {
+      applySitePrefs(cms.look);
+      applySitePrefs(cms.appearance);
     }
     return base;
   });

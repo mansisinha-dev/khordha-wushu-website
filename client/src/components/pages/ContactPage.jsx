@@ -97,7 +97,7 @@ export default function ContactPage({ onNavigate }) {
 
               <div>
                 <label htmlFor="contactName" className="form-label">
-                  Full Name
+                  Full Name <span className="req-star">*</span>
                 </label>
                 <input
                   id="contactName"
@@ -113,7 +113,7 @@ export default function ContactPage({ onNavigate }) {
 
               <div>
                 <label htmlFor="contactEmail" className="form-label">
-                  Email Address
+                  Email Address <span className="req-star">*</span>
                 </label>
                 <input
                   id="contactEmail"
@@ -129,7 +129,7 @@ export default function ContactPage({ onNavigate }) {
 
               <div>
                 <label htmlFor="contactPhone" className="form-label">
-                  Phone / WhatsApp Number
+                  Phone / WhatsApp Number <span className="req-star">*</span>
                 </label>
                 <input
                   id="contactPhone"
@@ -154,7 +154,7 @@ export default function ContactPage({ onNavigate }) {
 
               <div>
                 <label htmlFor="contactMessage" className="form-label">
-                  Message
+                  Message <span className="req-star">*</span>
                 </label>
                 <textarea
                   id="contactMessage"

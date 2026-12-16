@@ -43,9 +43,12 @@ export default function NewsPage({
       n.summary.toLowerCase().includes(query),
   );
 
-  if (newsLimit === "0") items = [];
-  else if (newsLimit === "1") items = items.slice(0, 1);
-  else if (newsLimit === "2") items = items.slice(0, 2);
+  if (newsLimit && newsLimit !== "all") {
+    const parsedLimit = Number.parseInt(newsLimit, 10);
+    if (!Number.isNaN(parsedLimit) && parsedLimit >= 0) {
+      items = items.slice(0, parsedLimit);
+    }
+  }
 
   return (
     <>
