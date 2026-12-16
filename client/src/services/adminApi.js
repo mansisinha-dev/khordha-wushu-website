@@ -26,10 +26,10 @@ export function getSession() {
   return requestJson("/api/auth/me");
 }
 
-export function loginAdmin(email, password) {
+export function loginAdmin(email, password, rememberMe = false) {
   return requestJson("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, rememberMe }),
   });
 }
 
@@ -49,6 +49,35 @@ export function requestPasswordReset(email) {
     method: "POST",
     body: JSON.stringify({ email }),
   });
+}
+
+export function resetPasswordWithOtp(email, otp, newPassword) {
+  return requestJson("/api/auth/reset-password-otp", {
+    method: "POST",
+    body: JSON.stringify({ email, otp, newPassword }),
+  });
+}
+
+export function requestEmailOtp(newEmail) {
+  return requestJson("/api/auth/email-otp", {
+    method: "POST",
+    body: JSON.stringify({ newEmail }),
+  });
+}
+
+export function verifyEmailOtp(newEmail, otp) {
+  return requestJson("/api/auth/verify-email-otp", {
+    method: "POST",
+    body: JSON.stringify({ newEmail, otp }),
+  });
+}
+
+export function listAuditLogs({ section = "all", search = "" } = {}) {
+  const qs = new URLSearchParams();
+  if (section && section !== "all") qs.set("section", section);
+  if (search.trim()) qs.set("search", search.trim());
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson(`/api/audit${suffix}`);
 }
 
 export function listRoles() {

@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
   createUser,
@@ -11,12 +12,14 @@ import {
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import AdminQuickRoleModal from "./AdminQuickRoleModal";
+import AdminUserForm from "./AdminUserForm";
 
 export default function AdminUsersPanel({
   currentUser,
   catalog = [],
   onOpenRoles,
 }) {
+  const formRef = useRef(null);
   const fetchUsersAndRoles = useCallback(
     () =>
       Promise.all([listUsers(), listRoles()]).then(([uRes, rRes]) => ({
@@ -57,6 +60,13 @@ export default function AdminUsersPanel({
     setActionError("");
   };
 
+  const scrollToForm = () => {
+    resetForm();
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
+  };
+
   const startEdit = (user) => {
     setEditingId(user.id);
     setName(user.name);
@@ -65,6 +75,9 @@ export default function AdminUsersPanel({
     setRoleIds((user.roles || []).map((r) => r.id));
     setIsPlatformAdmin(Boolean(user.isPlatformAdmin));
     setActionError("");
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
   };
 
   const toggleRoleId = (id) => {
@@ -82,6 +95,7 @@ export default function AdminUsersPanel({
         const patch = { name: name.trim(), email: email.trim(), roleIds };
         if (password.trim()) patch.password = password;
         await updateUser(editingId, patch);
+        toast.success("User details updated!");
       } else {
         await createUser({
           name: name.trim(),
@@ -91,11 +105,15 @@ export default function AdminUsersPanel({
           isPlatformAdmin: currentUser.isPlatformAdmin && isPlatformAdmin,
           mustChangePassword: true,
         });
+        toast.success(
+          "User account created! First-time password change required.",
+        );
       }
       resetForm();
       await loadData();
     } catch (err) {
       setActionError(err.message || "Unable to save user");
+      toast.error(err.message || "Unable to save user");
     } finally {
       setSaving(false);
     }
@@ -105,6 +123,7 @@ export default function AdminUsersPanel({
     setActionError("");
     try {
       await toggleUser(u.id);
+      toast.success(u.isActive ? "Account turned off" : "Account activated");
       await loadData();
     } catch (err) {
       setActionError(err.message || "Unable to update account status");
@@ -118,6 +137,7 @@ export default function AdminUsersPanel({
     setActionError("");
     try {
       await deleteUser(u.id);
+      toast.success(`Deleted user ${u.name}`);
       await loadData();
     } catch (err) {
       setActionError(err.message || "Unable to delete user");
@@ -131,11 +151,24 @@ export default function AdminUsersPanel({
   return (
     <div className="form-stack">
       <div className="panel">
-        <span className="eyebrow">Accounts &amp; Access</span>
-        <h2 className="mb-xs">Admin &amp; Staff Users</h2>
+        <div className="flex-between mb-sm">
+          <div>
+            <span className="eyebrow">Accounts &amp; Access</span>
+            <h2 className="mb-xs">Admin &amp; Staff Users</h2>
+          </div>
+          {can("admin.users.create") && (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={scrollToForm}
+            >
+              <Icon name="plus" size={14} /> Create User
+            </button>
+          )}
+        </div>
         <p className="text-sm text-muted mb-md">
-          Platform Admin accounts are protected and cannot be altered or
-          disabled by other users.
+          Each user has one unique email address. New users must set a personal
+          password on first sign-in.
         </p>
 
         {actionError && (
@@ -147,8 +180,8 @@ export default function AdminUsersPanel({
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={loadData} />
         ) : (
-          <div className="medal-table-wrap">
-            <table className="medal-table">
+          <div className="admin-table-wrap">
+            <table className="medal-table admin-nowrap-table">
               <thead>
                 <tr>
                   <th>Name</th>
@@ -249,134 +282,31 @@ export default function AdminUsersPanel({
       </div>
 
       {showForm && (
-        <div className="panel">
-          <div className="flex-between mb-sm">
-            <h3>{editingId ? "Edit User / Reset Password" : "Create User"}</h3>
-            {editingId && (
-              <button
-                type="button"
-                className="btn btn--sm btn--outline"
-                onClick={resetForm}
-              >
-                Cancel Edit
-              </button>
-            )}
-          </div>
-          <form className="form-stack" onSubmit={handleSave}>
-            <div>
-              <label htmlFor="uName" className="form-label">
-                Full Name
-              </label>
-              <input
-                id="uName"
-                type="text"
-                className="input"
-                required
-                minLength={2}
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="uEmail" className="form-label">
-                Email Address
-              </label>
-              <input
-                id="uEmail"
-                type="email"
-                className="input"
-                required
-                maxLength={120}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="uPassword" className="form-label">
-                {editingId
-                  ? "New Temporary Password (leave blank to keep existing)"
-                  : "Initial Password (8+ chars, upper, lower & number)"}
-              </label>
-              <input
-                id="uPassword"
-                type="password"
-                className="input"
-                required={!editingId}
-                minLength={8}
-                maxLength={72}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-
-            {!editingId && currentUser.isPlatformAdmin && (
-              <label className="admin-checkbox-card">
-                <input
-                  type="checkbox"
-                  checked={isPlatformAdmin}
-                  onChange={(e) => setIsPlatformAdmin(e.target.checked)}
-                />
-                <span>Grant Platform Admin privileges</span>
-              </label>
-            )}
-
-            <div>
-              <div className="flex-between mb-sm">
-                <div className="form-label mb-0">Assign Roles</div>
-                <div className="flex-row--sm">
-                  {can("admin.roles.create") && (
-                    <button
-                      type="button"
-                      className="btn btn--sm btn--outline"
-                      onClick={() => setShowRoleModal(true)}
-                    >
-                      <Icon name="plus" size={13} /> Add New Role
-                    </button>
-                  )}
-                  {onOpenRoles && can("admin.roles.view") && (
-                    <button
-                      type="button"
-                      className="btn btn--sm btn--outline"
-                      onClick={onOpenRoles}
-                    >
-                      <Icon name="shield" size={13} /> Manage Roles
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="admin-checkbox-grid">
-                {roles.map((role) => (
-                  <label key={role.id} className="admin-checkbox-card">
-                    <input
-                      type="checkbox"
-                      checked={roleIds.includes(role.id)}
-                      onChange={() => toggleRoleId(role.id)}
-                    />
-                    <span>
-                      {role.name}
-                      {role.isActive === false ? " (Hidden)" : ""}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="btn btn--primary btn--sm"
-              disabled={saving}
-            >
-              {saving
-                ? "Saving..."
-                : editingId
-                  ? "Save Changes"
-                  : "Create User Account"}
-            </button>
-          </form>
-        </div>
+        <AdminUserForm
+          formRef={formRef}
+          editingId={editingId}
+          name={name}
+          email={email}
+          password={password}
+          roleIds={roleIds}
+          isPlatformAdmin={isPlatformAdmin}
+          roles={roles}
+          currentUser={currentUser}
+          saving={saving}
+          canCreateRole={can("admin.roles.create")}
+          canViewRoles={can("admin.roles.view")}
+          onChangeName={setName}
+          onChangeEmail={setEmail}
+          onChangePassword={setPassword}
+          onTogglePlatformAdmin={setIsPlatformAdmin}
+          onToggleRoleId={toggleRoleId}
+          onOpenQuickRole={() => setShowRoleModal(true)}
+          onOpenRolesPage={onOpenRoles}
+          onCancelEdit={resetForm}
+          onSubmit={handleSave}
+        />
       )}
+
       <AdminQuickRoleModal
         isOpen={showRoleModal}
         catalog={catalog}
@@ -388,6 +318,7 @@ export default function AdminUsersPanel({
             setRoleIds((prev) =>
               prev.includes(createdRole.id) ? prev : [...prev, createdRole.id],
             );
+            toast.success(`Role "${createdRole.name}" created & selected!`);
           }
           await loadData();
         }}

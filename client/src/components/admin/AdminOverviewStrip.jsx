@@ -12,7 +12,7 @@ export default function AdminOverviewStrip({
       <div className="admin-kpi-grid">
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__head">
-            <span>Role Status</span>
+            <span>Your Role</span>
             <Icon name="shield" size={15} />
           </div>
           <div className="admin-kpi-card__val">
@@ -22,34 +22,34 @@ export default function AdminOverviewStrip({
           </div>
           <div className="admin-kpi-card__sub">
             {user.isPlatformAdmin
-              ? "Unrestricted console governance"
+              ? "Full website governance"
               : `${(user.roles || []).length} assigned role(s)`}
           </div>
         </div>
 
         <div className="admin-kpi-card admin-kpi-card--gold">
           <div className="admin-kpi-card__head">
-            <span>Permitted CMS Modules</span>
+            <span>Website Sections</span>
             <Icon name="layers" size={15} />
           </div>
           <div className="admin-kpi-card__val">{contentNav.length}</div>
           <div className="admin-kpi-card__sub">
-            Sections unlocked for your account
+            Sections unlocked for you to manage
           </div>
         </div>
 
         <div className="admin-kpi-card">
           <div className="admin-kpi-card__head">
-            <span>Action Scope</span>
+            <span>Access Scope</span>
             <Icon name="check" size={15} />
           </div>
           <div className="admin-kpi-card__val">
             {user.isPlatformAdmin
-              ? "All Actions"
-              : (user.permissions || []).length}
+              ? "Full Access"
+              : `${(user.permissions || []).length} Actions`}
           </div>
           <div className="admin-kpi-card__sub">
-            Verified across client &amp; API routes
+            Active across website &amp; staff tools
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getModuleDisplay } from "../../config/permissionLabels";
 import { buildPresetPermissions, ROLE_PRESETS } from "../../config/rolePresets";
 import { createRole } from "../../services/adminApi";
 import Icon from "../common/Icon";
@@ -74,7 +75,7 @@ export default function AdminQuickRoleModal({
         )}
         <div>
           <label htmlFor="quickRoleName" className="form-label">
-            New Role Name
+            New Role Name <span className="req-star">*</span>
           </label>
           <input
             id="quickRoleName"
@@ -137,7 +138,9 @@ export default function AdminQuickRoleModal({
                     disabled={!codes.length}
                     onChange={() => toggleModuleAll(screen)}
                   />
-                  <span>{screen.label}</span>
+                  <span>
+                    {getModuleDisplay(screen.word, screen.label).title}
+                  </span>
                 </label>
               );
             })}

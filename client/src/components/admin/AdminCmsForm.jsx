@@ -67,6 +67,7 @@ export default function AdminCmsForm({
             <div key={field.name}>
               <label htmlFor={id} className="form-label">
                 {field.label}
+                {field.required && <span className="req-star">*</span>}
               </label>
               {field.type === "textarea" ? (
                 <textarea

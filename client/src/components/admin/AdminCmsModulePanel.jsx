@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import toast from "react-hot-toast";
 import { CMS_UI_MODULES } from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
@@ -52,7 +53,11 @@ function toPayload(fields, formState, editingItem) {
   return payload;
 }
 
-export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
+export default function AdminCmsModulePanel({
+  moduleKey,
+  currentUser,
+  onPublished,
+}) {
   const cfg = CMS_UI_MODULES[moduleKey];
   const relationModule = cfg?.relationModule || "";
   const fetchModuleData = useCallback(async () => {
@@ -119,6 +124,8 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
         await updateCmsItem(moduleKey, editingId, payload);
       }
       clearServiceCache();
+      onPublished?.();
+      toast.success(`${cfg.label} saved & published to visitor site!`);
       setStatusMsg("Saved! Changes are now live on the visitor website.");
       if (cfg.kind === "many") {
         setFormState(null);
@@ -127,6 +134,7 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
       reload();
     } catch (err) {
       setActionErr(err.message || "Could not save changes");
+      toast.error(err.message || "Could not save changes");
     } finally {
       setSaving(false);
     }
@@ -138,9 +146,16 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
     try {
       await toggleCmsItem(moduleKey, item.id);
       clearServiceCache();
+      onPublished?.();
+      toast.success(
+        item.visible !== false
+          ? `${cfg.label} entry hidden from visitors`
+          : `${cfg.label} entry published to visitors`,
+      );
       reload();
     } catch (err) {
       setActionErr(err.message || "Unable to change visibility");
+      toast.error(err.message || "Unable to change visibility");
     }
   };
 
@@ -151,6 +166,8 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
     try {
       await deleteCmsItem(moduleKey, item.id);
       clearServiceCache();
+      onPublished?.();
+      toast.success(`${cfg.label} entry deleted`);
       if (editingId === item.id) {
         setEditingId(null);
         setFormState(null);
@@ -172,7 +189,7 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
         <div className="flex-between mb-sm">
           <div>
             <span className="eyebrow">
-              {cfg.kind === "one" ? "Single Block (One)" : "Collection (Many)"}
+              {cfg.kind === "one" ? "Page Section" : "Website List"}
             </span>
             <h2>{cfg.label}</h2>
           </div>
@@ -212,8 +229,8 @@ export default function AdminCmsModulePanel({ moduleKey, currentUser }) {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            <div className="medal-table-wrap">
-              <table className="medal-table">
+            <div className="admin-table-wrap">
+              <table className="medal-table admin-nowrap-table">
                 <thead>
                   <tr>
                     {(cfg.columns || []).map((col) => (

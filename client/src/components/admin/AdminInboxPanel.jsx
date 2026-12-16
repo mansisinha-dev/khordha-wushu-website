@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import toast from "react-hot-toast";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
   deleteVisitorMessage,
@@ -39,9 +40,11 @@ export default function AdminInboxPanel({ currentUser }) {
     try {
       await deleteVisitorMessage(msg.id);
       if (selected?.id === msg.id) setSelected(null);
+      toast.success("Submission deleted");
       reload();
     } catch (err) {
       setActionErr(err.message || "Unable to delete message");
+      toast.error(err.message || "Unable to delete message");
     }
   };
 
@@ -65,8 +68,8 @@ export default function AdminInboxPanel({ currentUser }) {
       ) : messages.length === 0 ? (
         <p className="text-sm text-muted">No visitor submissions yet.</p>
       ) : (
-        <div className="medal-table-wrap">
-          <table className="medal-table">
+        <div className="admin-table-wrap">
+          <table className="medal-table admin-nowrap-table">
             <thead>
               <tr>
                 <th>Date</th>

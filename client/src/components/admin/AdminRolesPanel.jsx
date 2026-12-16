@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { buildPresetPermissions, ROLE_PRESETS } from "../../config/rolePresets";
+import { useCallback, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
   createRole,
@@ -10,10 +10,10 @@ import {
 } from "../../services/adminApi";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
-
-const ACTION_COLS = ["view", "create", "edit", "hide", "delete"];
+import AdminRoleForm from "./AdminRoleForm";
 
 export default function AdminRolesPanel({ currentUser, catalog = [] }) {
+  const roleFormRef = useRef(null);
   const fetchRolesList = useCallback(
     () => listRoles().then((res) => res.roles || []),
     [],
@@ -43,29 +43,34 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
     setActionError("");
   };
 
+  const openCreateRole = () => {
+    resetForm();
+    setTimeout(() => {
+      roleFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 30);
+  };
+
   const startEdit = (role) => {
     setEditingId(role.id);
     setName(role.name);
     setDescription(role.description || "");
     setSelectedPerms(role.permissions || []);
     setActionError("");
+    setTimeout(() => {
+      roleFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 30);
   };
 
   const togglePerm = (code) => {
     setSelectedPerms((prev) =>
       prev.includes(code) ? prev.filter((x) => x !== code) : [...prev, code],
     );
-  };
-
-  const selectAllAssignable = () => {
-    const allCodes = catalog
-      .filter((screen) => !screen.platformOnly)
-      .flatMap((screen) =>
-        screen.actions
-          .map((act) => `${screen.word}.${act}`)
-          .filter((code) => can(code)),
-      );
-    setSelectedPerms(allCodes);
   };
 
   const handleSave = async (e) => {
@@ -80,13 +85,16 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
       };
       if (editingId) {
         await updateRole(editingId, payload);
+        toast.success(`Role "${payload.name}" updated!`);
       } else {
         await createRole(payload);
+        toast.success(`Role "${payload.name}" created!`);
       }
       resetForm();
       await loadRoles();
     } catch (err) {
       setActionError(err.message || "Unable to save role");
+      toast.error(err.message || "Unable to save role");
     } finally {
       setSaving(false);
     }
@@ -96,6 +104,11 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
     setActionError("");
     try {
       await toggleRole(role.id);
+      toast.success(
+        role.isActive
+          ? `Role "${role.name}" hidden`
+          : `Role "${role.name}" shown`,
+      );
       await loadRoles();
     } catch (err) {
       setActionError(err.message || "Unable to toggle role");
@@ -109,6 +122,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
     setActionError("");
     try {
       await deleteRole(role.id);
+      toast.success(`Role "${role.name}" deleted`);
       await loadRoles();
     } catch (err) {
       setActionError(err.message || "Unable to delete role");
@@ -124,22 +138,22 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
       <div className="panel">
         <div className="flex-between mb-sm">
           <div>
-            <span className="eyebrow">Roles &amp; Permissions</span>
-            <h2 className="mb-xs">Roles Directory</h2>
+            <span className="eyebrow">Access Control</span>
+            <h2 className="mb-xs">Roles &amp; Permissions</h2>
           </div>
           {can("admin.roles.create") && (
             <button
               type="button"
               className="btn btn--primary btn--sm"
-              onClick={resetForm}
+              onClick={openCreateRole}
             >
               <Icon name="plus" size={14} /> Add New Role
             </button>
           )}
         </div>
         <p className="text-sm text-muted mb-md">
-          Roles group three-part permissions (<code>page.section.action</code>)
-          without changing code.
+          Create staff roles and pick which website sections they can view, add,
+          edit, hide, or delete.
         </p>
 
         {actionError && (
@@ -151,8 +165,8 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={loadRoles} />
         ) : (
-          <div className="medal-table-wrap">
-            <table className="medal-table">
+          <div className="admin-table-wrap">
+            <table className="medal-table admin-nowrap-table">
               <thead>
                 <tr>
                   <th>Role Name</th>
@@ -174,7 +188,7 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
                       <span
                         className={`pill ${role.isActive ? "pill--gold" : "pill--crimson"}`}
                       >
-                        {role.isActive ? "Shown" : "Hidden"}
+                        {role.isActive ? "Active" : "Hidden"}
                       </span>
                     </td>
                     <td>
@@ -221,151 +235,22 @@ export default function AdminRolesPanel({ currentUser, catalog = [] }) {
       </div>
 
       {showForm && (
-        <div className="panel">
-          <div className="flex-between mb-sm">
-            <h3>{editingId ? "Edit Role" : "Create New Role"}</h3>
-            {editingId && (
-              <button
-                type="button"
-                className="btn btn--sm btn--outline"
-                onClick={resetForm}
-              >
-                Cancel Edit
-              </button>
-            )}
-          </div>
-          <form className="form-stack" onSubmit={handleSave}>
-            <div>
-              <label htmlFor="roleName" className="form-label">
-                Role Name
-              </label>
-              <input
-                id="roleName"
-                type="text"
-                className="input"
-                required
-                minLength={2}
-                maxLength={50}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="roleDesc" className="form-label">
-                Description
-              </label>
-              <input
-                id="roleDesc"
-                type="text"
-                className="input"
-                maxLength={160}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <div className="flex-between mb-sm">
-                <div className="form-label mb-0">
-                  Permissions Matrix ({selectedPerms.length} selected)
-                </div>
-                <div className="flex-row--sm">
-                  {ROLE_PRESETS.slice(0, 4).map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      className="btn btn--sm btn--outline"
-                      onClick={() =>
-                        setSelectedPerms(
-                          buildPresetPermissions(preset, catalog, can),
-                        )
-                      }
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--outline"
-                    onClick={selectAllAssignable}
-                  >
-                    <Icon name="check" size={13} /> Select All
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--sm btn--outline"
-                    onClick={() => setSelectedPerms([])}
-                  >
-                    <Icon name="close" size={13} /> Clear All
-                  </button>
-                </div>
-              </div>
-              <div className="admin-matrix-wrap">
-                <table className="admin-matrix">
-                  <thead>
-                    <tr>
-                      <th>Module (`page.section`)</th>
-                      {ACTION_COLS.map((act) => (
-                        <th key={act}>{act[0].toUpperCase() + act.slice(1)}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {catalog.map((screen) => (
-                      <tr key={screen.word}>
-                        <td>
-                          <strong>{screen.label}</strong>{" "}
-                          <span className="text-xs text-muted">
-                            ({screen.word})
-                          </span>
-                        </td>
-                        {ACTION_COLS.map((act) => {
-                          const supported = screen.actions.includes(act);
-                          const code = `${screen.word}.${act}`;
-                          const assignable = !screen.platformOnly && can(code);
-                          return (
-                            <td key={act}>
-                              {!supported ? (
-                                "—"
-                              ) : screen.platformOnly ? (
-                                <span
-                                  className="text-xs text-muted"
-                                  title="Platform Admin Only"
-                                >
-                                  Locked
-                                </span>
-                              ) : (
-                                <input
-                                  type="checkbox"
-                                  aria-label={`${screen.label} ${act}`}
-                                  checked={selectedPerms.includes(code)}
-                                  disabled={!assignable}
-                                  onChange={() => togglePerm(code)}
-                                />
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="btn btn--primary btn--sm"
-              disabled={saving}
-            >
-              {saving
-                ? "Saving..."
-                : editingId
-                  ? "Save Role Changes"
-                  : "Create Role"}
-            </button>
-          </form>
-        </div>
+        <AdminRoleForm
+          roleFormRef={roleFormRef}
+          editingId={editingId}
+          name={name}
+          description={description}
+          selectedPerms={selectedPerms}
+          catalog={catalog}
+          can={can}
+          saving={saving}
+          onChangeName={setName}
+          onChangeDescription={setDescription}
+          onSetSelectedPerms={setSelectedPerms}
+          onTogglePerm={togglePerm}
+          onCancelEdit={resetForm}
+          onSubmit={handleSave}
+        />
       )}
     </div>
   );

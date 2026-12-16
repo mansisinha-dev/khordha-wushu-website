@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { uploadMediaToCloudinary } from "../../services/adminApi";
 import { safeUrl } from "../../utils/safeUrl";
 import Icon from "../common/Icon";
@@ -30,8 +31,10 @@ export default function AdminMediaInput({
         isVideo ? "video" : "image",
       );
       onChange(secureUrl);
+      toast.success(isVideo ? "Video clip uploaded!" : "Photo uploaded!");
     } catch (err) {
       setUploadError(err.message || "Unable to upload file");
+      toast.error(err.message || "Unable to upload file");
     } finally {
       setUploading(false);
     }
@@ -41,6 +44,7 @@ export default function AdminMediaInput({
     <div className="admin-media-box">
       <label htmlFor={id} className="form-label">
         {label}
+        {required && <span className="req-star">*</span>}
       </label>
       <div className="admin-media-row">
         {previewSrc && (

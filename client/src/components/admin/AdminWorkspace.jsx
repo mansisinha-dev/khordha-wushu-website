@@ -2,9 +2,12 @@ import { useCallback, useState } from "react";
 import { CMS_UI_MODULES } from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getSession, logoutAdmin } from "../../services/adminApi";
+import { clearServiceCache } from "../../services/serviceUtils";
+import { getSiteSettings } from "../../services/siteService";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import AdminAccountPanel from "./AdminAccountPanel";
+import AdminAuditPanel from "./AdminAuditPanel";
 import AdminCmsModulePanel from "./AdminCmsModulePanel";
 import AdminInboxPanel from "./AdminInboxPanel";
 import AdminLoginPanel from "./AdminLoginPanel";
@@ -66,7 +69,9 @@ export default function AdminWorkspace({
     loading,
     retry: reloadSession,
   } = useAsyncData(fetchSession, null);
+  const { data: siteSettings } = useAsyncData(getSiteSettings);
   const [overrideSession, setOverrideSession] = useState(undefined);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const session =
     overrideSession !== undefined ? overrideSession : loadedSession;
   const activeTab = subRoute || "account";
@@ -93,6 +98,7 @@ export default function AdminWorkspace({
 
   const user = session.user;
   const catalog = session.catalog || [];
+  const mustChangePwd = Boolean(user.mustChangePassword);
   const hasPerm = (code) =>
     user.isPlatformAdmin || (user.permissions || []).includes(code);
 
@@ -104,16 +110,29 @@ export default function AdminWorkspace({
 
   const refreshSession = () => {
     setOverrideSession(undefined);
+    clearServiceCache();
     reloadSession();
   };
 
   const accountNav = [
-    { id: "account", label: "My Account", allowed: true },
-    { id: "users", label: "Users", allowed: hasPerm("admin.users.view") },
+    { id: "account", label: "My Account", icon: "user", allowed: true },
+    {
+      id: "users",
+      label: "Users",
+      icon: "users",
+      allowed: hasPerm("admin.users.view"),
+    },
     {
       id: "roles",
       label: "Roles & Permissions",
+      icon: "shield",
       allowed: hasPerm("admin.roles.view"),
+    },
+    {
+      id: "audit",
+      label: "Activity Log",
+      icon: "fileText",
+      allowed: hasPerm("admin.audit.view"),
     },
   ].filter((x) => x.allowed);
 
@@ -125,16 +144,29 @@ export default function AdminWorkspace({
 
   const canInbox =
     hasPerm("contact.messages.view") || hasPerm("faqs.questions.view");
-  const canLook = hasPerm("global.look.view");
+  const canFullLook = hasPerm("global.look.view");
+  const canBasicLook = !canFullLook && hasPerm("global.navbar.view");
+  const settingsRoute = canFullLook ? "look" : canBasicLook ? "appearance" : "";
 
-  const renderDenied = (perm) => (
+  const renderDenied = (label) => (
     <div className="panel">
-      <h2>Access Denied</h2>
-      <p className="text-sm text-muted">Your roles do not include `{perm}`.</p>
+      <h2>Access Restricted</h2>
+      <p className="text-sm text-muted">
+        Your current role does not include access to {label}.
+      </p>
     </div>
   );
 
   const renderBody = () => {
+    if (mustChangePwd) {
+      return (
+        <AdminAccountPanel
+          user={user}
+          forcePasswordChange
+          onPasswordChanged={refreshSession}
+        />
+      );
+    }
     if (activeTab === "users") {
       return hasPerm("admin.users.view") ? (
         <AdminUsersPanel
@@ -143,21 +175,28 @@ export default function AdminWorkspace({
           onOpenRoles={() => onNavigate("/admin/roles")}
         />
       ) : (
-        renderDenied("admin.users.view")
+        renderDenied("Users")
       );
     }
     if (activeTab === "roles") {
       return hasPerm("admin.roles.view") ? (
         <AdminRolesPanel currentUser={user} catalog={catalog} />
       ) : (
-        renderDenied("admin.roles.view")
+        renderDenied("Roles & Permissions")
+      );
+    }
+    if (activeTab === "audit") {
+      return hasPerm("admin.audit.view") ? (
+        <AdminAuditPanel />
+      ) : (
+        renderDenied("Activity Log")
       );
     }
     if (activeTab === "inbox") {
       return canInbox ? (
         <AdminInboxPanel currentUser={user} />
       ) : (
-        renderDenied("contact.messages.view")
+        renderDenied("Visitor Inbox")
       );
     }
     if (CMS_UI_MODULES[activeTab]) {
@@ -167,9 +206,10 @@ export default function AdminWorkspace({
           key={activeTab}
           moduleKey={activeTab}
           currentUser={user}
+          onPublished={clearServiceCache}
         />
       ) : (
-        renderDenied(`${cfg.permPrefix}.view`)
+        renderDenied(cfg.label)
       );
     }
     return <AdminAccountPanel user={user} onPasswordChanged={refreshSession} />;
@@ -180,13 +220,14 @@ export default function AdminWorkspace({
       <header className="admin-topbar">
         <div className="admin-brand">
           <img
-            src="/assets/khurda-logo.webp"
+            src={siteSettings?.logo || "/assets/khurda-logo.webp"}
             alt="Khurda District Wushu Emblem"
             className="admin-brand__logo"
           />
           <div>
             <span className="admin-brand__title">
-              Khurda District Wushu · CMS Console
+              {siteSettings?.shortName || "Khurda District Wushu"} · Website
+              Manager
             </span>
             <span className="admin-brand__sub">
               Signed in as {user.name} (
@@ -206,13 +247,15 @@ export default function AdminWorkspace({
             <Icon name={theme === "dark" ? "sun" : "moon"} size={14} />{" "}
             {theme === "dark" ? "Light" : "Dark"}
           </button>
-          <button
-            type="button"
-            className="btn btn--sm btn--outline"
-            onClick={() => onNavigate("/")}
-          >
-            <Icon name="link" size={14} /> Visitor Site
-          </button>
+          {!mustChangePwd && (
+            <button
+              type="button"
+              className="btn btn--sm btn--outline"
+              onClick={() => onNavigate("/")}
+            >
+              <Icon name="link" size={14} /> Visitor Site
+            </button>
+          )}
           <button
             type="button"
             className="btn btn--sm btn--primary"
@@ -223,82 +266,99 @@ export default function AdminWorkspace({
         </div>
       </header>
 
-      <div className="admin-layout">
-        <aside className="admin-sidebar" aria-label="Admin Navigation">
-          <div className="admin-sidebar__group">Account &amp; Access</div>
-          {accountNav.map((item) => (
+      <div
+        className={`admin-layout${sidebarCollapsed && !mustChangePwd ? " admin-layout--collapsed" : ""}`}
+      >
+        {!mustChangePwd && (
+          <aside
+            className={`admin-sidebar${sidebarCollapsed ? " admin-sidebar--collapsed" : ""}`}
+            aria-label="Admin Navigation"
+          >
             <button
-              key={item.id}
               type="button"
-              className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
-              onClick={() => onNavigate(`/admin/${item.id}`)}
+              className="admin-collapse-btn"
+              aria-expanded={!sidebarCollapsed}
+              title={sidebarCollapsed ? "Expand menu" : "Collapse menu"}
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
             >
-              <Icon
-                name={
-                  item.id === "users"
-                    ? "users"
-                    : item.id === "roles"
-                      ? "shield"
-                      : "user"
-                }
-                size={15}
-              />
-              <span>{item.label}</span>
+              <Icon name="menu" size={15} />
+              <span className="admin-collapse-label">
+                {sidebarCollapsed ? "" : "Collapse Sidebar"}
+              </span>
             </button>
-          ))}
 
-          {contentNav.length > 0 && (
-            <>
-              <div className="admin-sidebar__group">Website Content</div>
-              {contentNav.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
-                  onClick={() => onNavigate(`/admin/${item.id}`)}
-                >
-                  <Icon name={item.icon} size={15} />
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </>
-          )}
+            <div className="admin-sidebar__group">Account &amp; Access</div>
+            {accountNav.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                title={item.label}
+                className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
+                onClick={() => onNavigate(`/admin/${item.id}`)}
+              >
+                <Icon name={item.icon} size={15} />
+                <span className="admin-nav-label">{item.label}</span>
+              </button>
+            ))}
 
-          {(canInbox || canLook) && (
-            <>
-              <div className="admin-sidebar__group">Inbox &amp; Settings</div>
-              {canInbox && (
-                <button
-                  type="button"
-                  className={`admin-nav-btn${activeTab === "inbox" ? " is-active" : ""}`}
-                  onClick={() => onNavigate("/admin/inbox")}
-                >
-                  <Icon name="inbox" size={15} />
-                  <span>Visitor Inbox</span>
-                </button>
-              )}
-              {canLook && (
-                <button
-                  type="button"
-                  className={`admin-nav-btn${activeTab === "look" ? " is-active" : ""}`}
-                  onClick={() => onNavigate("/admin/look")}
-                >
-                  <Icon name="sliders" size={15} />
-                  <span>Site Settings</span>
-                </button>
-              )}
-            </>
-          )}
-        </aside>
+            {contentNav.length > 0 && (
+              <>
+                <div className="admin-sidebar__group">Website Content</div>
+                {contentNav.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={item.label}
+                    className={`admin-nav-btn${activeTab === item.id ? " is-active" : ""}`}
+                    onClick={() => onNavigate(`/admin/${item.id}`)}
+                  >
+                    <Icon name={item.icon} size={15} />
+                    <span className="admin-nav-label">{item.label}</span>
+                  </button>
+                ))}
+              </>
+            )}
+
+            {(canInbox || settingsRoute) && (
+              <>
+                <div className="admin-sidebar__group">Inbox &amp; Settings</div>
+                {canInbox && (
+                  <button
+                    type="button"
+                    title="Visitor Inbox"
+                    className={`admin-nav-btn${activeTab === "inbox" ? " is-active" : ""}`}
+                    onClick={() => onNavigate("/admin/inbox")}
+                  >
+                    <Icon name="inbox" size={15} />
+                    <span className="admin-nav-label">Visitor Inbox</span>
+                  </button>
+                )}
+                {settingsRoute && (
+                  <button
+                    type="button"
+                    title="Site Settings"
+                    className={`admin-nav-btn${activeTab === settingsRoute ? " is-active" : ""}`}
+                    onClick={() => onNavigate(`/admin/${settingsRoute}`)}
+                  >
+                    <Icon name="sliders" size={15} />
+                    <span className="admin-nav-label">Site Settings</span>
+                  </button>
+                )}
+              </>
+            )}
+          </aside>
+        )}
 
         <section className="admin-main">
-          <AdminOverviewStrip
-            user={user}
-            contentNav={contentNav}
-            canInbox={canInbox}
-            activeTab={activeTab}
-            onNavigate={onNavigate}
-          />
+          {!mustChangePwd && (
+            <AdminOverviewStrip
+              user={user}
+              contentNav={contentNav}
+              canInbox={canInbox}
+              activeTab={activeTab}
+              onNavigate={onNavigate}
+            />
+          )}
           {renderBody()}
         </section>
       </div>
