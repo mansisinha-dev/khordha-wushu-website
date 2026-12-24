@@ -52,12 +52,12 @@ export default function AdminLoginPanel({ onSuccess, onBackToSite }) {
     try {
       const res = await requestPasswordReset(email.trim());
       setNotice(res.message);
-      toast.success(
-        res.emailSent
-          ? "6-digit OTP sent to your email"
-          : "Reset request logged",
-      );
-      if (res.emailSent) setMode("otp");
+      if (res.emailSent) {
+        toast.success("6-digit OTP sent to your email");
+        setMode("otp");
+      } else {
+        toast.error("Email OTP not sent: configure SMTP in server/.env");
+      }
     } catch (err) {
       setError(err.message || "Unable to submit reset request");
     } finally {

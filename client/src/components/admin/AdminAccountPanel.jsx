@@ -72,8 +72,12 @@ export default function AdminAccountPanel({
     setSaving(true);
     try {
       const res = await requestEmailOtp(newEmail.trim());
-      toast.success(res.message);
-      if (res.emailSent) setOtpSent(true);
+      if (res.emailSent) {
+        toast.success(res.message);
+        setOtpSent(true);
+      } else {
+        toast.error(res.message);
+      }
     } catch (err) {
       setError(err.message || "Unable to send verification code");
     } finally {
@@ -208,7 +212,11 @@ export default function AdminAccountPanel({
                   onClick={async () => {
                     try {
                       const res = await requestPasswordReset(user.email);
-                      toast.success(res.message);
+                      if (res.emailSent) {
+                        toast.success(res.message);
+                      } else {
+                        toast.error(res.message);
+                      }
                     } catch (err) {
                       toast.error(err.message);
                     }
