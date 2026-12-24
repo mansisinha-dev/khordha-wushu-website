@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
 export default function PasswordInput({
@@ -12,9 +12,24 @@ export default function PasswordInput({
   placeholder = "",
 }) {
   const [visible, setVisible] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!visible) return undefined;
+    const timer = setTimeout(() => setVisible(false), 3000);
+    return () => clearTimeout(timer);
+  }, [visible]);
 
   return (
-    <div className="password-field">
+    <div
+      ref={wrapRef}
+      className="password-field"
+      onBlur={(e) => {
+        if (visible && !wrapRef.current?.contains(e.relatedTarget)) {
+          setVisible(false);
+        }
+      }}
+    >
       <input
         id={id}
         type={visible ? "text" : "password"}
@@ -30,11 +45,11 @@ export default function PasswordInput({
       <button
         type="button"
         className="password-field__toggle"
-        aria-label={visible ? "Hide password" : "Show password"}
-        title={visible ? "Hide password" : "Show password"}
+        aria-label={visible ? "Hide password" : "Peek password (3s)"}
+        title={visible ? "Hide password" : "Peek password for 3 seconds"}
         onClick={() => setVisible((prev) => !prev)}
       >
-        <Icon name={visible ? "eyeOff" : "eye"} size={16} />
+        <Icon name={visible ? "eye" : "eyeOff"} size={16} />
       </button>
     </div>
   );

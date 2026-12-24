@@ -55,6 +55,16 @@ export async function ensureDefaultRolesAndPlatformAdmin() {
 
   const existingPlatformAdmin = await User.findOne({ isPlatformAdmin: true });
   if (existingPlatformAdmin) {
+    if (process.argv.includes("--reset")) {
+      existingPlatformAdmin.passwordHash = await hashPassword(password);
+      existingPlatformAdmin.mustChangePassword = false;
+      existingPlatformAdmin.isActive = true;
+      existingPlatformAdmin.resetRequestedAt = null;
+      existingPlatformAdmin.resetOtpHash = null;
+      existingPlatformAdmin.resetOtpExpiresAt = null;
+      await existingPlatformAdmin.save();
+      return { resetAdmin: true, email: existingPlatformAdmin.email };
+    }
     return { seededAdmin: false, reason: "Platform Admin already exists" };
   }
 

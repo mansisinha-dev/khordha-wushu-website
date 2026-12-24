@@ -31,6 +31,11 @@
   grid-template-columns: 74px 1fr;
 }
 
+.admin-layout--centered {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
 .admin-sidebar__top {
   display: flex;
   align-items: center;

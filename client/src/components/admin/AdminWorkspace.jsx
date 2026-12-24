@@ -279,7 +279,13 @@ export default function AdminWorkspace({
       </header>
 
       <div
-        className={`admin-layout${sidebarCollapsed && !mustChangePwd ? " admin-layout--collapsed" : ""}`}
+        className={`admin-layout${
+          mustChangePwd
+            ? " admin-layout--centered"
+            : sidebarCollapsed
+              ? " admin-layout--collapsed"
+              : ""
+        }`}
       >
         {!mustChangePwd && (
           <aside

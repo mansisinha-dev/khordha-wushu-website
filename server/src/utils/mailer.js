@@ -28,33 +28,42 @@ export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
     return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
   }
 
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 465);
+  const secure =
+    process.env.SMTP_SECURE !== undefined
+      ? process.env.SMTP_SECURE !== "false"
+      : port === 465;
+  const user = process.env.SMTP_USER.trim();
+  const pass = process.env.SMTP_PASS.replace(/\s+/g, "");
+
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST?.trim() || "smtp.gmail.com",
-    port: Number(process.env.SMTP_PORT || 465),
-    secure: process.env.SMTP_SECURE !== "false",
-    auth: {
-      user: process.env.SMTP_USER.trim(),
-      pass: process.env.SMTP_PASS.trim(),
-    },
+    host,
+    port,
+    secure,
+    auth: { user, pass },
   });
 
   const from =
-    process.env.SMTP_FROM?.trim() ||
-    `Khurda District Wushu <${process.env.SMTP_USER.trim()}>`;
+    process.env.SMTP_FROM?.trim() || `Khurda District Wushu <${user}>`;
 
-  await transporter.sendMail({
-    from,
-    to,
-    subject,
-    text: `Hello ${safeName},\n\nUse this 6-digit verification code to ${actionText}: ${otp}\n\nThis code expires in 10 minutes. If you did not request this, ignore this message.\n\n— Khurda District Wushu Association`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:20px;border:1px solid #e5e7eb;border-radius:10px;">
-      <h2 style="margin:0 0 12px;color:#b91c1c;">Khurda District Wushu Association</h2>
-      <p>Hello <strong>${safeName}</strong>,</p>
-      <p>Use this 6-digit code to ${actionText}:</p>
-      <div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:12px 18px;background:#f3f4f6;border-radius:8px;display:inline-block;margin:8px 0;">${otp}</div>
-      <p style="color:#6b7280;font-size:13px;">This code is valid for 10 minutes. Never share it with anyone.</p>
-    </div>`,
-  });
-
-  return { sent: true };
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      subject,
+      text: `Hello ${safeName},\n\nUse this 6-digit verification code to ${actionText}: ${otp}\n\nThis code expires in 10 minutes. If you did not request this, ignore this message.\n\n— Khurda District Wushu Association`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:20px;border:1px solid #e5e7eb;border-radius:10px;">
+        <h2 style="margin:0 0 12px;color:#b91c1c;">Khurda District Wushu Association</h2>
+        <p>Hello <strong>${safeName}</strong>,</p>
+        <p>Use this 6-digit code to ${actionText}:</p>
+        <div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:12px 18px;background:#f3f4f6;border-radius:8px;display:inline-block;margin:8px 0;">${otp}</div>
+        <p style="color:#6b7280;font-size:13px;">This code is valid for 10 minutes. Never share it with anyone.</p>
+      </div>`,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error("SMTP email delivery failed:", err.message);
+    return { sent: false, reason: "SMTP_SEND_FAILED" };
+  }
 }

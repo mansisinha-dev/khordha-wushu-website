@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";
 import { createApp } from "../src/app.js";
@@ -393,6 +394,43 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     const updatedUser = await store.findUserById(adminId);
     assert.ok(updatedUser.resetRequestedAt);
     assert.ok(updatedUser.resetOtpHash);
+
+    const badOtp = await jsonReq(baseUrl, "/api/auth/reset-password-otp", {
+      method: "POST",
+      body: {
+        email: "secretary@example.com",
+        otp: "000000",
+        newPassword: "NewAdminPass1",
+      },
+    });
+    assert.equal(badOtp.status, 400);
+
+    const validOtp = "654321";
+    await store.updateUser(adminId, {
+      resetOtpHash: createHash("sha256").update(validOtp).digest("hex"),
+      resetOtpExpiresAt: new Date(Date.now() + 60_000),
+    });
+    const resetOk = await jsonReq(baseUrl, "/api/auth/reset-password-otp", {
+      method: "POST",
+      body: {
+        email: "secretary@example.com",
+        otp: validOtp,
+        newPassword: "NewAdminPass1",
+      },
+    });
+    assert.equal(resetOk.status, 200);
+
+    const loginNew = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "secretary@example.com", password: "NewAdminPass1" },
+    });
+    assert.equal(loginNew.status, 200);
+
+    const restoreOrig = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "secretary@example.com", password: "AdminPass123" },
+    });
+    assert.equal(restoreOrig.status, 401);
   });
 
   it("hides higher-privilege users from lower roles and enforces audit permissions", async () => {

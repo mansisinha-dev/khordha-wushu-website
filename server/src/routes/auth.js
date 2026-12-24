@@ -132,7 +132,9 @@ export function createAuthRouter(store, middleware, options = {}) {
           emailSent: Boolean(delivery.sent),
           message: delivery.sent
             ? "A 6-digit verification OTP has been sent to your email (valid for 10 minutes)."
-            : "Reset request logged. Note: email OTP delivery requires SMTP_USER and SMTP_PASS in server/.env, or your Platform Admin can set a temporary password in Users.",
+            : delivery.reason === "SMTP_SEND_FAILED"
+              ? "Reset request logged, but SMTP failed to send the email — check your SMTP_USER / Gmail App Password in server/.env."
+              : "Reset request logged. Note: email OTP delivery requires SMTP_USER and SMTP_PASS in server/.env, or your Platform Admin can set a temporary password in Users.",
         });
       } catch (err) {
         return next(err);
