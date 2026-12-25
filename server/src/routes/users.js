@@ -127,6 +127,17 @@ export function createUsersRouter(store, middleware, auditStore) {
 
         const { name, email, password, roleIds, mustChangePassword } =
           req.validatedBody;
+        const targetId = String(target._id || target.id);
+        if (
+          targetId === req.auth.id &&
+          email !== undefined &&
+          email.toLowerCase() !== target.email
+        ) {
+          return res.status(400).json({
+            error:
+              "Please change your own email from My Account using OTP verification.",
+          });
+        }
         if (email && email.toLowerCase() !== target.email) {
           const dup = await store.findUserByEmail(email);
           if (

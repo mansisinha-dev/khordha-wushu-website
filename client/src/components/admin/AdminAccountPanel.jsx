@@ -208,11 +208,7 @@ export default function AdminAccountPanel({
                   onClick={async () => {
                     try {
                       const res = await requestPasswordReset(user.email);
-                      if (res.emailSent) {
-                        toast.success(res.message);
-                      } else {
-                        toast.error(res.message);
-                      }
+                      toast.success(res.message);
                     } catch (err) {
                       toast.error(err.message);
                     }

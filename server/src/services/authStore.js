@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { withDbReady } from "../config/db.js";
 import { Role } from "../models/Role.js";
 import { User } from "../models/User.js";
 
@@ -44,7 +45,7 @@ function serializeUser(doc, rolesList = []) {
 }
 
 export function createMongooseAuthStore() {
-  return {
+  return withDbReady({
     async findUserByEmail(email) {
       return User.findOne({ email: email.toLowerCase().trim() })
         .populate("roles")
@@ -198,5 +199,5 @@ export function createMongooseAuthStore() {
     },
     serializeUser,
     serializeRole,
-  };
+  });
 }

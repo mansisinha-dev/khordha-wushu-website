@@ -4,6 +4,7 @@ import express from "express";
 import app, { createApp } from "../src/app.js";
 import { errorHandler } from "../src/middleware/errorHandlers.js";
 import { createEnquiryLimiter } from "../src/middleware/rateLimit.js";
+import { createSessionToken } from "../src/utils/token.js";
 import {
   enquirySchema,
   faqQuestionSchema,
@@ -205,5 +206,22 @@ describe("Server security, error handlers, and validation", () => {
     process.env.TRUST_PROXY = "1";
     const proxyApp = createApp();
     assert.equal(proxyApp.get("trust proxy"), 1);
+  });
+
+  it("rejects AUTH_SECRET under 32 chars in all environments and answers 503 when DB is down", async (t) => {
+    const prevSecret = process.env.AUTH_SECRET;
+    const prevEnv = process.env.NODE_ENV;
+    t.after(() => {
+      process.env.AUTH_SECRET = prevSecret || "";
+      process.env.NODE_ENV = prevEnv || "";
+    });
+    process.env.NODE_ENV = "development";
+    process.env.AUTH_SECRET = "only-16-chars-key";
+    assert.throws(() => createSessionToken("u-1"), /at least 32 characters/);
+
+    const baseUrl = await startTempServer(app, t);
+    const dbDownRes = await fetch(`${baseUrl}/api/cms/public`);
+    assert.equal(dbDownRes.status, 503);
+    assert.deepEqual(await dbDownRes.json(), { error: "Database unavailable" });
   });
 });

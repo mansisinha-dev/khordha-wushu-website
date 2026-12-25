@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import { assertDbReady } from "../config/db.js";
 import { AuditLog } from "../models/AuditLog.js";
 
 function serializeAudit(doc) {
@@ -18,7 +18,7 @@ function serializeAudit(doc) {
 export function createMongooseAuditStore() {
   return {
     async record(entry) {
-      if (mongoose.connection.readyState !== 1) return null;
+      assertDbReady();
       const created = await AuditLog.create({
         actorId: String(entry.actorId || "").slice(0, 80),
         actorName: String(entry.actorName || "Admin").slice(0, 80),
@@ -31,7 +31,7 @@ export function createMongooseAuditStore() {
       return serializeAudit(created.toObject());
     },
     async list({ section = "", search = "", limit = 100 } = {}) {
-      if (mongoose.connection.readyState !== 1) return [];
+      assertDbReady();
       const query = {};
       if (section && section !== "all") query.section = section;
       const capped = Math.min(Math.max(Number(limit) || 100, 1), 200);

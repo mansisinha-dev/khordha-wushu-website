@@ -3,6 +3,9 @@ export function notFoundHandler(_req, res) {
 }
 
 export function errorHandler(err, _req, res, _next) {
+  if (err?.status === 503) {
+    return res.status(503).json({ error: "Database unavailable" });
+  }
   console.error("Unhandled server error:", err);
-  res.status(500).json({ error: "Something went wrong" });
+  return res.status(500).json({ error: "Something went wrong" });
 }

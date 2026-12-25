@@ -1,3 +1,4 @@
+process.env.AUTH_SECRET ||= "test-suite-32-char-secret-key-01";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { after, before, describe, it } from "node:test";
@@ -894,5 +895,15 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     assert.equal(takenEmailOtp.status, 200);
     assert.equal(freeEmailOtp.status, 200);
     assert.deepEqual(takenEmailOtp.data, freeEmailOtp.data);
+  });
+
+  it("blocks changing own email via /api/users/:id and directs user to My Account", async () => {
+    const selfEmailEdit = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { email: "self-bypass@example.com" },
+    });
+    assert.equal(selfEmailEdit.status, 400);
+    assert.match(selfEmailEdit.data.error, /My Account/i);
   });
 });

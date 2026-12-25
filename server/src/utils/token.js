@@ -4,12 +4,13 @@ export const SESSION_COOKIE_NAME = "kdwa_session";
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 function getSecret() {
-  const configured = process.env.AUTH_SECRET;
-  if (configured && configured.length >= 16) return configured;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("AUTH_SECRET environment variable must be set");
+  const configured = String(process.env.AUTH_SECRET || "");
+  if (configured.length < 32) {
+    throw new Error(
+      "AUTH_SECRET environment variable must be at least 32 characters",
+    );
   }
-  return "dev-khurda-wushu-session-secret";
+  return configured;
 }
 
 function encodeBase64Url(input) {

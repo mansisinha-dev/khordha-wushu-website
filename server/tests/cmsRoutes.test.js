@@ -1,3 +1,4 @@
+process.env.AUTH_SECRET ||= "test-suite-32-char-secret-key-01";
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";

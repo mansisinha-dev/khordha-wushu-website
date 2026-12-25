@@ -5,6 +5,7 @@ import {
   getYouTubeEmbedUrl,
   safeUrl,
 } from "../src/utils/safeUrl.js";
+import { getImageUrl } from "../src/services/mediaService.js";
 
 describe("safeUrl", () => {
   it("allows https, mailto, and tel links", () => {
@@ -93,5 +94,26 @@ describe("getDirectVideoUrl", () => {
       "",
     );
     assert.equal(getDirectVideoUrl("https://example.com/page.html"), "");
+  });
+});
+
+describe("getImageUrl", () => {
+  it("allows /assets paths and https links while blocking // and /\\ bypasses", () => {
+    assert.equal(
+      getImageUrl("/assets/hero-wushu.webp"),
+      "/assets/hero-wushu.webp",
+    );
+    assert.equal(
+      getImageUrl("https://res.cloudinary.com/demo/image/upload/v1/a.png"),
+      "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+    );
+    assert.equal(
+      getImageUrl("//other-site/x.png", "/assets/fallback.webp"),
+      "/assets/fallback.webp",
+    );
+    assert.equal(
+      getImageUrl("/\\other-site/x.png", "/assets/fallback.webp"),
+      "/assets/fallback.webp",
+    );
   });
 });

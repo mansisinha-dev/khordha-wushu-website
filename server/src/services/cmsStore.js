@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { withDbReady } from "../config/db.js";
 import { CmsRecord } from "../models/CmsRecord.js";
 import { VisitorMessage } from "../models/VisitorMessage.js";
 
@@ -29,7 +30,7 @@ function serializeMessage(doc) {
 }
 
 export function createMongooseCmsStore() {
-  return {
+  return withDbReady({
     async listPublicAll() {
       const docs = await CmsRecord.find({ visible: true })
         .sort({ displayOrder: 1, createdAt: 1 })
@@ -110,5 +111,5 @@ export function createMongooseCmsStore() {
       const res = await VisitorMessage.findByIdAndDelete(id);
       return Boolean(res);
     },
-  };
+  });
 }

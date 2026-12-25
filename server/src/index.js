@@ -5,6 +5,13 @@ import { ensureInitialCmsContent } from "./seed/seedCmsContent.js";
 import { ensureDefaultRolesAndPlatformAdmin } from "./seed/seedPlatformAdmin.js";
 
 const port = process.env.PORT || 4000;
+const authSecret = String(process.env.AUTH_SECRET || "");
+if (authSecret.length < 32) {
+  console.error(
+    "Startup refused: AUTH_SECRET in server/.env must be at least 32 characters.",
+  );
+  process.exit(1);
+}
 
 connectDB(process.env.MONGODB_URI)
   .then(async () => {
