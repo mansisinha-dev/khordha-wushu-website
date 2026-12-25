@@ -454,4 +454,64 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     assert.equal(auditOk.status, 200);
     assert.ok(Array.isArray(auditOk.data.logs));
   });
+
+  it("blocks Office Helper (edit/delete users only) from taking over Association Admin", async () => {
+    const helperRole = await store.createRole({
+      name: "Office Helper",
+      permissions: [
+        "admin.users.view",
+        "admin.users.edit",
+        "admin.users.hide",
+        "admin.users.delete",
+      ],
+    });
+    await store.createUser({
+      name: "Office Clerk",
+      email: "clerk@example.com",
+      passwordHash: await hashPassword("ClerkPass123"),
+      roleIds: [helperRole.id],
+    });
+    const clerkRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "clerk@example.com", password: "ClerkPass123" },
+    });
+    assert.equal(clerkRes.status, 200);
+    const clerkCookie = clerkRes.cookiePair;
+
+    const listRes = await jsonReq(baseUrl, "/api/users", {
+      cookie: clerkCookie,
+    });
+    assert.equal(listRes.status, 200);
+    assert.equal(
+      listRes.data.users.some((u) => u.id === adminId || u.isPlatformAdmin),
+      false,
+    );
+
+    const setPwdRes = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "PATCH",
+      cookie: clerkCookie,
+      body: { password: "TakenOver123" },
+    });
+    assert.equal(setPwdRes.status, 403);
+
+    const setEmailRes = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "PATCH",
+      cookie: clerkCookie,
+      body: { email: "clerk-hijack@example.com" },
+    });
+    assert.equal(setEmailRes.status, 403);
+
+    const toggleAdminRes = await jsonReq(
+      baseUrl,
+      `/api/users/${adminId}/toggle`,
+      { method: "PATCH", cookie: clerkCookie },
+    );
+    assert.equal(toggleAdminRes.status, 403);
+
+    const deleteAdminRes = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "DELETE",
+      cookie: clerkCookie,
+    });
+    assert.equal(deleteAdminRes.status, 403);
+  });
 });

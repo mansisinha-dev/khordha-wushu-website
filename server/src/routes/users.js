@@ -20,16 +20,15 @@ function validateAssignableRoles(auth, roles) {
   return null;
 }
 
-function getUserRank(u) {
-  if (u?.isPlatformAdmin) return 3;
-  const perms = Array.isArray(u?.permissions)
-    ? u.permissions
-    : resolveEffectivePermissions(u || {});
-  const isAssocAdmin =
-    perms.some(
-      (p) => p.startsWith("admin.users.") || p.startsWith("admin.roles."),
-    ) || (u?.roles || []).some((r) => /association admin/i.test(r?.name || ""));
-  return isAssocAdmin ? 2 : 1;
+function canManage(actor, target) {
+  if (actor?.isPlatformAdmin) return true;
+  if (!target || target.isPlatformAdmin) return false;
+  const actorSet = new Set(actor?.permissions || []);
+  const targetPerms = resolveEffectivePermissions({
+    ...target,
+    isActive: true,
+  });
+  return targetPerms.every((perm) => actorSet.has(perm));
 }
 
 export function createUsersRouter(store, middleware, auditStore) {
@@ -41,11 +40,8 @@ export function createUsersRouter(store, middleware, auditStore) {
     middleware.requirePermission("admin.users.view"),
     async (req, res, next) => {
       try {
-        const callerRank = getUserRank(req.auth);
         const allUsers = await store.listUsers();
-        const users = req.auth.isPlatformAdmin
-          ? allUsers
-          : allUsers.filter((u) => getUserRank(u) <= callerRank);
+        const users = allUsers.filter((u) => canManage(req.auth, u));
         return res.json({ users });
       } catch (err) {
         return next(err);
@@ -122,13 +118,9 @@ export function createUsersRouter(store, middleware, auditStore) {
         if (!target) {
           return res.status(404).json({ error: "User not found" });
         }
-        if (
-          (target.isPlatformAdmin && !req.auth.isPlatformAdmin) ||
-          (!req.auth.isPlatformAdmin &&
-            getUserRank(target) > getUserRank(req.auth))
-        ) {
+        if (!canManage(req.auth, target)) {
           return res.status(403).json({
-            error: "Cannot edit an account with higher privileges than yours",
+            error: "Cannot edit an account with permissions you do not hold",
           });
         }
 
@@ -202,13 +194,10 @@ export function createUsersRouter(store, middleware, auditStore) {
             .status(400)
             .json({ error: "Cannot turn off your own active account" });
         }
-        if (
-          target.isPlatformAdmin ||
-          (!req.auth.isPlatformAdmin &&
-            getUserRank(target) > getUserRank(req.auth))
-        ) {
+        if (!canManage(req.auth, target)) {
           return res.status(403).json({
-            error: "Cannot change status for this higher-privilege account",
+            error:
+              "Cannot change status for an account with permissions you do not hold",
           });
         }
         const user = await store.updateUser(req.params.id, {
@@ -242,13 +231,9 @@ export function createUsersRouter(store, middleware, auditStore) {
             .status(400)
             .json({ error: "Cannot delete your own active account" });
         }
-        if (
-          target.isPlatformAdmin ||
-          (!req.auth.isPlatformAdmin &&
-            getUserRank(target) > getUserRank(req.auth))
-        ) {
+        if (!canManage(req.auth, target)) {
           return res.status(403).json({
-            error: "Cannot delete this higher-privilege account",
+            error: "Cannot delete an account with permissions you do not hold",
           });
         }
         await store.deleteUser(req.params.id);
