@@ -18,21 +18,53 @@ export function buildCookieOptions(maxAge = SESSION_TTL_MS) {
   };
 }
 
-export async function recordFailedOtpAttempt(store, userId, kind, current) {
-  const nextCount = (current || 0) + 1;
-  const locked = nextCount >= MAX_OTP_ATTEMPTS;
-  if (kind === "reset") {
-    await store.updateUser(userId, {
-      resetOtpHash: locked ? null : undefined,
-      resetOtpExpiresAt: locked ? null : undefined,
-      resetOtpAttempts: locked ? 0 : nextCount,
-    });
-  } else {
-    await store.updateUser(userId, {
-      pendingEmailOtpHash: locked ? null : undefined,
-      pendingEmailOtpExpiresAt: locked ? null : undefined,
-      pendingEmailOtpAttempts: locked ? 0 : nextCount,
-    });
+export async function claimAndVerifyOtp(
+  store,
+  userId,
+  kind,
+  otp,
+  expectedEmail = "",
+) {
+  const isReset = kind === "reset";
+  const hashField = isReset ? "resetOtpHash" : "pendingEmailOtpHash";
+  const expField = isReset ? "resetOtpExpiresAt" : "pendingEmailOtpExpiresAt";
+  const attField = isReset ? "resetOtpAttempts" : "pendingEmailOtpAttempts";
+
+  const claimed = store.consumeOtpAttempt
+    ? await store.consumeOtpAttempt(userId, kind, MAX_OTP_ATTEMPTS)
+    : null;
+
+  if (!claimed) {
+    return {
+      ok: false,
+      status: 429,
+      error: "Too many wrong attempts. Please request a new OTP code.",
+    };
   }
-  return locked;
+  if (expectedEmail && claimed.pendingEmail !== expectedEmail) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Invalid or expired verification code.",
+    };
+  }
+  if (claimed[hashField] !== hashOtp(otp)) {
+    const exhausted = (claimed[attField] || 0) >= MAX_OTP_ATTEMPTS;
+    if (exhausted && store.updateUser) {
+      await store.updateUser(userId, {
+        [hashField]: null,
+        [expField]: null,
+      });
+    }
+    return {
+      ok: false,
+      status: exhausted ? 429 : 400,
+      error: exhausted
+        ? "Too many wrong attempts. Please request a new OTP code."
+        : isReset
+          ? "Invalid or expired OTP code."
+          : "Invalid or expired verification code.",
+    };
+  }
+  return { ok: true, user: claimed };
 }

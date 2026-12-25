@@ -3,9 +3,10 @@ import { safeRecordAudit } from "../services/auditService.js";
 import { sendOtpEmail } from "../utils/mailer.js";
 import {
   buildCookieOptions,
+  claimAndVerifyOtp,
   hashOtp,
+  MAX_OTP_ATTEMPTS,
   OTP_TTL_MS,
-  recordFailedOtpAttempt,
 } from "../utils/otpHelper.js";
 import {
   createSessionToken,
@@ -70,6 +71,11 @@ export function mountEmailOtpRoutes(
         const expired =
           !rawUser?.pendingEmailOtpExpiresAt ||
           new Date(rawUser.pendingEmailOtpExpiresAt).getTime() < Date.now();
+        if ((rawUser?.pendingEmailOtpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+          return res.status(429).json({
+            error: "Too many wrong attempts. Please request a new code.",
+          });
+        }
         if (
           !rawUser ||
           rawUser.pendingEmail !== normalized ||
@@ -80,18 +86,15 @@ export function mountEmailOtpRoutes(
             .status(400)
             .json({ error: "Invalid or expired verification code." });
         }
-        if (rawUser.pendingEmailOtpHash !== hashOtp(otp)) {
-          const locked = await recordFailedOtpAttempt(
-            store,
-            req.auth.id,
-            "email",
-            rawUser.pendingEmailOtpAttempts,
-          );
-          return res.status(locked ? 429 : 400).json({
-            error: locked
-              ? "Too many wrong attempts. Please request a new code."
-              : "Invalid or expired verification code.",
-          });
+        const check = await claimAndVerifyOtp(
+          store,
+          req.auth.id,
+          "email",
+          otp,
+          normalized,
+        );
+        if (!check.ok) {
+          return res.status(check.status).json({ error: check.error });
         }
         const dup = await store.findUserByEmail(normalized);
         if (dup && String(dup._id || dup.id) !== req.auth.id) {

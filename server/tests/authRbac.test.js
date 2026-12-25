@@ -113,6 +113,21 @@ function createMemoryAuthStore() {
     async deleteUser(id) {
       return users.delete(String(id));
     },
+    async consumeOtpAttempt(id, kind, maxAttempts = 5) {
+      const cur = users.get(String(id));
+      if (!cur || cur.isActive === false) return null;
+      const isReset = kind === "reset";
+      const hashField = isReset ? "resetOtpHash" : "pendingEmailOtpHash";
+      const expField = isReset
+        ? "resetOtpExpiresAt"
+        : "pendingEmailOtpExpiresAt";
+      const attField = isReset ? "resetOtpAttempts" : "pendingEmailOtpAttempts";
+      const expTime = cur[expField] ? new Date(cur[expField]).getTime() : 0;
+      if (!cur[hashField] || expTime <= Date.now()) return null;
+      if ((cur[attField] || 0) >= maxAttempts) return null;
+      cur[attField] = (cur[attField] || 0) + 1;
+      return { ...cur };
+    },
     async findRoleById(id) {
       const r = roles.get(String(id));
       if (!r) return null;
@@ -845,7 +860,7 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
         newPassword: "NewAdminPass2",
       },
     });
-    assert.equal(sixthValid.status, 400);
+    assert.equal(sixthValid.status, 429);
   });
 
   it("gives identical replies on forgot-password and email-otp even when SMTP fails", async (t) => {
@@ -977,5 +992,80 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       cookie: rootCookie,
     });
     assert.equal(delVol.status, 200);
+  });
+
+  it("holds 5-try OTP lock atomically when 20 wrong guesses arrive at once", async () => {
+    const validOtp = "556677";
+    await store.updateUser(adminId, {
+      resetOtpHash: createHash("sha256").update(validOtp).digest("hex"),
+      resetOtpExpiresAt: new Date(Date.now() + 60_000),
+      resetOtpAttempts: 0,
+    });
+
+    const origConsume = store.consumeOtpAttempt.bind(store);
+    let checked = 0;
+    store.consumeOtpAttempt = async (id, kind, maxAttempts) => {
+      const claimed = await origConsume(id, kind, maxAttempts);
+      if (claimed) checked += 1;
+      return claimed;
+    };
+
+    try {
+      const concurrent = await Promise.all(
+        Array.from({ length: 20 }, (_, i) =>
+          jsonReq(baseUrl, "/api/auth/reset-password-otp", {
+            method: "POST",
+            body: {
+              email: "secretary@example.com",
+              otp: String(100000 + i),
+              newPassword: "ConcurrentPass1",
+            },
+          }),
+        ),
+      );
+      assert.equal(checked, 5);
+      const tooManyCount = concurrent.filter((r) => r.status === 429).length;
+      assert.ok(tooManyCount >= 16);
+
+      const validAfterBurst = await jsonReq(
+        baseUrl,
+        "/api/auth/reset-password-otp",
+        {
+          method: "POST",
+          body: {
+            email: "secretary@example.com",
+            otp: validOtp,
+            newPassword: "ConcurrentPass1",
+          },
+        },
+      );
+      assert.notEqual(validAfterBurst.status, 200);
+
+      await store.updateUser(adminId, {
+        pendingEmail: "new-sec@example.com",
+        pendingEmailOtpHash: createHash("sha256")
+          .update("112233")
+          .digest("hex"),
+        pendingEmailOtpExpiresAt: new Date(Date.now() + 60_000),
+        pendingEmailOtpAttempts: 0,
+      });
+      checked = 0;
+      const emailBurst = await Promise.all(
+        Array.from({ length: 20 }, (_, i) =>
+          jsonReq(baseUrl, "/api/auth/verify-email-otp", {
+            method: "POST",
+            cookie: adminCookie,
+            body: {
+              newEmail: "new-sec@example.com",
+              otp: String(200000 + i),
+            },
+          }),
+        ),
+      );
+      assert.equal(checked, 5);
+      assert.ok(emailBurst.filter((r) => r.status === 429).length >= 16);
+    } finally {
+      store.consumeOtpAttempt = origConsume;
+    }
   });
 });

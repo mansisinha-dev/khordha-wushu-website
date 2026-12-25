@@ -7,9 +7,10 @@ import { safeRecordAudit } from "../services/auditService.js";
 import { sendOtpEmail } from "../utils/mailer.js";
 import {
   buildCookieOptions,
+  claimAndVerifyOtp,
   hashOtp,
+  MAX_OTP_ATTEMPTS,
   OTP_TTL_MS,
-  recordFailedOtpAttempt,
 } from "../utils/otpHelper.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import {
@@ -178,6 +179,11 @@ export function createAuthRouter(store, middleware, options = {}) {
         const expired =
           !rawUser?.resetOtpExpiresAt ||
           new Date(rawUser.resetOtpExpiresAt).getTime() < Date.now();
+        if ((rawUser?.resetOtpAttempts || 0) >= MAX_OTP_ATTEMPTS) {
+          return res.status(429).json({
+            error: "Too many wrong attempts. Please request a new OTP code.",
+          });
+        }
         if (
           !rawUser ||
           rawUser.isActive === false ||
@@ -188,18 +194,14 @@ export function createAuthRouter(store, middleware, options = {}) {
             .status(400)
             .json({ error: "Invalid or expired OTP code." });
         }
-        if (rawUser.resetOtpHash !== hashOtp(otp)) {
-          const locked = await recordFailedOtpAttempt(
-            store,
-            String(rawUser._id || rawUser.id),
-            "reset",
-            rawUser.resetOtpAttempts,
-          );
-          return res.status(locked ? 429 : 400).json({
-            error: locked
-              ? "Too many wrong attempts. Please request a new OTP code."
-              : "Invalid or expired OTP code.",
-          });
+        const check = await claimAndVerifyOtp(
+          store,
+          String(rawUser._id || rawUser.id),
+          "reset",
+          otp,
+        );
+        if (!check.ok) {
+          return res.status(check.status).json({ error: check.error });
         }
         const passwordHash = await hashPassword(newPassword);
         await store.updateUser(String(rawUser._id || rawUser.id), {

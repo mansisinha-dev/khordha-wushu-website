@@ -131,6 +131,26 @@ export function createMongooseAuthStore() {
       const deleted = await User.findByIdAndDelete(id);
       return Boolean(deleted);
     },
+    async consumeOtpAttempt(id, kind, maxAttempts = 5) {
+      if (!mongoose.isValidObjectId(id)) return null;
+      const isReset = kind === "reset";
+      const hashField = isReset ? "resetOtpHash" : "pendingEmailOtpHash";
+      const expField = isReset
+        ? "resetOtpExpiresAt"
+        : "pendingEmailOtpExpiresAt";
+      const attField = isReset ? "resetOtpAttempts" : "pendingEmailOtpAttempts";
+      return User.findOneAndUpdate(
+        {
+          _id: id,
+          isActive: { $ne: false },
+          [hashField]: { $ne: null },
+          [expField]: { $gt: new Date() },
+          [attField]: { $lt: maxAttempts },
+        },
+        { $inc: { [attField]: 1 } },
+        { new: true },
+      ).lean();
+    },
     async countPlatformAdmins() {
       return User.countDocuments({ isPlatformAdmin: true, isActive: true });
     },
