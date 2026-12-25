@@ -325,21 +325,7 @@ export const CMS_MODULES = {
     permPrefix: "global.look",
     kind: "one",
     schema: z.object({
-      districtName: z
-        .string()
-        .trim()
-        .max(80)
-        .default("Khurda District Wushu Association"),
-      shortName: z.string().trim().max(40).default("KHURDA DISTRICT WUSHU"),
-      logo: optionalHttpsOrAsset.default("/assets/khurda-logo.webp"),
-      partnerStripPosition: z.enum(["top", "bottom"]).default("top"),
-      newsLimit: z
-        .string()
-        .trim()
-        .regex(/^(all|\d{1,2})$/, "Enter 'all' or a numeric card count")
-        .default("all"),
       hideInternational: z.boolean().default(false),
-      footerSummary: z.string().trim().max(240).default(""),
       rightNote: z.string().trim().max(80).default(""),
     }),
   },

@@ -71,10 +71,6 @@ export function createCmsRouter(store, middleware, auditStore) {
         res,
         async () => {
           const items = await store.listByModule(req.params.module);
-          if (req.params.module === "appearance" && items.length === 0) {
-            const lookItems = await store.listByModule("look");
-            return res.json({ items: lookItems, kind: cfg.kind });
-          }
           return res.json({ items, kind: cfg.kind });
         },
       );
@@ -93,11 +89,7 @@ export function createCmsRouter(store, middleware, auditStore) {
           res,
           async () => {
             const currentRows = await store.listByModule(req.params.module);
-            const fallbackRows =
-              req.params.module === "appearance" && currentRows.length === 0
-                ? await store.listByModule("look")
-                : [];
-            const baseData = currentRows[0] || fallbackRows[0] || {};
+            const baseData = currentRows[0] || {};
             const mergedInput = { ...baseData, ...(req.body || {}) };
             const payload = parseModulePayload(cfg.schema, mergedInput, res);
             if (!payload) return undefined;

@@ -47,13 +47,16 @@ function buildSeedRecords({ site, gov, newsEvents, showcase }) {
     ...s.contactInfo,
     contactTopics: s.contactTopics,
   });
-  pushOne("look", {
+  pushOne("appearance", {
     districtName: s.districtName,
     shortName: s.shortName,
+    logo: s.logo || "/assets/khurda-logo.webp",
     partnerStripPosition: s.partnerStripPosition,
     newsLimit: s.newsLimit,
-    hideInternational: s.hideInternational,
     footerSummary: s.footer.summary,
+  });
+  pushOne("look", {
+    hideInternational: s.hideInternational,
     rightNote: s.footer.rightNote,
   });
 

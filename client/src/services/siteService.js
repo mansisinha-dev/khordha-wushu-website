@@ -37,35 +37,28 @@ export async function getSiteSettings() {
         base.contactTopics = cms.contact.contactTopics;
       }
     }
-    const applySitePrefs = (src) => {
-      if (!src) return;
-      if (src.districtName) base.districtName = src.districtName;
-      if (src.shortName) base.shortName = src.shortName;
-      if (src.logo) base.logo = src.logo;
-      if (src.partnerStripPosition)
-        base.partnerStripPosition = src.partnerStripPosition;
-      if (src.newsLimit !== undefined && src.newsLimit !== "")
-        base.newsLimit = src.newsLimit;
-      if (src.hideInternational !== undefined)
-        base.hideInternational = src.hideInternational;
-      base.footer = {
-        ...base.footer,
-        summary: src.footerSummary ?? base.footer.summary,
-        rightNote: src.rightNote ?? base.footer.rightNote,
-      };
-    };
-    const lookTime = cms.look?.updatedAt
-      ? new Date(cms.look.updatedAt).getTime()
-      : 0;
-    const appTime = cms.appearance?.updatedAt
-      ? new Date(cms.appearance.updatedAt).getTime()
-      : 0;
-    if (lookTime >= appTime) {
-      applySitePrefs(cms.appearance);
-      applySitePrefs(cms.look);
-    } else {
-      applySitePrefs(cms.look);
-      applySitePrefs(cms.appearance);
+    const appearance = cms.appearance || (!cms.appearance && cms.look);
+    if (appearance) {
+      if (appearance.districtName) base.districtName = appearance.districtName;
+      if (appearance.shortName) base.shortName = appearance.shortName;
+      if (appearance.logo) base.logo = appearance.logo;
+      if (appearance.partnerStripPosition) {
+        base.partnerStripPosition = appearance.partnerStripPosition;
+      }
+      if (appearance.newsLimit !== undefined && appearance.newsLimit !== "") {
+        base.newsLimit = appearance.newsLimit;
+      }
+      if (appearance.footerSummary !== undefined) {
+        base.footer = { ...base.footer, summary: appearance.footerSummary };
+      }
+    }
+    if (cms.look) {
+      if (cms.look.hideInternational !== undefined) {
+        base.hideInternational = cms.look.hideInternational;
+      }
+      if (cms.look.rightNote !== undefined) {
+        base.footer = { ...base.footer, rightNote: cms.look.rightNote };
+      }
     }
     return base;
   });

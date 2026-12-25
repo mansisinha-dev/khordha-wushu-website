@@ -140,6 +140,7 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
   let baseUrl;
   let adminCookie;
   let mediaCookie;
+  let platformCookie;
 
   before(async () => {
     const store = createMemoryAuthStore();
@@ -168,6 +169,12 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
       passwordHash: await hashPassword("MediaPass123"),
       roleIds: [mediaRole.id],
     });
+    await store.createUser({
+      name: "Platform",
+      email: "platform@khurda.test",
+      passwordHash: await hashPassword("PlatformPass1"),
+      isPlatformAdmin: true,
+    });
 
     const app = createApp({
       store,
@@ -192,7 +199,13 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
       method: "POST",
       body: { email: "media@khurda.test", password: "MediaPass123" },
     });
-    mediaCookie = mRes.cookie;
+    mediaCookie = mRes.cookiePair || mRes.cookie;
+
+    const pRes = await reqJson(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "platform@khurda.test", password: "PlatformPass1" },
+    });
+    platformCookie = pRes.cookie;
   });
 
   after(async () => {
@@ -291,6 +304,35 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
       },
     });
     assert.equal(goodRes.status, 201);
+  });
+
+  it("keeps appearance logo and look settings separate without overwriting each other", async () => {
+    const saveLogo = await reqJson(baseUrl, "/api/cms/appearance", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        districtName: "Khurda District Wushu Association",
+        shortName: "KHURDA WUSHU",
+        logo: "/assets/custom-emblem.webp",
+      },
+    });
+    assert.equal(saveLogo.status, 200);
+
+    const saveLook = await reqJson(baseUrl, "/api/cms/look", {
+      method: "POST",
+      cookie: platformCookie,
+      body: {
+        hideInternational: true,
+        rightNote: "Updated by Platform Admin",
+      },
+    });
+    assert.equal(saveLook.status, 200);
+
+    const pub = await reqJson(baseUrl, "/api/cms/public");
+    assert.equal(pub.status, 200);
+    assert.equal(pub.data.data.appearance.logo, "/assets/custom-emblem.webp");
+    assert.equal(pub.data.data.look.hideInternational, true);
+    assert.equal(pub.data.data.look.logo, undefined);
   });
 
   it("stores visitor contact and FAQ messages and enforces inbox permissions", async () => {

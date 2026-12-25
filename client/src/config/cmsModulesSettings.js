@@ -66,52 +66,15 @@ export const CMS_CONTACT_AND_SETTINGS_MODULES = {
     ],
   },
   look: {
-    label: "Site Settings (Full)",
+    label: "Platform Display Settings",
     permPrefix: "global.look",
     kind: "one",
     platformOnly: true,
     fields: [
       {
-        name: "districtName",
-        label: "Association Full Name",
-        type: "text",
-        maxLength: 80,
-      },
-      {
-        name: "shortName",
-        label: "Navbar Short Title",
-        type: "text",
-        maxLength: 40,
-      },
-      {
-        name: "logo",
-        label: "Website Emblem / Logo",
-        type: "image",
-        defaultValue: "/assets/khurda-logo.webp",
-      },
-      {
-        name: "partnerStripPosition",
-        label: "Partner Strip Position",
-        type: "select",
-        options: ["top", "bottom"],
-      },
-      {
-        name: "newsLimit",
-        label: "Home News Card Count (default 3, or type 'all' / number)",
-        type: "text",
-        defaultValue: "3",
-        maxLength: 4,
-      },
-      {
         name: "hideInternational",
         label: "Hide International Medals",
         type: "checkbox",
-      },
-      {
-        name: "footerSummary",
-        label: "Footer Summary",
-        type: "textarea",
-        maxLength: 240,
       },
       {
         name: "rightNote",
