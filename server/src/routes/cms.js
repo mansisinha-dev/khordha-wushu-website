@@ -1,5 +1,6 @@
 import express from "express";
 import { safeRecordAudit } from "../services/auditService.js";
+import { getModuleFieldsMeta } from "../validation/cmsSchemaMeta.js";
 import { CMS_MODULES } from "../validation/cmsSchemas.js";
 
 function groupPublicRecords(records) {
@@ -71,7 +72,12 @@ export function createCmsRouter(store, middleware, auditStore) {
         res,
         async () => {
           const items = await store.listByModule(req.params.module);
-          return res.json({ items, kind: cfg.kind });
+          return res.json({
+            items,
+            kind: cfg.kind,
+            permPrefix: cfg.permPrefix,
+            fields: getModuleFieldsMeta(req.params.module),
+          });
         },
       );
     } catch (err) {

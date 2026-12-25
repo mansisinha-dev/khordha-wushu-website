@@ -1,11 +1,10 @@
-import { RECOGNITIONS } from "../data/aboutGovernance.js";
 import { getPublicCmsSlice } from "./publicCmsCache.js";
 import { cachedService, prepareList } from "./serviceUtils.js";
 
 export async function getRecognitions() {
   return cachedService("recognitions", async () => {
     const live = await getPublicCmsSlice("recognitions");
-    if (!Array.isArray(live)) return prepareList(RECOGNITIONS);
+    if (!Array.isArray(live)) return [];
     return prepareList(live).map((rec) => ({
       ...rec,
       certificatePlaceholder: rec.certificatePlaceholder || {

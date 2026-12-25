@@ -1,4 +1,3 @@
-import { ANNOUNCEMENTS, NEWS_ITEMS } from "../data/landingNewsEvents.js";
 import { formatIsoDate } from "../utils/dates.js";
 import { getPublicCmsSlice } from "./publicCmsCache.js";
 import { cachedService, prepareList } from "./serviceUtils.js";
@@ -17,7 +16,7 @@ function enrichDatedItem(item) {
 export async function getAnnouncements() {
   return cachedService("announcements", async () => {
     const live = await getPublicCmsSlice("announcements");
-    const source = Array.isArray(live) ? live : ANNOUNCEMENTS;
+    const source = Array.isArray(live) ? live : [];
     return prepareList(source).sort(byNewestDate).map(enrichDatedItem);
   });
 }
@@ -25,7 +24,7 @@ export async function getAnnouncements() {
 export async function getNewsItems() {
   return cachedService("newsItems", async () => {
     const live = await getPublicCmsSlice("news");
-    const source = Array.isArray(live) ? live : NEWS_ITEMS;
+    const source = Array.isArray(live) ? live : [];
     return prepareList(source).sort(byNewestDate).map(enrichDatedItem);
   });
 }

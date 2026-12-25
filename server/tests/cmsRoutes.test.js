@@ -430,4 +430,32 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
     assert.ok(ttlIndex);
     assert.equal(ttlIndex[1].expireAfterSeconds, 365 * 24 * 60 * 60);
   });
+
+  it("returns field metadata and length limits derived from server Zod schemas", async () => {
+    const newsRes = await reqJson(baseUrl, "/api/cms/news", {
+      cookie: adminCookie,
+    });
+    assert.equal(newsRes.status, 200);
+    assert.equal(newsRes.data.kind, "many");
+    assert.equal(newsRes.data.permPrefix, "news.articles");
+    const titleField = newsRes.data.fields.find((f) => f.name === "title");
+    assert.deepEqual(titleField, {
+      name: "title",
+      type: "text",
+      required: true,
+      minLength: 2,
+      maxLength: 140,
+    });
+
+    const eventsRes = await reqJson(baseUrl, "/api/cms/events", {
+      cookie: adminCookie,
+    });
+    assert.equal(eventsRes.status, 200);
+    const typeField = eventsRes.data.fields.find((f) => f.name === "type");
+    assert.equal(typeField.type, "select");
+    assert.deepEqual(typeField.options, ["Event", "Camp", "Other Activity"]);
+    const endField = eventsRes.data.fields.find((f) => f.name === "endDate");
+    assert.equal(endField.type, "date");
+    assert.equal(endField.required, false);
+  });
 });

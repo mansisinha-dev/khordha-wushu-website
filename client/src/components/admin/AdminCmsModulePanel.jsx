@@ -10,62 +10,14 @@ import {
   updateCmsItem,
 } from "../../services/adminApi";
 import { clearServiceCache } from "../../services/serviceUtils";
+import {
+  mergeServerFields,
+  toFormValues,
+  toPayload,
+} from "../../utils/cmsFormUtils";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import AdminCmsForm from "./AdminCmsForm";
-
-function toFormValues(fields, item, relationItems) {
-  const values = {};
-  fields.forEach((f) => {
-    const raw = item?.[f.name];
-    if (f.type === "checkbox") {
-      values[f.name] =
-        raw !== undefined ? Boolean(raw) : Boolean(f.defaultValue);
-    } else if (f.type === "subEvents") {
-      values[f.name] = Array.isArray(raw) ? raw : [];
-    } else if (f.type === "csv") {
-      values[f.name] = Array.isArray(raw)
-        ? raw.join(", ")
-        : String(raw ?? f.defaultValue ?? "");
-    } else if (f.type === "relation") {
-      values[f.name] = raw ?? relationItems[0]?.id ?? "";
-    } else {
-      values[f.name] = raw ?? f.defaultValue ?? "";
-    }
-  });
-  return values;
-}
-
-function toPayload(fields, formState, editingItem) {
-  const payload = {};
-  if (editingItem?.subEvents) payload.subEvents = editingItem.subEvents;
-  fields.forEach((f) => {
-    const val = formState[f.name];
-    if (f.type === "checkbox") {
-      payload[f.name] = Boolean(val);
-    } else if (f.type === "subEvents") {
-      payload[f.name] = Array.isArray(val)
-        ? val
-            .filter((s) => s && (s.name || "").trim())
-            .map((s) => ({
-              id: s.id || `sub-${Date.now()}`,
-              name: String(s.name || "").trim(),
-              division: String(s.division || "").trim() || "Open Division",
-              schedule: String(s.schedule || "").trim() || "Schedule TBA",
-              mat: String(s.mat || "").trim() || "Mat TBA",
-            }))
-        : [];
-    } else if (f.type === "csv") {
-      payload[f.name] = String(val || "")
-        .split(",")
-        .map((x) => x.trim())
-        .filter(Boolean);
-    } else {
-      payload[f.name] = typeof val === "string" ? val.trim() : val;
-    }
-  });
-  return payload;
-}
 
 export default function AdminCmsModulePanel({
   moduleKey,
@@ -79,7 +31,13 @@ export default function AdminCmsModulePanel({
     const rel = relationModule
       ? await listCmsItems(relationModule)
       : { items: [] };
-    return { items: main.items || [], relations: rel.items || [] };
+    return {
+      items: main.items || [],
+      fields: main.fields || [],
+      kind: main.kind,
+      permPrefix: main.permPrefix,
+      relations: rel.items || [],
+    };
   }, [moduleKey, relationModule]);
 
   const {
@@ -87,7 +45,7 @@ export default function AdminCmsModulePanel({
     loading,
     error,
     retry: reload,
-  } = useAsyncData(fetchModuleData, { items: [], relations: [] });
+  } = useAsyncData(fetchModuleData, { items: [], fields: [], relations: [] });
 
   const items = loaded.items;
   const relations = loaded.relations;
@@ -99,24 +57,31 @@ export default function AdminCmsModulePanel({
   const [actionErr, setActionErr] = useState("");
 
   if (!cfg) return null;
+  const fields = mergeServerFields(loaded.fields, cfg.fieldMeta);
+  const resolvedKind = loaded.kind || cfg.kind;
+  const resolvedPermPrefix = loaded.permPrefix || cfg.permPrefix;
+  const formCfg = { ...cfg, kind: resolvedKind, fields };
+
   const can = (act) =>
     currentUser.isPlatformAdmin ||
-    (currentUser.permissions || []).includes(`${cfg.permPrefix}.${act}`);
+    (currentUser.permissions || []).includes(`${resolvedPermPrefix}.${act}`);
 
   const activeForm =
     formState ||
-    (cfg.kind === "one" ? toFormValues(cfg.fields, items[0], relations) : null);
+    (resolvedKind === "one" && fields.length > 0
+      ? toFormValues(fields, items[0], relations)
+      : null);
 
   const openNew = () => {
     setEditingId(null);
-    setFormState(toFormValues(cfg.fields, null, relations));
+    setFormState(toFormValues(fields, null, relations));
     setStatusMsg("");
     setActionErr("");
   };
 
   const openEdit = (item) => {
     setEditingId(item.id);
-    setFormState(toFormValues(cfg.fields, item, relations));
+    setFormState(toFormValues(fields, item, relations));
     setStatusMsg("");
     setActionErr("");
   };
@@ -131,8 +96,8 @@ export default function AdminCmsModulePanel({
         cfg.kind === "one"
           ? items[0]
           : items.find((i) => i.id === editingId) || null;
-      const payload = toPayload(cfg.fields, activeForm, targetItem);
-      if (cfg.kind === "one" || !editingId) {
+      const payload = toPayload(fields, activeForm, targetItem);
+      if (resolvedKind === "one" || !editingId) {
         await createCmsItem(moduleKey, payload);
       } else {
         await updateCmsItem(moduleKey, editingId, payload);
@@ -311,13 +276,13 @@ export default function AdminCmsModulePanel({
         ) : null}
       </div>
 
-      {!loading &&
-        !error &&
-        activeForm &&
-        (cfg.kind === "one" ? can("edit") : true) && (
+      {activeForm &&
+        (resolvedKind === "one" ? can("edit") : true) &&
+        !loading &&
+        !error && (
           <AdminCmsForm
             moduleKey={moduleKey}
-            cfg={cfg}
+            cfg={formCfg}
             activeForm={activeForm}
             editingId={editingId}
             relations={relations}

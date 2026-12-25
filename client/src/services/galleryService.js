@@ -1,4 +1,3 @@
-import { GALLERY_ALBUMS, HIGHLIGHT_VIDEOS } from "../data/landingShowcase.js";
 import { loadPublicCmsData } from "./publicCmsCache.js";
 import { cachedService, prepareList } from "./serviceUtils.js";
 
@@ -6,7 +5,7 @@ export async function getGalleryAlbums() {
   return cachedService("galleryAlbums", async () => {
     const cms = await loadPublicCmsData();
     if (!Array.isArray(cms?.albums)) {
-      return prepareList(GALLERY_ALBUMS);
+      return [];
     }
     const livePhotos = prepareList(Array.isArray(cms.photos) ? cms.photos : []);
     return prepareList(cms.albums).map((alb) => {
@@ -23,7 +22,7 @@ export async function getGalleryAlbums() {
 export async function getHighlightVideos() {
   return cachedService("highlightVideos", async () => {
     const cms = await loadPublicCmsData();
-    const source = Array.isArray(cms?.videos) ? cms.videos : HIGHLIGHT_VIDEOS;
+    const source = Array.isArray(cms?.videos) ? cms.videos : [];
     return prepareList(source);
   });
 }

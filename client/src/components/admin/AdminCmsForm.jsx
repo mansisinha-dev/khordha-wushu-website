@@ -86,6 +86,7 @@ export default function AdminCmsForm({
                   id={id}
                   className="textarea"
                   required={field.required}
+                  minLength={field.minLength}
                   maxLength={field.maxLength}
                   value={val ?? ""}
                   onChange={(e) => onChangeField(field.name, e.target.value)}
@@ -123,10 +124,14 @@ export default function AdminCmsForm({
                   type={field.type === "date" ? "date" : "text"}
                   className="input"
                   required={field.required}
+                  minLength={field.minLength}
                   maxLength={field.maxLength}
                   value={val ?? ""}
                   onChange={(e) => onChangeField(field.name, e.target.value)}
                 />
+              )}
+              {field.helpText && (
+                <p className="text-xs text-muted mt-xs">{field.helpText}</p>
               )}
             </div>
           );

@@ -1,10 +1,9 @@
-export const SITE_SETTINGS = {
+export const SITE_SHELL = {
   districtName: "Khurda District Wushu Association",
   shortName: "KHURDA DISTRICT WUSHU",
-  hqBadge: "Affiliated to WAO & WAI",
-  tagline: "Forging Odisha's Champions in Taolu & Sanda",
-  heroSummary:
-    "Public information portal for Khurda District Wushu Association, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).",
+  hqBadge: "",
+  tagline: "",
+  heroSummary: "",
   logo: "/assets/khurda-logo.webp",
   heroImage: "/assets/hero-wushu.webp",
   seo: {
@@ -42,34 +41,11 @@ export const SITE_SETTINGS = {
   footer: {
     brandTitle: "KHURDA DISTRICT WUSHU ASSOCIATION",
     brandSub: "WAO & WAI Affiliated District Unit",
-    summary:
-      "Promoting disciplined Taolu & Sanda Wushu across Bhubaneswar, Khordha Town, Jatni, and Balugaon.",
+    summary: "",
     rightNote: "Public Information Portal",
   },
-  // WAO contact details sourced from https://wushuodisha.com/contact-wao (checked 13 Dec 2026), pending district confirmation.
-  contactInfo: {
-    stateTrainingHq:
-      "Pumas Sports Complex, Rd 4, Unit 6, Ganga Nagar, Bhubaneswar, Odisha 751001",
-    stateOffice: "B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",
-    correspondence: "AL-117, Phase-1, Bhimatangi, Bhubaneswar, Odisha, 751002",
-    statePhones: ["+91-9437032264", "+91-9937009677"],
-    email: "wushuodisha@gmail.com",
-    districtPhone: "",
-    mapQueryUrl:
-      "https://maps.google.com/?q=Pumas+Sports+Complex+Ganga+Nagar+Bhubaneswar",
-    mapEmbedUrl:
-      "https://maps.google.com/maps?q=Pumas%20Sports%20Complex%20Unit%206%20Ganga%20Nagar%20Bhubaneswar&t=&z=14&ie=UTF8&iwloc=&output=embed",
-    footerLocation:
-      "WAO State Office: B-2/4, Kharvel Nagar, Unit-3, Bhubaneswar, Odisha 751001",
-  },
-  contactTopics: [
-    "General Inquiry",
-    "Join a Dojo / Beginner Batch",
-    "Get your dojo featured",
-    "Championship & Camp Information",
-    "Sponsorship & Partners",
-    "Other",
-  ],
+  contactInfo: {},
+  contactTopics: [],
   contactOptions: {
     phone: true,
     whatsapp: false,
@@ -146,82 +122,6 @@ export const NAV_MORE = [
     route: "/faqs",
     visible: true,
     displayOrder: 3,
-  },
-];
-
-export const PARTNERS = [
-  {
-    id: "partner-wao",
-    code: "WAO",
-    name: "Wushu Association of Orissa",
-    role: "State Governing Body",
-    logo: "/assets/logo-wao.webp",
-    visible: true,
-    displayOrder: 1,
-  },
-  {
-    id: "partner-wai",
-    code: "WAI",
-    name: "Wushu Association of India",
-    role: "National Federation",
-    logo: "/assets/logo-wai.webp",
-    visible: true,
-    displayOrder: 2,
-  },
-  {
-    id: "sponsor-championship",
-    sample: true,
-    code: "SPONSOR",
-    name: "District Championship Sponsor (Sample)",
-    role: "Event Sponsor · Sample Slot",
-    logo: "/assets/khurda-logo.webp",
-    visible: true,
-    displayOrder: 3,
-  },
-  {
-    id: "sponsor-kit",
-    sample: true,
-    code: "KIT PARTNER",
-    name: "Training Kit & Gear Partner (Sample)",
-    role: "Gear Sponsor · Sample Slot",
-    logo: "/assets/khurda-logo.webp",
-    visible: true,
-    displayOrder: 4,
-  },
-];
-
-export const STATS = [
-  {
-    id: "stat-athletes",
-    sample: true,
-    num: "—",
-    label: "Active District Athletes (Pending)",
-    visible: true,
-    displayOrder: 1,
-  },
-  {
-    id: "stat-dojos",
-    sample: true,
-    num: "—",
-    label: "Affiliated Dojos (Pending)",
-    visible: true,
-    displayOrder: 2,
-  },
-  {
-    id: "stat-coaches",
-    sample: true,
-    num: "—",
-    label: "Certified Coaches (Pending)",
-    visible: true,
-    displayOrder: 3,
-  },
-  {
-    id: "stat-medals",
-    sample: true,
-    num: "—",
-    label: "Recorded Medals (Pending)",
-    visible: true,
-    displayOrder: 4,
   },
 ];
 

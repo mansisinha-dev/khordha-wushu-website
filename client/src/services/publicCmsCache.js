@@ -10,7 +10,6 @@ export async function loadPublicCmsData() {
   if (typeof window === "undefined" || typeof fetch !== "function") {
     return null;
   }
-  const isDev = Boolean(import.meta.env?.DEV);
   if (!cmsPromise) {
     cmsPromise = fetch(apiUrl("/api/cms/public"), { cache: "no-store" })
       .then(async (res) => {
@@ -25,7 +24,6 @@ export async function loadPublicCmsData() {
       })
       .catch((err) => {
         cmsPromise = null;
-        if (isDev) return null;
         throw err;
       });
   }
