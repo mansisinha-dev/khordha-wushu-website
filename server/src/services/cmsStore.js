@@ -64,7 +64,7 @@ export function createMongooseCmsStore() {
       const updated = await CmsRecord.findOneAndUpdate(
         { _id: id, moduleKey },
         update,
-        { new: true },
+        { returnDocument: "after" },
       ).lean();
       return updated ? serializeRecord(updated) : null;
     },

@@ -23,9 +23,9 @@ export function withDbReady(store) {
       typeof fn === "function" &&
       key !== "serializeUser" &&
       key !== "serializeRole"
-        ? async (...args) => {
+        ? async function (...args) {
             assertDbReady();
-            return fn(...args);
+            return fn.apply(this, args);
           }
         : fn,
     ]),
