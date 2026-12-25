@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";
 import { createApp } from "../src/app.js";
+import { ensureInitialCmsContent } from "../src/seed/seedCmsContent.js";
+import { ensureDefaultRolesOnce } from "../src/seed/seedPlatformAdmin.js";
 import { hashPassword } from "../src/utils/password.js";
 
 function createMemoryAuthStore() {
@@ -371,5 +373,52 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
       { method: "DELETE", cookie: adminCookie },
     );
     assert.equal(delRes.status, 200);
+  });
+
+  it("seeds default roles once without resetting edits and does not re-add deleted sponsors", async () => {
+    const fakeRoles = [];
+    const fakeRecords = [{ moduleKey: "news", visible: true, data: {} }];
+    const RoleModel = {
+      async findOne({ name }) {
+        return fakeRoles.find((r) => r.name === name) || null;
+      },
+      async create(doc) {
+        const rec = { ...doc };
+        fakeRoles.push(rec);
+        return rec;
+      },
+    };
+    const RecordModel = {
+      async findOne({ moduleKey }) {
+        return fakeRecords.find((r) => r.moduleKey === moduleKey) || null;
+      },
+      async create(doc) {
+        const rec = { ...doc };
+        fakeRecords.push(rec);
+        return rec;
+      },
+      async countDocuments() {
+        return fakeRecords.filter((r) => r.moduleKey !== "__meta_seed_roles")
+          .length;
+      },
+    };
+
+    const firstRoles = await ensureDefaultRolesOnce(RoleModel, RecordModel);
+    assert.equal(firstRoles, true);
+    assert.equal(fakeRoles.length, 2);
+
+    fakeRoles[1].name = "Renamed Media Helper";
+    fakeRoles[1].permissions = ["gallery.photos.view"];
+    const secondRoles = await ensureDefaultRolesOnce(RoleModel, RecordModel);
+    assert.equal(secondRoles, false);
+    assert.equal(fakeRoles.length, 2);
+    assert.equal(fakeRoles[1].name, "Renamed Media Helper");
+
+    const seedRes = await ensureInitialCmsContent(RecordModel);
+    assert.equal(seedRes.seededCms, false);
+    assert.equal(
+      fakeRecords.some((r) => r.moduleKey === "partners"),
+      false,
+    );
   });
 });

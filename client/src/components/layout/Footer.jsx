@@ -88,6 +88,9 @@ export default function Footer({ onNavigate }) {
             {settings?.contactInfo?.footerLocation
               ? ` · ${settings.contactInfo.footerLocation}`
               : ""}
+            {settings?.contactInfo?.districtPhone
+              ? ` · Tel: ${settings.contactInfo.districtPhone}`
+              : ""}
           </span>
           <span>{footer.rightNote || ""}</span>
         </div>

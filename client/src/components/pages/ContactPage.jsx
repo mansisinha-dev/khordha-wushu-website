@@ -217,6 +217,19 @@ export default function ContactPage({ onNavigate }) {
                       {info.statePhones.join(", ")}
                     </div>
                   )}
+                  {info.districtPhone && (
+                    <div>
+                      <strong>
+                        <Icon name="phone" size={14} /> Khurda District Phone:
+                      </strong>{" "}
+                      <a
+                        href={safeUrl(`tel:${info.districtPhone}`)}
+                        className="news-link"
+                      >
+                        {info.districtPhone}
+                      </a>
+                    </div>
+                  )}
                   {opts.email && info.email && (
                     <div className="flex-between">
                       <div>

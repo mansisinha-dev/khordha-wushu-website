@@ -12,6 +12,10 @@ import {
 import { getEvents } from "../src/services/eventsService.js";
 import { getNewsItems } from "../src/services/newsService.js";
 import { getDojos } from "../src/services/dojosService.js";
+import {
+  clearPublicCmsCache,
+  loadPublicCmsData,
+} from "../src/services/publicCmsCache.js";
 
 describe("services layer", () => {
   beforeEach(() => {
@@ -107,5 +111,34 @@ describe("services layer", () => {
       assert.ok(["upcoming", "ongoing", "completed"].includes(ev.status));
       assert.ok(ev.displayDate.length > 0);
     }
+  });
+
+  it("rejects and resets public CMS cache on fetch failure in non-dev mode", async (t) => {
+    const prevWindow = globalThis.window;
+    const prevFetch = globalThis.fetch;
+    t.after(() => {
+      globalThis.window = prevWindow;
+      globalThis.fetch = prevFetch;
+      clearPublicCmsCache();
+    });
+
+    globalThis.window = {};
+    let attempts = 0;
+    globalThis.fetch = async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("Network offline");
+      return {
+        ok: true,
+        async json() {
+          return { data: { news: [] } };
+        },
+      };
+    };
+
+    clearPublicCmsCache();
+    await assert.rejects(() => loadPublicCmsData(), /Network offline/);
+    const recovered = await loadPublicCmsData();
+    assert.deepEqual(recovered, { news: [] });
+    assert.equal(attempts, 2);
   });
 });

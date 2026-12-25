@@ -2,22 +2,21 @@ import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import { connectDB } from "../config/db.js";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../constants/permissions.js";
+import { CmsRecord } from "../models/CmsRecord.js";
 import { Role } from "../models/Role.js";
 import { User } from "../models/User.js";
 import { hashPassword } from "../utils/password.js";
 
-async function ensureRole(name, description, permissions, isSystem = false) {
-  const existing = await Role.findOne({ name });
-  if (existing) {
-    const cur = JSON.stringify(existing.permissions || []);
-    const next = JSON.stringify(permissions);
-    if (cur !== next) {
-      existing.permissions = permissions;
-      await existing.save();
-    }
-    return existing;
-  }
-  return Role.create({
+async function createRoleIfMissing(
+  RoleModel,
+  name,
+  description,
+  permissions,
+  isSystem = false,
+) {
+  const existing = await RoleModel.findOne({ name });
+  if (existing) return existing;
+  return RoleModel.create({
     name,
     description,
     permissions,
@@ -26,14 +25,24 @@ async function ensureRole(name, description, permissions, isSystem = false) {
   });
 }
 
-export async function ensureDefaultRolesAndPlatformAdmin() {
-  await ensureRole(
+export async function ensureDefaultRolesOnce(
+  RoleModel = Role,
+  RecordModel = CmsRecord,
+) {
+  const alreadySeeded = await RecordModel.findOne({
+    moduleKey: "__meta_seed_roles",
+  });
+  if (alreadySeeded) return false;
+
+  await createRoleIfMissing(
+    RoleModel,
     "Association Admin",
     "District association administrator with full content, user, and role access.",
     ADMIN_DEFAULT_PERMISSIONS,
     true,
   );
-  await ensureRole(
+  await createRoleIfMissing(
+    RoleModel,
     "Media Volunteer",
     "Can view gallery albums and upload or edit event photos.",
     [
@@ -44,6 +53,18 @@ export async function ensureDefaultRolesAndPlatformAdmin() {
     ],
     false,
   );
+
+  await RecordModel.create({
+    moduleKey: "__meta_seed_roles",
+    visible: false,
+    displayOrder: 0,
+    data: { seededAt: new Date().toISOString() },
+  });
+  return true;
+}
+
+export async function ensureDefaultRolesAndPlatformAdmin() {
+  await ensureDefaultRolesOnce(Role, CmsRecord);
 
   const email = process.env.PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.PLATFORM_ADMIN_PASSWORD;
