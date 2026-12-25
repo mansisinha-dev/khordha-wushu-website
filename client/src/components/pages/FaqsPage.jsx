@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getFaqs } from "../../services/faqService";
 import {
   PREVIEW_NOTICE,
+  PRIVACY_RETENTION_NOTE,
   submitFaqQuestion,
 } from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
@@ -30,6 +31,7 @@ export default function FaqsPage({ onNavigate }) {
   const [search, setSearch] = useState("");
   const [question, setQuestion] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
+  const [statusError, setStatusError] = useState(false);
 
   const q = search.trim().toLowerCase();
   const filteredFaqs = faqs.filter((faq) => {
@@ -46,6 +48,7 @@ export default function FaqsPage({ onNavigate }) {
     if (!cleaned) return;
     const result = await submitFaqQuestion(cleaned);
     setStatusMsg(result.message);
+    setStatusError(Boolean(result.error));
     if (result.delivered) {
       setQuestion("");
     }
@@ -174,7 +177,15 @@ export default function FaqsPage({ onNavigate }) {
                 Go to Full Contact Page
               </a>
             </div>
-            {statusMsg && <p className="form-status-note">{statusMsg}</p>}
+            <p className="text-xs text-muted">{PRIVACY_RETENTION_NOTE}</p>
+            {statusMsg && (
+              <p
+                className={statusError ? "admin-alert" : "form-status-note"}
+                role={statusError ? "alert" : "status"}
+              >
+                {statusMsg}
+              </p>
+            )}
           </form>
         </div>
       </SectionBackground>

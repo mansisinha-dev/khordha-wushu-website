@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { getSiteSettings } from "../../services/siteService";
-import { PREVIEW_NOTICE, submitEnquiry } from "../../services/enquiryService";
+import {
+  PREVIEW_NOTICE,
+  PRIVACY_RETENTION_NOTE,
+  submitEnquiry,
+} from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
@@ -27,6 +31,7 @@ export default function ContactPage({ onNavigate }) {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
+  const [statusError, setStatusError] = useState(false);
 
   const opts = settings?.contactOptions || {};
   const info = settings?.contactInfo || {};
@@ -44,6 +49,7 @@ export default function ContactPage({ onNavigate }) {
       message: message.trim(),
     });
     setStatusMsg(result.message);
+    setStatusError(Boolean(result.error));
     if (result.delivered) {
       setName("");
       setEmail("");
@@ -170,7 +176,15 @@ export default function ContactPage({ onNavigate }) {
               <button type="submit" className="btn btn--primary">
                 Send Inquiry
               </button>
-              {statusMsg && <p className="form-status-note">{statusMsg}</p>}
+              <p className="text-xs text-muted">{PRIVACY_RETENTION_NOTE}</p>
+              {statusMsg && (
+                <p
+                  className={statusError ? "admin-alert" : "form-status-note"}
+                  role={statusError ? "alert" : "status"}
+                >
+                  {statusMsg}
+                </p>
+              )}
             </form>
           </div>
 

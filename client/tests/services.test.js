@@ -16,6 +16,7 @@ import {
   clearPublicCmsCache,
   loadPublicCmsData,
 } from "../src/services/publicCmsCache.js";
+import { submitEnquiry } from "../src/services/enquiryService.js";
 
 describe("services layer", () => {
   beforeEach(() => {
@@ -140,5 +141,28 @@ describe("services layer", () => {
     const recovered = await loadPublicCmsData();
     assert.deepEqual(recovered, { news: [] });
     assert.equal(attempts, 2);
+  });
+
+  it("returns explicit failure message when contact submission cannot reach server", async (t) => {
+    const prevWindow = globalThis.window;
+    const prevFetch = globalThis.fetch;
+    t.after(() => {
+      globalThis.window = prevWindow;
+      globalThis.fetch = prevFetch;
+    });
+    globalThis.window = {};
+    globalThis.fetch = async () => {
+      throw new Error("Connection refused");
+    };
+    const res = await submitEnquiry({
+      topic: "General",
+      name: "Parent",
+      email: "parent@example.com",
+      phone: "9876543210",
+      message: "Test message",
+    });
+    assert.equal(res.delivered, false);
+    assert.equal(res.error, true);
+    assert.equal(res.message, "Not sent. Please try again.");
   });
 });

@@ -18,6 +18,12 @@ const visitorMessageSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+visitorMessageSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: ONE_YEAR_SECONDS },
+);
+
 export const VisitorMessage =
   mongoose.models.VisitorMessage ||
   mongoose.model("VisitorMessage", visitorMessageSchema);

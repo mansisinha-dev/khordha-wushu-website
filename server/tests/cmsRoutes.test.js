@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../src/constants/permissions.js";
 import { createApp } from "../src/app.js";
+import { VisitorMessage } from "../src/models/VisitorMessage.js";
 import { ensureInitialCmsContent } from "../src/seed/seedCmsContent.js";
 import { ensureDefaultRolesOnce } from "../src/seed/seedPlatformAdmin.js";
 import { hashPassword } from "../src/utils/password.js";
@@ -420,5 +421,12 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
       fakeRecords.some((r) => r.moduleKey === "partners"),
       false,
     );
+
+    const indexes = VisitorMessage.schema.indexes();
+    const ttlIndex = indexes.find(
+      ([fields, opts]) => fields.createdAt === 1 && opts?.expireAfterSeconds,
+    );
+    assert.ok(ttlIndex);
+    assert.equal(ttlIndex[1].expireAfterSeconds, 365 * 24 * 60 * 60);
   });
 });

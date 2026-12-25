@@ -1,9 +1,16 @@
 export const PREVIEW_NOTICE =
-  "Submits your inquiry directly to the Khurda District Wushu Association desk (offline preview does not send if the server is unavailable).";
+  "Submits your inquiry directly to the Khurda District Wushu Association desk.";
+
+export const PRIVACY_RETENTION_NOTE =
+  "Only the association's admins read submissions here. Messages are automatically deleted after 12 months.";
 
 async function postMessage(url, body) {
   if (typeof window === "undefined" || typeof fetch !== "function") {
-    return { delivered: false, previewOnly: true, message: PREVIEW_NOTICE };
+    return {
+      delivered: false,
+      error: true,
+      message: "Not sent. Please try again.",
+    };
   }
   try {
     const res = await fetch(url, {
@@ -16,17 +23,20 @@ async function postMessage(url, body) {
       return {
         delivered: false,
         error: true,
-        message:
-          data?.error || "Could not send your message. Please try again.",
+        message: data?.error || "Not sent. Please try again.",
       };
     }
     return {
       delivered: true,
-      previewOnly: false,
+      error: false,
       message: data?.message || "Message submitted successfully.",
     };
   } catch {
-    return { delivered: false, previewOnly: true, message: PREVIEW_NOTICE };
+    return {
+      delivered: false,
+      error: true,
+      message: "Not sent. Please try again.",
+    };
   }
 }
 
