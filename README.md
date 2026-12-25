@@ -128,7 +128,7 @@ khordha-wushu-website/
    - **Cloudinary Uploads (optional):** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_UPLOAD_PRESET` (signed preset with size limit), and `CLOUDINARY_FOLDER`.
 
 2. **Seed the First Platform Admin & Starter Data:**
-   Run once (or anytime to reset Platform Admin credentials via `reset:admin`):
+   Run once on a fresh database (it seeds default roles once without overwriting later role edits, and pass `npm run reset:admin --prefix server` only if resetting Platform Admin credentials):
    ```powershell
    npm run seed:admin --prefix server
    ```

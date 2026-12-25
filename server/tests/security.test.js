@@ -4,6 +4,7 @@ import express from "express";
 import app, { createApp } from "../src/app.js";
 import { errorHandler } from "../src/middleware/errorHandlers.js";
 import { createEnquiryLimiter } from "../src/middleware/rateLimit.js";
+import { warnIfSmtpMissing } from "../src/utils/mailer.js";
 import { createSessionToken } from "../src/utils/token.js";
 import {
   enquirySchema,
@@ -223,5 +224,27 @@ describe("Server security, error handlers, and validation", () => {
     const dbDownRes = await fetch(`${baseUrl}/api/cms/public`);
     assert.equal(dbDownRes.status, 503);
     assert.deepEqual(await dbDownRes.json(), { error: "Database unavailable" });
+  });
+
+  it("logs a clear startup warning when SMTP credentials are not configured", (t) => {
+    const prevUser = process.env.SMTP_USER;
+    const prevPass = process.env.SMTP_PASS;
+    const prevWarn = console.warn;
+    const warned = [];
+    console.warn = (msg) => warned.push(String(msg));
+    t.after(() => {
+      console.warn = prevWarn;
+      process.env.SMTP_USER = prevUser || "";
+      process.env.SMTP_PASS = prevPass || "";
+    });
+
+    process.env.SMTP_USER = "";
+    process.env.SMTP_PASS = "";
+    assert.equal(warnIfSmtpMissing(), true);
+    assert.match(warned[0], /SMTP_USER.*cannot be delivered/i);
+
+    process.env.SMTP_USER = "ops@example.com";
+    process.env.SMTP_PASS = "app-pass";
+    assert.equal(warnIfSmtpMissing(), false);
   });
 });

@@ -3,6 +3,7 @@ import app from "./app.js";
 import { connectDB } from "./config/db.js";
 import { ensureInitialCmsContent } from "./seed/seedCmsContent.js";
 import { ensureDefaultRolesAndPlatformAdmin } from "./seed/seedPlatformAdmin.js";
+import { warnIfSmtpMissing } from "./utils/mailer.js";
 
 const port = process.env.PORT || 4000;
 const authSecret = String(process.env.AUTH_SECRET || "");
@@ -21,6 +22,7 @@ connectDB(process.env.MONGODB_URI)
     } catch (seedErr) {
       console.warn("Startup seed check skipped:", seedErr.message);
     }
+    warnIfSmtpMissing();
     app.listen(port, () => {
       console.log(`Server running on http://localhost:${port}`);
     });

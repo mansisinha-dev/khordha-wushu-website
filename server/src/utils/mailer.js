@@ -6,6 +6,16 @@ export function isSmtpConfigured() {
   );
 }
 
+export function warnIfSmtpMissing() {
+  if (!isSmtpConfigured()) {
+    console.warn(
+      "Warning: SMTP_USER and SMTP_PASS are not configured in server/.env — password reset and email verification OTP codes cannot be delivered by email.",
+    );
+    return true;
+  }
+  return false;
+}
+
 export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
   const safeName = String(userName || "Admin").replace(/[<>\r\n]/g, "");
   const isReset = purpose === "reset";
