@@ -23,6 +23,26 @@ export default function AdminMediaInput({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    const allowedMimes = isVideo
+      ? ["video/mp4", "video/webm", "video/quicktime"]
+      : ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (!allowedMimes.includes(file.type)) {
+      const msg = isVideo
+        ? "Only MP4, WebM, or MOV video files are allowed."
+        : "Only JPG, PNG, WebP, or AVIF images are allowed.";
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (file.size > maxBytes) {
+      const msg = isVideo
+        ? "Video clip must be 50 MB or smaller."
+        : "Image must be 10 MB or smaller.";
+      setUploadError(msg);
+      toast.error(msg);
+      return;
+    }
     setUploadError("");
     setUploading(true);
     try {

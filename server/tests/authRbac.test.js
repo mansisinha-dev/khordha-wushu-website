@@ -716,4 +716,91 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(unlockedUsers.status, 200);
   });
+
+  it("requires media create/edit permission for /api/media/signature and blocks unsigned prod", async (t) => {
+    const noMediaRole = await store.createRole({
+      name: "FAQ Reader",
+      permissions: ["faqs.presets.view"],
+    });
+    await store.createUser({
+      name: "FAQ Only",
+      email: "faqonly@example.com",
+      passwordHash: await hashPassword("FaqOnly123"),
+      roleIds: [noMediaRole.id],
+    });
+    const faqLogin = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "faqonly@example.com", password: "FaqOnly123" },
+    });
+    const faqCookie = faqLogin.cookiePair;
+
+    const deniedImg = await jsonReq(baseUrl, "/api/media/signature", {
+      method: "POST",
+      cookie: faqCookie,
+      body: { resourceType: "image" },
+    });
+    assert.equal(deniedImg.status, 403);
+
+    await store.createUser({
+      name: "Photo Uploader",
+      email: "photo-uploader@example.com",
+      passwordHash: await hashPassword("PhotoPass123"),
+      roleIds: [mediaRoleId],
+      mustChangePassword: false,
+    });
+    const photoOnlyRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "photo-uploader@example.com", password: "PhotoPass123" },
+    });
+    const photoOnlyCookie = photoOnlyRes.cookiePair;
+
+    const deniedVideo = await jsonReq(baseUrl, "/api/media/signature", {
+      method: "POST",
+      cookie: photoOnlyCookie,
+      body: { resourceType: "video" },
+    });
+    assert.equal(deniedVideo.status, 403);
+
+    const badType = await jsonReq(baseUrl, "/api/media/signature", {
+      method: "POST",
+      cookie: platformCookie,
+      body: { resourceType: "auto" },
+    });
+    assert.equal(badType.status, 400);
+
+    const prevCloud = process.env.CLOUDINARY_CLOUD_NAME;
+    const prevKey = process.env.CLOUDINARY_API_KEY;
+    const prevSecret = process.env.CLOUDINARY_API_SECRET;
+    const prevPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+    t.after(() => {
+      process.env.CLOUDINARY_CLOUD_NAME = prevCloud || "";
+      process.env.CLOUDINARY_API_KEY = prevKey || "";
+      process.env.CLOUDINARY_API_SECRET = prevSecret || "";
+      process.env.CLOUDINARY_UPLOAD_PRESET = prevPreset || "";
+    });
+
+    process.env.CLOUDINARY_CLOUD_NAME = "khurda-demo";
+    process.env.CLOUDINARY_API_KEY = "";
+    process.env.CLOUDINARY_API_SECRET = "";
+    process.env.CLOUDINARY_UPLOAD_PRESET = "unsigned-preset";
+    const unsignedBlocked = await jsonReq(baseUrl, "/api/media/signature", {
+      method: "POST",
+      cookie: photoOnlyCookie,
+      body: { resourceType: "image" },
+    });
+    assert.equal(unsignedBlocked.status, 200);
+    assert.equal(unsignedBlocked.data.configured, false);
+
+    process.env.CLOUDINARY_API_KEY = "123456";
+    process.env.CLOUDINARY_API_SECRET = "super-secret";
+    const signedImg = await jsonReq(baseUrl, "/api/media/signature", {
+      method: "POST",
+      cookie: photoOnlyCookie,
+      body: { resourceType: "image" },
+    });
+    assert.equal(signedImg.status, 200);
+    assert.equal(signedImg.data.mode, "signed");
+    assert.equal(signedImg.data.allowedFormats, "jpg,jpeg,png,webp,avif");
+    assert.equal(signedImg.data.uploadPreset, "unsigned-preset");
+  });
 });

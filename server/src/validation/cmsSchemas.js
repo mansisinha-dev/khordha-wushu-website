@@ -1,20 +1,44 @@
 import { z } from "zod";
 import { PHONE_REGEX } from "./enquirySchema.js";
 
+const SAFE_ASSET_RE = /^\/assets\/[a-zA-Z0-9][a-zA-Z0-9/._-]*$/;
+
+function isOwnCloudinaryUrl(parsed) {
+  const configuredCloud = String(
+    process.env.CLOUDINARY_CLOUD_NAME || "",
+  ).trim();
+  if (!configuredCloud || parsed.hostname !== "res.cloudinary.com") return true;
+  return parsed.pathname.startsWith(`/${configuredCloud}/`);
+}
+
+function isValidHttpsUrl(v) {
+  try {
+    const parsed = new URL(v);
+    return parsed.protocol === "https:" && isOwnCloudinaryUrl(parsed);
+  } catch {
+    return false;
+  }
+}
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date");
 const optionalHttpsOrAsset = z
   .string()
   .trim()
   .max(300)
-  .refine((v) => !v || v.startsWith("/") || v.startsWith("https://"), {
-    message: "Link must start with https:// or /",
-  });
+  .refine(
+    (v) =>
+      !v || (!v.includes("..") && SAFE_ASSET_RE.test(v)) || isValidHttpsUrl(v),
+    {
+      message:
+        "Link must be /assets/... or a valid https:// URL from an allowed host",
+    },
+  );
 const optionalHttpsUrl = z
   .string()
   .trim()
   .max(400)
-  .refine((v) => !v || v.startsWith("https://"), {
-    message: "URL must start with https://",
+  .refine((v) => !v || isValidHttpsUrl(v), {
+    message: "URL must be a valid https:// link",
   });
 const YOUTUBE_RE =
   /^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/)|youtu\.be\/)[\w-]{6,}/;
@@ -25,10 +49,16 @@ const optionalVideoUrl = z
   .string()
   .trim()
   .max(400)
-  .refine((v) => !v || YOUTUBE_RE.test(v) || DIRECT_VIDEO_RE.test(v), {
-    message:
-      "Use a valid https:// YouTube link, Cloudinary video URL, or .mp4/.webm URL",
-  });
+  .refine(
+    (v) =>
+      !v ||
+      YOUTUBE_RE.test(v) ||
+      (DIRECT_VIDEO_RE.test(v) && isValidHttpsUrl(v)),
+    {
+      message:
+        "Use a valid https:// YouTube link, your Cloudinary video URL, or .mp4/.webm URL",
+    },
+  );
 
 const subEventSchema = z.object({
   id: z.string().trim().max(60).optional(),

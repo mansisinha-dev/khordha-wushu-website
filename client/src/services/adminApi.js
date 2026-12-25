@@ -203,16 +203,20 @@ export async function uploadMediaToCloudinary(file, resourceType = "image") {
       sig.message || "Cloudinary is not configured in server/.env yet.",
     );
   }
+  if (sig.maxFileSize && file.size > sig.maxFileSize) {
+    const mb = Math.round(sig.maxFileSize / (1024 * 1024));
+    throw new Error(`File exceeds ${mb} MB upload limit.`);
+  }
   const type = sig.resourceType || resourceType;
   const form = new FormData();
   form.append("file", file);
   if (sig.folder) form.append("folder", sig.folder);
+  if (sig.allowedFormats) form.append("allowed_formats", sig.allowedFormats);
+  if (sig.uploadPreset) form.append("upload_preset", sig.uploadPreset);
   if (sig.mode === "signed") {
     form.append("api_key", sig.apiKey);
     form.append("timestamp", String(sig.timestamp));
     form.append("signature", sig.signature);
-  } else {
-    form.append("upload_preset", sig.uploadPreset);
   }
   const res = await fetch(
     `https://api.cloudinary.com/v1_1/${encodeURIComponent(sig.cloudName)}/${encodeURIComponent(type)}/upload`,

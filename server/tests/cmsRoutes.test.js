@@ -252,6 +252,47 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
     assert.equal(pub.data.data.news.length, 0);
   });
 
+  it("rejects protocol-relative links and foreign Cloudinary hosts in CMS media fields", async (t) => {
+    const prevCloud = process.env.CLOUDINARY_CLOUD_NAME;
+    process.env.CLOUDINARY_CLOUD_NAME = "khurda-official";
+    t.after(() => {
+      process.env.CLOUDINARY_CLOUD_NAME = prevCloud || "";
+    });
+
+    for (const badImage of [
+      "//other-site/x.png",
+      "/\\other-site/x.png",
+      "https://res.cloudinary.com/attacker-cloud/image/upload/x.png",
+    ]) {
+      const badRes = await reqJson(baseUrl, "/api/cms/news", {
+        method: "POST",
+        cookie: adminCookie,
+        body: {
+          title: "Bad Link Test",
+          publishedOn: "2026-12-20",
+          image: badImage,
+          summary: "Testing bad media link rejection.",
+          body: "Should fail schema validation.",
+        },
+      });
+      assert.equal(badRes.status, 400);
+    }
+
+    const goodRes = await reqJson(baseUrl, "/api/cms/news", {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        title: "Valid Cloudinary Image Test",
+        publishedOn: "2026-12-20",
+        image:
+          "https://res.cloudinary.com/khurda-official/image/upload/v1/camp.webp",
+        summary: "Testing valid own Cloudinary link.",
+        body: "Should pass schema validation cleanly.",
+      },
+    });
+    assert.equal(goodRes.status, 201);
+  });
+
   it("stores visitor contact and FAQ messages and enforces inbox permissions", async () => {
     const contactPost = await reqJson(baseUrl, "/api/messages/contact", {
       method: "POST",
