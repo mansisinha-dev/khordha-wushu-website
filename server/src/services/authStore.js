@@ -119,7 +119,7 @@ export function createMongooseAuthStore() {
         update.pendingEmailOtpAttempts = patch.pendingEmailOtpAttempts;
 
       const updated = await User.findByIdAndUpdate(id, update, {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       })
         .populate("roles")
@@ -148,7 +148,7 @@ export function createMongooseAuthStore() {
           [attField]: { $lt: maxAttempts },
         },
         { $inc: { [attField]: 1 } },
-        { new: true },
+        { returnDocument: "after" },
       ).lean();
     },
     async countPlatformAdmins() {
@@ -205,7 +205,7 @@ export function createMongooseAuthStore() {
       if (patch.isActive !== undefined) update.isActive = patch.isActive;
 
       const updated = await Role.findByIdAndUpdate(id, update, {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }).lean();
       if (!updated) return null;
