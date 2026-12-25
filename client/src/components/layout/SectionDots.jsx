@@ -2,32 +2,54 @@ import { useEffect, useState } from "react";
 
 export default function SectionDots({ activeRoute, sections }) {
   const [activeId, setActiveId] = useState(sections[0]?.id || "");
+  const currentActive = sections.some((s) => s.id === activeId)
+    ? activeId
+    : sections[0]?.id || "";
 
   useEffect(() => {
-    if (activeRoute !== "/" || sections.length < 2) return undefined;
+    if (sections.length < 2) return undefined;
 
-    const elements = sections
-      .map((s) => document.getElementById(s.id))
-      .filter(Boolean);
+    const updateActive = () => {
+      if (window.scrollY < 40) {
+        setActiveId(sections[0].id);
+        return;
+      }
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        setActiveId(sections[sections.length - 1].id);
+        return;
+      }
 
-    if (!elements.length) return undefined;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
+      let picked = sections[0].id;
+      for (const sec of sections) {
+        const el = document.getElementById(sec.id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          picked = sec.id;
         }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: 0.01 },
-    );
+      }
+      setActiveId(picked);
+    };
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+
+    const mainEl = document.getElementById("main");
+    const mutationObserver = mainEl ? new MutationObserver(updateActive) : null;
+    if (mainEl && mutationObserver) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+      mutationObserver?.disconnect();
+    };
   }, [activeRoute, sections]);
 
-  if (activeRoute !== "/" || sections.length < 2) return null;
+  if (sections.length < 2) return null;
 
   const jumpTo = (id) => {
     const el = document.getElementById(id);
@@ -49,7 +71,7 @@ export default function SectionDots({ activeRoute, sections }) {
         <button
           key={sec.id}
           type="button"
-          className={`s-dot${activeId === sec.id ? " is-active" : ""}`}
+          className={`s-dot${currentActive === sec.id ? " is-active" : ""}`}
           aria-label={`Jump to ${sec.label}`}
           onClick={() => jumpTo(sec.id)}
         >

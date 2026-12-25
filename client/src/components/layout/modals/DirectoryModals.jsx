@@ -8,6 +8,7 @@ import { safeUrl } from "../../../utils/safeUrl";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
 import SiteImage from "../../common/SiteImage";
+import Icon from "../../common/Icon";
 import Modal from "../Modal";
 
 export function DojoModal({ id, onClose, onNavigate }) {
@@ -50,15 +51,24 @@ export function DojoModal({ id, onClose, onNavigate }) {
             </p>
           )}
           <div className="flex-row--md mt-md">
-            {dojo.mapUrl && (
+            {dojo.mapUrl ? (
               <a
                 href={safeUrl(dojo.mapUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn--primary btn--sm"
               >
-                📍 Open in Google Maps
+                <Icon name="mapPin" size={14} /> Open in Google Maps
               </a>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                disabled
+                title="Google Maps link pending association confirmation"
+              >
+                <Icon name="mapPin" size={14} /> Map Link Pending
+              </button>
             )}
             <button
               type="button"
@@ -98,13 +108,25 @@ export function MemberModal({ id, onClose }) {
       ) : (
         <>
           <div className="flex-row gap-md mb-lg">
-            <div className="member-avatar member-avatar--lg">{m.initials}</div>
+            <div className="member-avatar member-avatar--lg">
+              {m.photo ? (
+                <img
+                  src={safeUrl(m.photo, "")}
+                  alt={m.name}
+                  className="member-avatar__img"
+                />
+              ) : (
+                m.initials
+              )}
+            </div>
             <div>
               <div className="flex-row--sm mb-xs">
                 <span className="pill pill--gold">Tenure: {m.tenure}</span>
                 <SampleBadge show={m.sample} />
               </div>
-              <div className="text-sm text-muted">📍 {m.location}</div>
+              <div className="text-sm text-muted">
+                <Icon name="mapPin" size={13} /> {m.location}
+              </div>
             </div>
           </div>
           <p className="mb-md lh-relaxed">{m.bio}</p>
@@ -129,7 +151,7 @@ export function ShareModal({ onClose }) {
 
   const copyShareUrl = () => {
     navigator.clipboard?.writeText(shareUrl);
-    setShareNote("✓ Link copied to clipboard!");
+    setShareNote("Link copied to clipboard!");
   };
   const nativeShare = async () => {
     if (navigator.share) {

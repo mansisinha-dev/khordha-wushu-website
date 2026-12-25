@@ -1,5 +1,7 @@
 import { getAnnouncements, getNewsItems } from "../../../services/newsService";
 import { getEvents } from "../../../services/eventsService";
+import { getRecognitions } from "../../../services/recognitionsService";
+import { getAchievements } from "../../../services/achievementsService";
 import { useAsyncData } from "../../../hooks/useAsyncData";
 import AsyncState from "../../common/AsyncState";
 import SampleBadge from "../../common/SampleBadge";
@@ -32,6 +34,13 @@ export function AnnouncementModal({ id, onClose }) {
             <span className="pill">{ann.displayDate}</span>
           </div>
           <p className="fw-bold mb-sm">{ann.text}</p>
+          {ann.attachmentUrl && (
+            <SiteImage
+              src={ann.attachmentUrl}
+              alt={ann.docTitle}
+              className="modal__img"
+            />
+          )}
           <p className="text-md text-muted lh-relaxed">{ann.details}</p>
         </div>
       )}
@@ -113,6 +122,173 @@ export function EventCircularModal({ id, mode, onClose }) {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function RecognitionCertificateModal({ id, onClose, onNavigate }) {
+  const {
+    data: recognitions,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getRecognitions, []);
+  const rec = recognitions.find((r) => r.id === id) || recognitions[0];
+  const cert = rec?.certificatePlaceholder || {};
+
+  return (
+    <Modal
+      isOpen
+      eyebrow={cert.eyebrow || ""}
+      title={rec?.body || ""}
+      onClose={onClose}
+    >
+      {loading || error || !rec ? (
+        <AsyncState loading={loading} error={error} onRetry={retry} />
+      ) : (
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-md">
+            <span className="pill pill--gold">{cert.refLabel || ""}</span>
+            <SampleBadge show={rec.sample} />
+          </div>
+          {cert.title && <h4 className="mb-sm">{cert.title}</h4>}
+          {cert.certificateImage && (
+            <SiteImage
+              src={cert.certificateImage}
+              alt={cert.title || rec.body}
+              className="modal__img"
+            />
+          )}
+          <p className="text-md text-muted lh-relaxed mb-md">{rec.summary}</p>
+          <hr className="modal__divider" />
+          <p className="text-sm mb-xs">
+            <strong>Validity:</strong> {cert.validityLabel || ""}
+          </p>
+          <p className="text-sm mb-sm">
+            <strong>Signatory:</strong> {cert.signatoryLabel || ""}
+          </p>
+          {cert.note && <p className="text-xs text-muted mb-md">{cert.note}</p>}
+          {onNavigate && (
+            <div className="flex-row--md">
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/news");
+                }}
+              >
+                Read Related News
+              </button>
+              <button
+                type="button"
+                className="btn btn--outline btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/events");
+                }}
+              >
+                Explore Events
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/gallery");
+                }}
+              >
+                View Gallery
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function AchievementModal({ id, onClose, onNavigate }) {
+  const {
+    data: achievements,
+    loading,
+    error,
+    retry,
+  } = useAsyncData(getAchievements, []);
+  const ach = achievements.find((a) => a.id === id) || achievements[0];
+
+  return (
+    <Modal
+      isOpen
+      eyebrow={ach ? `${ach.level} · ${ach.medal}` : ""}
+      title={ach?.tournament || ""}
+      onClose={onClose}
+    >
+      {loading || error || !ach ? (
+        <AsyncState loading={loading} error={error} onRetry={retry} />
+      ) : (
+        <div className="cert-sheet text-left">
+          <div className="flex-between mb-md">
+            <span className="pill pill--gold">{ach.disciplineType}</span>
+            <SampleBadge show={ach.sample} />
+            <span className="pill pill--crimson">{ach.ageGroup}</span>
+          </div>
+          <p className="text-sm mb-xs">
+            <strong>Athlete / Squad:</strong> {ach.athlete}
+          </p>
+          <p className="text-sm mb-xs">
+            <strong>Event / Weight Class:</strong> {ach.eventClass}
+          </p>
+          <p className="text-sm mb-xs">
+            <strong>Category &amp; Year:</strong> {ach.category} · {ach.year}
+          </p>
+          {ach.certificateImage && (
+            <SiteImage
+              src={ach.certificateImage}
+              alt={ach.tournament}
+              className="modal__img"
+            />
+          )}
+          <hr className="modal__divider" />
+          <p className="text-xs text-muted mb-md">
+            {ach.sample
+              ? "Sample placeholder — confirmed athlete, training centre, and coach records will be published once provided by Khurda District Wushu Association."
+              : "Recorded district achievement entry."}
+          </p>
+          <div className="flex-row--md">
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/news");
+              }}
+            >
+              Read Related News
+            </button>
+            <button
+              type="button"
+              className="btn btn--outline btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/events");
+              }}
+            >
+              Explore Events
+            </button>
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={() => {
+                onClose();
+                onNavigate("/gallery");
+              }}
+            >
+              View Gallery
+            </button>
+          </div>
         </div>
       )}
     </Modal>

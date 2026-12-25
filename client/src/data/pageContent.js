@@ -274,11 +274,11 @@ export const PAGE_CONTENT = {
     },
   },
   partnerStrip: {
-    kicker: "Affiliated Bodies",
-    collapsedSub: "Affiliation banner hidden on this page",
+    kicker: "Affiliated Bodies & Sponsors",
+    collapsedSub: "Affiliations & sponsors banner hidden on this page",
     openSub:
-      "Khurda District Wushu Association · Pending partner confirmations",
-    homeBadge: "Affiliated: WAO & WAI (Additional logos pending permission)",
+      "Khurda District Wushu Association · Governing Bodies & District Sponsors",
+    homeBadge: "Affiliated: WAO & WAI · Sample Sponsors Active",
   },
   shareModal: {
     eyebrow: "Share Website",

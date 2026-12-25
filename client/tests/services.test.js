@@ -12,6 +12,11 @@ import {
 import { getEvents } from "../src/services/eventsService.js";
 import { getNewsItems } from "../src/services/newsService.js";
 import { getDojos } from "../src/services/dojosService.js";
+import {
+  clearPublicCmsCache,
+  loadPublicCmsData,
+} from "../src/services/publicCmsCache.js";
+import { submitEnquiry } from "../src/services/enquiryService.js";
 
 describe("services layer", () => {
   beforeEach(() => {
@@ -107,5 +112,57 @@ describe("services layer", () => {
       assert.ok(["upcoming", "ongoing", "completed"].includes(ev.status));
       assert.ok(ev.displayDate.length > 0);
     }
+  });
+
+  it("rejects and resets public CMS cache on fetch failure in non-dev mode", async (t) => {
+    const prevWindow = globalThis.window;
+    const prevFetch = globalThis.fetch;
+    t.after(() => {
+      globalThis.window = prevWindow;
+      globalThis.fetch = prevFetch;
+      clearPublicCmsCache();
+    });
+
+    globalThis.window = {};
+    let attempts = 0;
+    globalThis.fetch = async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("Network offline");
+      return {
+        ok: true,
+        async json() {
+          return { data: { news: [] } };
+        },
+      };
+    };
+
+    clearPublicCmsCache();
+    await assert.rejects(() => loadPublicCmsData(), /Network offline/);
+    const recovered = await loadPublicCmsData();
+    assert.deepEqual(recovered, { news: [] });
+    assert.equal(attempts, 2);
+  });
+
+  it("returns explicit failure message when contact submission cannot reach server", async (t) => {
+    const prevWindow = globalThis.window;
+    const prevFetch = globalThis.fetch;
+    t.after(() => {
+      globalThis.window = prevWindow;
+      globalThis.fetch = prevFetch;
+    });
+    globalThis.window = {};
+    globalThis.fetch = async () => {
+      throw new Error("Connection refused");
+    };
+    const res = await submitEnquiry({
+      topic: "General",
+      name: "Parent",
+      email: "parent@example.com",
+      phone: "9876543210",
+      message: "Test message",
+    });
+    assert.equal(res.delivered, false);
+    assert.equal(res.error, true);
+    assert.equal(res.message, "Not sent. Please try again.");
   });
 });

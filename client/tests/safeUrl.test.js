@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { getYouTubeEmbedUrl, safeUrl } from "../src/utils/safeUrl.js";
+import {
+  getDirectVideoUrl,
+  getYouTubeEmbedUrl,
+  safeUrl,
+} from "../src/utils/safeUrl.js";
+import { getImageUrl } from "../src/services/mediaService.js";
 
 describe("safeUrl", () => {
   it("allows https, mailto, and tel links", () => {
@@ -66,5 +71,49 @@ describe("getYouTubeEmbedUrl", () => {
     );
     assert.equal(getYouTubeEmbedUrl("https://www.youtube.com/watch?v=bad"), "");
     assert.equal(getYouTubeEmbedUrl(""), "");
+  });
+});
+
+describe("getDirectVideoUrl", () => {
+  it("allows https Cloudinary video and direct MP4 URLs", () => {
+    assert.equal(
+      getDirectVideoUrl(
+        "https://res.cloudinary.com/demo/video/upload/v1/sample.mp4",
+      ),
+      "https://res.cloudinary.com/demo/video/upload/v1/sample.mp4",
+    );
+    assert.equal(
+      getDirectVideoUrl("https://cdn.example.org/wushu/bout.webm"),
+      "https://cdn.example.org/wushu/bout.webm",
+    );
+  });
+
+  it("blocks plain http and non-video URLs", () => {
+    assert.equal(
+      getDirectVideoUrl("http://res.cloudinary.com/demo/video/upload/v1/a.mp4"),
+      "",
+    );
+    assert.equal(getDirectVideoUrl("https://example.com/page.html"), "");
+  });
+});
+
+describe("getImageUrl", () => {
+  it("allows /assets paths and https links while blocking // and /\\ bypasses", () => {
+    assert.equal(
+      getImageUrl("/assets/hero-wushu.webp"),
+      "/assets/hero-wushu.webp",
+    );
+    assert.equal(
+      getImageUrl("https://res.cloudinary.com/demo/image/upload/v1/a.png"),
+      "https://res.cloudinary.com/demo/image/upload/v1/a.png",
+    );
+    assert.equal(
+      getImageUrl("//other-site/x.png", "/assets/fallback.webp"),
+      "/assets/fallback.webp",
+    );
+    assert.equal(
+      getImageUrl("/\\other-site/x.png", "/assets/fallback.webp"),
+      "/assets/fallback.webp",
+    );
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Icon from "../common/Icon";
 
 export default function PreviewDock({
   partnerPos,
@@ -69,7 +70,7 @@ export default function PreviewDock({
         className="btn btn--sm btn--outline demo-dock__toggle"
         onClick={() => setOpen((prev) => !prev)}
       >
-        ⚙ Preview Settings
+        <Icon name="settings" size={14} /> Preview Settings
       </button>
     </div>
   );

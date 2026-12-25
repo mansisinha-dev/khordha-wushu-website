@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EventCardsGrid from "../common/EventCardsGrid";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 import SectionHead from "../common/SectionHead";
@@ -58,7 +59,8 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
                 className="btn btn--outline btn--sm"
                 onClick={() => onOpenCircular(ev.id)}
               >
-                📄 {ev.sample ? "View Sample Circular" : "View Circular"}
+                <Icon name="fileText" size={14} />{" "}
+                {ev.sample ? "View Sample Circular" : "View Circular"}
               </button>
             </div>
 
@@ -104,6 +106,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-events-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -111,7 +114,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-events-list" bgImage={sections.list?.bgImage}>
         <div className="toolbar">
           {STATUS_TABS.map((st) => (
             <button
@@ -149,7 +152,7 @@ export default function EventsPage({ subEventId, onOpenCircular, onNavigate }) {
               onOpenCircular={onOpenCircular}
             />
 
-            <div className="mt-xl">
+            <div id="sec-events-calendar" className="mt-xl">
               <EventsCalendar
                 events={events}
                 eyebrow={sections.calendar?.eyebrow}

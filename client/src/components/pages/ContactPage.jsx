@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { getSiteSettings } from "../../services/siteService";
-import { PREVIEW_NOTICE, submitEnquiry } from "../../services/enquiryService";
+import {
+  PREVIEW_NOTICE,
+  PRIVACY_RETENTION_NOTE,
+  submitEnquiry,
+} from "../../services/enquiryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SectionBackground from "../common/SectionBackground";
 
@@ -22,9 +27,11 @@ export default function ContactPage({ onNavigate }) {
   const [selectedTopic, setSelectedTopic] = useState("");
   const topic = selectedTopic || topics[0];
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
+  const [statusError, setStatusError] = useState(false);
 
   const opts = settings?.contactOptions || {};
   const info = settings?.contactInfo || {};
@@ -32,19 +39,29 @@ export default function ContactPage({ onNavigate }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || !message.trim()) return;
+    if (!name.trim() || !email.trim() || !phone.trim() || !message.trim())
+      return;
     const result = await submitEnquiry({
       topic,
       name: name.trim(),
+      email: email.trim(),
       phone: phone.trim(),
       message: message.trim(),
     });
     setStatusMsg(result.message);
+    setStatusError(Boolean(result.error));
+    if (result.delivered) {
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+    }
   };
 
   return (
     <>
       <PageHero
+        id="sec-contact-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -54,7 +71,7 @@ export default function ContactPage({ onNavigate }) {
 
       <SectionBackground bgImage={sections.main?.bgImage}>
         <div className="contact-grid">
-          <div className="panel">
+          <div id="sec-contact-form" className="panel">
             {sections.form?.eyebrow && (
               <span className="eyebrow">{sections.form.eyebrow}</span>
             )}
@@ -86,7 +103,7 @@ export default function ContactPage({ onNavigate }) {
 
               <div>
                 <label htmlFor="contactName" className="form-label">
-                  Full Name
+                  Full Name <span className="req-star">*</span>
                 </label>
                 <input
                   id="contactName"
@@ -101,24 +118,49 @@ export default function ContactPage({ onNavigate }) {
               </div>
 
               <div>
+                <label htmlFor="contactEmail" className="form-label">
+                  Email Address <span className="req-star">*</span>
+                </label>
+                <input
+                  id="contactEmail"
+                  type="email"
+                  className="input"
+                  required
+                  maxLength={120}
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+
+              <div>
                 <label htmlFor="contactPhone" className="form-label">
-                  Phone / WhatsApp Number
+                  Phone / WhatsApp Number <span className="req-star">*</span>
                 </label>
                 <input
                   id="contactPhone"
                   type="tel"
                   className="input"
                   required
-                  maxLength={20}
-                  placeholder="Phone / WhatsApp Number"
+                  minLength={10}
+                  maxLength={phone.trim().startsWith("+") ? 14 : 10}
+                  pattern="^(\+[1-9][0-9]{0,2}[\s-]?)?[0-9]{10}$"
+                  title="Enter exact 10 digits, or +country code (e.g. +91) followed by 10 digits"
+                  placeholder="10 digits or +91 10 digits"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    const cleaned = e.target.value.replace(/[^\d+\s-]/g, "");
+                    const digits = cleaned.replace(/\D/g, "");
+                    if (!cleaned.startsWith("+") && digits.length > 10) return;
+                    if (cleaned.startsWith("+") && digits.length > 13) return;
+                    setPhone(cleaned);
+                  }}
                 />
               </div>
 
               <div>
                 <label htmlFor="contactMessage" className="form-label">
-                  Message
+                  Message <span className="req-star">*</span>
                 </label>
                 <textarea
                   id="contactMessage"
@@ -132,13 +174,21 @@ export default function ContactPage({ onNavigate }) {
               </div>
 
               <button type="submit" className="btn btn--primary">
-                Send Inquiry (Preview)
+                Send Inquiry
               </button>
-              {statusMsg && <p className="form-status-note">{statusMsg}</p>}
+              <p className="text-xs text-muted">{PRIVACY_RETENTION_NOTE}</p>
+              {statusMsg && (
+                <p
+                  className={statusError ? "admin-alert" : "form-status-note"}
+                  role={statusError ? "alert" : "status"}
+                >
+                  {statusMsg}
+                </p>
+              )}
             </form>
           </div>
 
-          <div className="panel">
+          <div id="sec-contact-info" className="panel">
             {sections.info?.eyebrow && (
               <span className="eyebrow">{sections.info.eyebrow}</span>
             )}
@@ -154,28 +204,65 @@ export default function ContactPage({ onNavigate }) {
                     <>
                       <div>
                         <strong>
-                          📍 WAO State Training Centre (per wushuodisha.com):
+                          <Icon name="mapPin" size={14} /> WAO State Training
+                          Centre (per wushuodisha.com):
                         </strong>{" "}
                         {info.stateTrainingHq}
                       </div>
                       <div>
-                        <strong>🏛️ WAO State Office:</strong> {info.stateOffice}
+                        <strong>
+                          <Icon name="building" size={14} /> WAO State Office:
+                        </strong>{" "}
+                        {info.stateOffice}
                       </div>
                       <div>
-                        <strong>📮 Correspondence Office:</strong>{" "}
+                        <strong>
+                          <Icon name="mail" size={14} /> Correspondence Office:
+                        </strong>{" "}
                         {info.correspondence}
                       </div>
                     </>
                   )}
                   {opts.phone && info.statePhones?.length > 0 && (
                     <div>
-                      <strong>📞 WAO State Phone:</strong>{" "}
+                      <strong>
+                        <Icon name="phone" size={14} /> WAO State Phone:
+                      </strong>{" "}
                       {info.statePhones.join(", ")}
                     </div>
                   )}
-                  {opts.email && info.email && (
+                  {info.districtPhone && (
                     <div>
-                      <strong>✉️ WAO Email:</strong> {info.email}
+                      <strong>
+                        <Icon name="phone" size={14} /> Khurda District Phone:
+                      </strong>{" "}
+                      <a
+                        href={safeUrl(`tel:${info.districtPhone}`)}
+                        className="news-link"
+                      >
+                        {info.districtPhone}
+                      </a>
+                    </div>
+                  )}
+                  {opts.email && info.email && (
+                    <div className="flex-between">
+                      <div>
+                        <strong>
+                          <Icon name="mail" size={14} /> WAO Email:
+                        </strong>{" "}
+                        <a
+                          href={safeUrl(`mailto:${info.email}`)}
+                          className="news-link"
+                        >
+                          {info.email}
+                        </a>
+                      </div>
+                      <a
+                        href={safeUrl(`mailto:${info.email}`)}
+                        className="btn btn--sm btn--outline"
+                      >
+                        Email WAO ↗
+                      </a>
                     </div>
                   )}
                   {sections.info?.pendingNote && (

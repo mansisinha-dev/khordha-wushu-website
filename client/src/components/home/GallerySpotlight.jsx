@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Icon from "../common/Icon";
 import SiteImage from "../common/SiteImage";
 
 function prefersReducedMotion() {
@@ -11,8 +12,7 @@ function prefersReducedMotion() {
 export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const [idx, setIdx] = useState(0);
   const [visitorPaused, setVisitorPaused] = useState(prefersReducedMotion);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const paused = visitorPaused || hoverPaused;
+  const paused = visitorPaused;
 
   const photos = albums.flatMap((album) =>
     album.photos.map((photo, photoIdx) => ({
@@ -54,11 +54,7 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
   const progressPct = Math.round(((activeIdx + 1) / photos.length) * 100);
 
   return (
-    <div
-      className="gallery-spotlight"
-      onMouseEnter={() => setHoverPaused(true)}
-      onMouseLeave={() => setHoverPaused(false)}
-    >
+    <div className="gallery-spotlight">
       {photos.map((photo, i) => (
         <button
           key={photo.id}
@@ -90,7 +86,15 @@ export default function GallerySpotlight({ albums = [], onOpenPhoto }) {
             setVisitorPaused((prev) => !prev);
           }}
         >
-          {visitorPaused ? "▶ Resume" : "⏸ Pause"}
+          {visitorPaused ? (
+            <>
+              <Icon name="play" size={13} /> Resume
+            </>
+          ) : (
+            <>
+              <Icon name="pause" size={13} /> Pause
+            </>
+          )}
         </button>
         <button
           type="button"

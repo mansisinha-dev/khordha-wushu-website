@@ -3,6 +3,7 @@ import {
   LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
+  PAGE_SECTIONS,
   PARTNERS,
   SITE_SETTINGS,
   STATS,
@@ -14,30 +15,84 @@ import {
   VISION_MISSION,
 } from "../data/aboutGovernance.js";
 import { PAGE_CONTENT } from "../data/pageContent.js";
+import { loadPublicCmsData } from "./publicCmsCache.js";
 import { cachedService, cloneValue, prepareList } from "./serviceUtils.js";
 
 export async function getSiteSettings() {
-  return cachedService("siteSettings", () => cloneValue(SITE_SETTINGS));
+  return cachedService("siteSettings", async () => {
+    const base = cloneValue(SITE_SETTINGS);
+    const cms = await loadPublicCmsData();
+    if (!cms) return base;
+    if (cms.hero) {
+      Object.assign(base, {
+        hqBadge: cms.hero.hqBadge ?? base.hqBadge,
+        tagline: cms.hero.tagline ?? base.tagline,
+        heroSummary: cms.hero.heroSummary ?? base.heroSummary,
+        heroImage: cms.hero.heroImage ?? base.heroImage,
+      });
+    }
+    if (cms.contact) {
+      base.contactInfo = { ...base.contactInfo, ...cms.contact };
+      if (Array.isArray(cms.contact.contactTopics)) {
+        base.contactTopics = cms.contact.contactTopics;
+      }
+    }
+    const appearance = cms.appearance || (!cms.appearance && cms.look);
+    if (appearance) {
+      if (appearance.districtName) base.districtName = appearance.districtName;
+      if (appearance.shortName) base.shortName = appearance.shortName;
+      if (appearance.logo) base.logo = appearance.logo;
+      if (appearance.partnerStripPosition) {
+        base.partnerStripPosition = appearance.partnerStripPosition;
+      }
+      if (appearance.newsLimit !== undefined && appearance.newsLimit !== "") {
+        base.newsLimit = appearance.newsLimit;
+      }
+      if (appearance.footerSummary !== undefined) {
+        base.footer = { ...base.footer, summary: appearance.footerSummary };
+      }
+    }
+    if (cms.look) {
+      if (cms.look.hideInternational !== undefined) {
+        base.hideInternational = cms.look.hideInternational;
+      }
+      if (cms.look.rightNote !== undefined) {
+        base.footer = { ...base.footer, rightNote: cms.look.rightNote };
+      }
+    }
+    return base;
+  });
 }
 
 export async function getNavigation() {
-  return cachedService("navigation", () => ({
-    settings: cloneValue(SITE_SETTINGS),
+  const settings = await getSiteSettings();
+  return {
+    settings,
     primary: prepareList(NAV_PRIMARY),
     more: prepareList(NAV_MORE),
-  }));
+  };
 }
 
 export async function getPartners() {
-  return cachedService("partners", () => prepareList(PARTNERS));
+  return cachedService("partners", async () => {
+    const cms = await loadPublicCmsData();
+    return prepareList(Array.isArray(cms?.partners) ? cms.partners : PARTNERS);
+  });
 }
 
 export async function getStats() {
-  return cachedService("stats", () => prepareList(STATS));
+  return cachedService("stats", async () => {
+    const cms = await loadPublicCmsData();
+    return prepareList(Array.isArray(cms?.stats) ? cms.stats : STATS);
+  });
 }
 
 export async function getLandingSections() {
   return cachedService("landingSections", () => prepareList(LANDING_SECTIONS));
+}
+
+export async function getPageSectionsMap() {
+  return cachedService("pageSectionsMap", () => cloneValue(PAGE_SECTIONS));
 }
 
 export async function getGovernanceCards() {
@@ -45,13 +100,35 @@ export async function getGovernanceCards() {
 }
 
 export async function getAboutContent() {
-  return cachedService("aboutContent", () => ({
-    story: cloneValue(ABOUT_STORY),
-    stats: prepareList(STATS),
-    visionMission: cloneValue(VISION_MISSION),
-    coreValues: prepareList(CORE_VALUES),
-    testimonials: prepareList(TESTIMONIALS),
-  }));
+  return cachedService("aboutContent", async () => {
+    const cms = await loadPublicCmsData();
+    const story = cloneValue(ABOUT_STORY);
+    const visionMission = cloneValue(VISION_MISSION);
+    if (cms?.about) {
+      story.heading = cms.about.heading ?? story.heading;
+      story.image = cms.about.image ?? story.image;
+      story.imageAlt = cms.about.imageAlt ?? story.imageAlt;
+      story.paragraphs = [
+        { id: "story-1", text: cms.about.paragraph1 || "" },
+        ...(cms.about.paragraph2
+          ? [{ id: "story-2", text: cms.about.paragraph2 }]
+          : []),
+      ];
+      visionMission.vision = cms.about.vision ?? visionMission.vision;
+      visionMission.mission = cms.about.mission ?? visionMission.mission;
+    }
+    return {
+      story,
+      stats: prepareList(Array.isArray(cms?.stats) ? cms.stats : STATS),
+      visionMission,
+      coreValues: prepareList(
+        Array.isArray(cms?.values) ? cms.values : CORE_VALUES,
+      ),
+      testimonials: prepareList(
+        Array.isArray(cms?.testimonials) ? cms.testimonials : TESTIMONIALS,
+      ),
+    };
+  });
 }
 
 export async function getPageContent(pageKey) {

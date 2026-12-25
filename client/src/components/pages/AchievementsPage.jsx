@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -22,7 +23,11 @@ function MedalBadge({ medal }) {
   return <span className={`medal-badge medal-badge--${mod}`}>{medal}</span>;
 }
 
-export default function AchievementsPage({ hideIntl, onNavigate }) {
+export default function AchievementsPage({
+  hideIntl,
+  onOpenAchievement,
+  onNavigate,
+}) {
   const {
     data: achievements,
     loading,
@@ -84,6 +89,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-achievements-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -91,7 +97,10 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground
+        id="sec-achievements-filters"
+        bgImage={listSection?.bgImage}
+      >
         <div className="panel mb-lg">
           <div className="filter-eyebrow">{listSection?.eyebrow || ""}</div>
           <div className="flex-col">
@@ -219,7 +228,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
             )}
 
             {rows.length ? (
-              <div className="medal-table-wrap">
+              <div id="sec-achievements-table" className="medal-table-wrap">
                 <table className="medal-table">
                   <thead>
                     <tr>
@@ -229,6 +238,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                       <th>Event / Weight Class</th>
                       <th>Discipline</th>
                       <th>Result</th>
+                      <th>Details</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -253,6 +263,15 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
                         <td>
                           <MedalBadge medal={a.medal} />
                         </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--outline"
+                            onClick={() => onOpenAchievement?.(a.id)}
+                          >
+                            View →
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -260,7 +279,7 @@ export default function AchievementsPage({ hideIntl, onNavigate }) {
               </div>
             ) : (
               <EmptyState
-                icon="🏅"
+                icon={<Icon name="award" size={28} />}
                 title="No Achievements Found"
                 message="No records match this level, age group, discipline, or search filter."
               />

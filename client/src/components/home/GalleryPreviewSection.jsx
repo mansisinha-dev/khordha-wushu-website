@@ -2,6 +2,7 @@ import { getGalleryData } from "../../services/galleryService";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { usePageContent } from "../../hooks/usePageContent";
 import AsyncState from "../common/AsyncState";
+import Icon from "../common/Icon";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
 import SectionHead from "../common/SectionHead";
@@ -31,12 +32,7 @@ export default function GalleryPreviewSection({
 
           <div className="grid grid--3">
             {albums.map((album) => (
-              <button
-                key={album.id}
-                type="button"
-                className="card card--clickable card--gallery"
-                onClick={() => onOpenPhoto(album.id, 0)}
-              >
+              <article key={album.id} className="card card--gallery">
                 <div className="card__media">
                   <span className="pill pill--gold card__badge-tl">
                     {album.count} Photos
@@ -48,31 +44,27 @@ export default function GalleryPreviewSection({
                   <h3>{album.title}</h3>
                   <p className="card__desc">{album.subtitle}</p>
                   <div className="card__foot">
-                    <span className="btn btn--sm btn--outline">
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      onClick={() => onOpenPhoto(album.id, 0)}
+                    >
                       Open Sub Gallery →
-                    </span>
+                    </button>
                   </div>
                 </div>
-              </button>
+              </article>
             ))}
 
             {featuredVideo && (
-              <button
-                type="button"
-                className="card card--clickable card--gallery"
-                onClick={() => onOpenVideo(featuredVideo.id)}
-              >
+              <article className="card card--gallery">
                 <div className="card__media">
                   <span className="pill pill--crimson card__badge-tl">
+                    <Icon name="video" size={12} />{" "}
                     {featuredVideo.videoUrl
-                      ? `▶ Video · ${featuredVideo.duration}`
+                      ? `Video · ${featuredVideo.duration}`
                       : "Video coming soon"}
                   </span>
-                  {featuredVideo.videoUrl && (
-                    <div className="gallery-play-center">
-                      <span>▶</span>
-                    </div>
-                  )}
                   <SiteImage
                     src={featuredVideo.thumb}
                     alt={featuredVideo.title}
@@ -84,15 +76,19 @@ export default function GalleryPreviewSection({
                   <p className="card__desc">{featuredVideo.description}</p>
                   <div className="card__foot">
                     {featuredVideo.videoUrl ? (
-                      <span className="btn btn--sm btn--primary">
-                        Watch Highlight ▶
-                      </span>
+                      <button
+                        type="button"
+                        className="btn btn--sm btn--primary"
+                        onClick={() => onOpenVideo(featuredVideo.id)}
+                      >
+                        <Icon name="play" size={13} /> Watch Highlight
+                      </button>
                     ) : (
                       <span className="pill">Video coming soon</span>
                     )}
                   </div>
                 </div>
-              </button>
+              </article>
             )}
           </div>
         </>

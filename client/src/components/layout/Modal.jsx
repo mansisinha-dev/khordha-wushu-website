@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import Icon from "../common/Icon";
 
 export default function Modal({ isOpen, eyebrow, title, onClose, children }) {
   const dialogRef = useRef(null);
@@ -66,7 +67,7 @@ export default function Modal({ isOpen, eyebrow, title, onClose, children }) {
             aria-label="Close Popup"
             onClick={onClose}
           >
-            ✕
+            <Icon name="close" size={16} />
           </button>
         </div>
         <div>{children}</div>

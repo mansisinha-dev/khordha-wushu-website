@@ -2,7 +2,7 @@ export const SITE_SETTINGS = {
   districtName: "Khurda District Wushu Association",
   shortName: "KHURDA DISTRICT WUSHU",
   hqBadge: "Affiliated to WAO & WAI",
-  tagline: "Disciplined Training in Taolu & Sanda",
+  tagline: "Forging Odisha's Champions in Taolu & Sanda",
   heroSummary:
     "Public information portal for Khurda District Wushu Association, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).",
   logo: "/assets/khurda-logo.webp",
@@ -24,6 +24,7 @@ export const SITE_SETTINGS = {
       "/recognitions": "Affiliations & Recognitions",
       "/faqs": "FAQs",
       "/contact": "Contact Us",
+      "/admin": "Admin Portal",
     },
   },
   partnerStripPosition: "top",
@@ -167,6 +168,26 @@ export const PARTNERS = [
     visible: true,
     displayOrder: 2,
   },
+  {
+    id: "sponsor-championship",
+    sample: true,
+    code: "SPONSOR",
+    name: "District Championship Sponsor (Sample)",
+    role: "Event Sponsor · Sample Slot",
+    logo: "/assets/khurda-logo.webp",
+    visible: true,
+    displayOrder: 3,
+  },
+  {
+    id: "sponsor-kit",
+    sample: true,
+    code: "KIT PARTNER",
+    name: "Training Kit & Gear Partner (Sample)",
+    role: "Gear Sponsor · Sample Slot",
+    logo: "/assets/khurda-logo.webp",
+    visible: true,
+    displayOrder: 4,
+  },
 ];
 
 export const STATS = [
@@ -257,3 +278,55 @@ export const LANDING_SECTIONS = [
   { id: "sec-dojos", label: "Dojos", visible: true, displayOrder: 7 },
   { id: "sec-governance", label: "Governance", visible: true, displayOrder: 8 },
 ];
+
+export const PAGE_SECTIONS = {
+  "/": LANDING_SECTIONS,
+  "/about": [
+    { id: "sec-about-top", label: "About Us" },
+    { id: "sec-about-story", label: "Our Story" },
+    { id: "sec-about-vision", label: "Vision & Mission" },
+    { id: "sec-about-values", label: "Core Values" },
+    { id: "sec-about-testimonials", label: "Testimonials" },
+  ],
+  "/news": [
+    { id: "sec-news-top", label: "News & Notices" },
+    { id: "sec-news-announcements", label: "Announcements" },
+    { id: "sec-news-list", label: "District News" },
+  ],
+  "/events": [
+    { id: "sec-events-top", label: "Events & Camps" },
+    { id: "sec-events-list", label: "Event Cards" },
+    { id: "sec-events-calendar", label: "Calendar" },
+  ],
+  "/gallery": [
+    { id: "sec-gallery-top", label: "Gallery" },
+    { id: "sec-gallery-list", label: "Albums & Videos" },
+  ],
+  "/achievements": [
+    { id: "sec-achievements-top", label: "Achievements" },
+    { id: "sec-achievements-filters", label: "Filters" },
+    { id: "sec-achievements-table", label: "Medal Archive" },
+  ],
+  "/dojos": [
+    { id: "sec-dojos-top", label: "Dojos" },
+    { id: "sec-dojos-list", label: "Centres Directory" },
+  ],
+  "/members": [
+    { id: "sec-members-top", label: "Members" },
+    { id: "sec-members-tree", label: "Hierarchy Tree" },
+  ],
+  "/recognitions": [
+    { id: "sec-recognitions-top", label: "Affiliations" },
+    { id: "sec-recognitions-list", label: "Status Cards" },
+  ],
+  "/faqs": [
+    { id: "sec-faqs-top", label: "FAQs" },
+    { id: "sec-faqs-list", label: "Questions" },
+    { id: "sec-faqs-ask", label: "Ask a Question" },
+  ],
+  "/contact": [
+    { id: "sec-contact-top", label: "Contact" },
+    { id: "sec-contact-form", label: "Inquiry Form" },
+    { id: "sec-contact-info", label: "Office & Map" },
+  ],
+};

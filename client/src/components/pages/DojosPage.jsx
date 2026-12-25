@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { safeUrl } from "../../utils/safeUrl";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
 import SectionBackground from "../common/SectionBackground";
@@ -36,6 +37,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
   return (
     <>
       <PageHero
+        id="sec-dojos-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -43,7 +45,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
         onNavigate={onNavigate}
       />
 
-      <SectionBackground bgImage={listSection?.bgImage}>
+      <SectionBackground id="sec-dojos-list" bgImage={listSection?.bgImage}>
         <div className="toolbar">
           <input
             type="search"
@@ -100,13 +102,19 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                   </div>
                   <h3>{dojo.name}</h3>
                   <div className="dojo-row__meta">
-                    <span>🥋 {dojo.coach}</span>
-                    <span>🕒 {dojo.timings}</span>
-                    <span>📍 {dojo.address}</span>
+                    <span>
+                      <Icon name="user" size={14} /> {dojo.coach}
+                    </span>
+                    <span>
+                      <Icon name="clock" size={14} /> {dojo.timings}
+                    </span>
+                    <span>
+                      <Icon name="mapPin" size={14} /> {dojo.address}
+                    </span>
                   </div>
                 </div>
                 <div className="dojo-row__actions">
-                  {dojo.mapUrl && (
+                  {dojo.mapUrl ? (
                     <a
                       href={safeUrl(dojo.mapUrl)}
                       target="_blank"
@@ -115,6 +123,15 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
                     >
                       Map
                     </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn--sm btn--outline"
+                      disabled
+                      title="Google Maps link pending association confirmation"
+                    >
+                      Map (Pending)
+                    </button>
                   )}
                   <button
                     type="button"
@@ -129,7 +146,7 @@ export default function DojosPage({ onOpenDojo, onNavigate }) {
           </div>
         ) : (
           <EmptyState
-            icon="🥋"
+            icon={<Icon name="mapPin" size={28} />}
             title="No Dojos Match That Filter"
             message='Clear your search or select "All Locations in Khurda" to see all centres.'
           />

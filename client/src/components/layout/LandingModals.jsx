@@ -1,7 +1,9 @@
 import {
+  AchievementModal,
   AnnouncementModal,
   EventCircularModal,
   NewsModal,
+  RecognitionCertificateModal,
 } from "./modals/InfoModals";
 import { PhotoModal, VideoModal } from "./modals/MediaModals";
 import { DojoModal, MemberModal, ShareModal } from "./modals/DirectoryModals";
@@ -41,6 +43,20 @@ export default function LandingModals({ modal, setModal, onNavigate }) {
   }
   if (modal.type === "member") {
     return <MemberModal id={modal.id} onClose={close} />;
+  }
+  if (modal.type === "recognition") {
+    return (
+      <RecognitionCertificateModal
+        id={modal.id}
+        onClose={close}
+        onNavigate={onNavigate}
+      />
+    );
+  }
+  if (modal.type === "achievement") {
+    return (
+      <AchievementModal id={modal.id} onClose={close} onNavigate={onNavigate} />
+    );
   }
   return <ShareModal onClose={close} />;
 }

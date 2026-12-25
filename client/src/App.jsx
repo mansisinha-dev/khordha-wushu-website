@@ -1,5 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { getLandingSections } from "./services/siteService";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { Toaster } from "react-hot-toast";
+import { getPageSectionsMap } from "./services/siteService";
+import { clearServiceCache } from "./services/serviceUtils";
 import { useAsyncData } from "./hooks/useAsyncData";
 import { useDemoSettings } from "./hooks/useDemoSettings";
 import { useDocumentTitle } from "./hooks/useDocumentTitle";
@@ -28,6 +37,7 @@ const RecognitionsPage = lazy(
 );
 const FaqsPage = lazy(() => import("./components/pages/FaqsPage"));
 const ContactPage = lazy(() => import("./components/pages/ContactPage"));
+const AdminWorkspace = lazy(() => import("./components/admin/AdminWorkspace"));
 
 function readHashRoute() {
   const raw = (window.location.hash || "#/").replace(/^#/, "");
@@ -50,7 +60,8 @@ function getInitialTheme() {
 export default function App() {
   const [route, setRoute] = useState(readHashRoute);
   const [theme, setTheme] = useState(getInitialTheme);
-  const { data: sections } = useAsyncData(getLandingSections, []);
+  const { data: sectionMap } = useAsyncData(getPageSectionsMap, {});
+  const sections = route.param ? [] : sectionMap[route.path] || [];
   const {
     partnerPos,
     setPartnerPos,
@@ -62,7 +73,14 @@ export default function App() {
   } = useDemoSettings();
   const [modal, setModal] = useState(null);
 
+  const isAdminRoute = route.path === "/admin";
+
   useDocumentTitle(route.path);
+
+  useEffect(() => {
+    document.body.classList.toggle("is-admin-route", isAdminRoute);
+    return () => document.body.classList.remove("is-admin-route");
+  }, [isAdminRoute]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -81,13 +99,27 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  const navigate = useCallback((nextPath) => {
-    const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
-    window.location.hash = `#${target}`;
-    const parts = target.split("/").filter(Boolean);
-    setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
-    window.scrollTo(0, 0);
-  }, []);
+  const navigate = useCallback(
+    (nextPath) => {
+      const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
+      if (route.path === "/admin" && !target.startsWith("/admin")) {
+        clearServiceCache();
+      }
+      window.location.hash = `#${target}`;
+      const parts = target.split("/").filter(Boolean);
+      setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
+      window.scrollTo(0, 0);
+    },
+    [route.path],
+  );
+
+  const prevRouteRef = useRef(route.path);
+  useEffect(() => {
+    if (prevRouteRef.current === "/admin" && route.path !== "/admin") {
+      clearServiceCache();
+    }
+    prevRouteRef.current = route.path;
+  }, [route.path]);
 
   const renderPage = () => {
     switch (route.path) {
@@ -131,7 +163,13 @@ export default function App() {
           />
         );
       case "/achievements":
-        return <AchievementsPage hideIntl={hideIntl} onNavigate={navigate} />;
+        return (
+          <AchievementsPage
+            hideIntl={hideIntl}
+            onOpenAchievement={(id) => setModal({ type: "achievement", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/dojos":
         return (
           <DojosPage
@@ -147,21 +185,55 @@ export default function App() {
           />
         );
       case "/recognitions":
-        return <RecognitionsPage onNavigate={navigate} />;
+        return (
+          <RecognitionsPage
+            onOpenCertificate={(id) => setModal({ type: "recognition", id })}
+            onNavigate={navigate}
+          />
+        );
       case "/faqs":
         return <FaqsPage onNavigate={navigate} />;
       case "/contact":
         return <ContactPage onNavigate={navigate} />;
+      case "/admin":
+        return (
+          <AdminWorkspace
+            subRoute={route.param}
+            theme={theme}
+            onToggleTheme={() =>
+              setTheme((t) => (t === "dark" ? "light" : "dark"))
+            }
+            onNavigate={navigate}
+          />
+        );
       default:
         return <NotFoundPage onNavigate={navigate} />;
     }
   };
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <Toaster position="top-right" />
+        <Suspense
+          fallback={
+            <div className="admin-shell admin-login-wrap">
+              <AsyncState loading loadingText="Loading admin workspace..." />
+            </div>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+      </>
+    );
+  }
 
   const isHome = route.path === "/";
   const partnerStrip = <PartnerStrip isHome={isHome} />;
 
   return (
     <>
+      <Toaster position="top-right" />
       <a href="#main" className="skip-link">
         Skip to content
       </a>

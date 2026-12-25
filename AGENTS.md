@@ -27,6 +27,12 @@ Canonical instructions for every AI agent and contributor working on `khordha-wu
 
 ## 4. Security, Accessibility & Media Hygiene
 - **Zero Client Secrets:** Never store `MONGODB_URI`, credentials, tokens, or secrets in `client/`. Only `server/.env` holds secrets and stays gitignored.
+- **CMS RBAC & Admin Safety Rules:**
+  - **Permissions Never Role Names:** Always authorize every action by exact `page.section.action` permission code on the server and UI; never check role names (such as `"Association Admin"`) in code.
+  - **Nobody Grants What They Lack:** Never allow creating, editing, or assigning a role containing permissions the acting user does not hold (`global.look.*` stays Platform Admin only).
+  - **Nobody Manages a Stronger Account or Role:** A user may only view/edit/toggle/delete accounts when `canManage(actor, target)` passes (Platform Admin, or actor holds every permission assigned to target), and may only modify non-system roles whose existing permissions they hold (`isSystem` roles remain Platform Admin only).
+  - **Last Admin Cannot Be Locked Out:** Refuse any user or role change that would leave zero active non-Platform-Admin accounts holding both `admin.users.edit` and `admin.roles.edit`.
+  - **Session, Temp Password & Media Hardening:** Bump `sessionVersion` on sign-out, password change/reset, email verification, deactivation, and admin edits; enforce `mustChangePassword` server-side in `requireAuth`; require section create/edit permissions on `/api/media/signature` (signed formats/preset) and validate Cloudinary cloud paths; never enumerate accounts or expose `.env` details in OTP responses; set `trust proxy` only when `TRUST_PROXY=1`.
 - **No Raw HTML Execution:** Never use `dangerouslySetInnerHTML`, `innerHTML`, or `eval()`. Rely on React JSX escaping.
 - **Safe External & Media URLs:** Pass external URLs (`mapEmbedUrl`, `mapQueryUrl`, external anchors) through `safeUrl()` (`https:`, `mailto:`, `tel:`, and relative `/` or `#` only) and images through `getImageUrl()` / `<SiteImage>`. Validate YouTube video embeds strictly against `youtube.com`/`youtu.be` via `getYouTubeEmbedUrl()` (`youtube-nocookie.com`). Keep `rel="noopener noreferrer"` on `target="_blank"` anchors.
 - **Resilient Storage & Accessibility:** Wrap `localStorage` access in `utils/storage.js` (`try/catch`), respect `prefers-color-scheme` and `prefers-reduced-motion`, provide `"Skip to content"` navigation, keyboard `Escape` handling, focus management, and `loading="lazy"` on below-the-fold images.

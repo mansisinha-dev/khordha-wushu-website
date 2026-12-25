@@ -1,4 +1,5 @@
 import EmptyState from "./EmptyState";
+import Icon from "./Icon";
 import SampleBadge from "./SampleBadge";
 import SiteImage from "./SiteImage";
 import { getGridClass } from "../../utils/gridClass";
@@ -19,7 +20,7 @@ export default function EventCardsGrid({
   if (!items.length) {
     return (
       <EmptyState
-        icon="📅"
+        icon={<Icon name="calendar" size={28} />}
         title="No Matching Events or Camps"
         message="No events found under this status or activity filter. Try switching to All Statuses."
       />
@@ -29,7 +30,7 @@ export default function EventCardsGrid({
   return (
     <div className={getGridClass(items.length)}>
       {items.map((ev) => (
-        <article key={ev.id} className="card card--clickable card--event">
+        <article key={ev.id} className="card card--event">
           <div className="card__media">
             <span className="card__badge-tl">
               <EventStatusPill status={ev.status} />
@@ -40,17 +41,21 @@ export default function EventCardsGrid({
             <div className="card__meta">
               <span className="pill pill--crimson">{ev.type}</span>
               <SampleBadge show={ev.sample} />
-              <span className="fw-bold">📅 {ev.displayDate}</span>
+              <span className="fw-bold">
+                <Icon name="calendar" size={14} /> {ev.displayDate}
+              </span>
             </div>
             <h3>{ev.title}</h3>
             <p className="card__desc">{ev.summary}</p>
             <div className="event-info-strip">
-              <span>📍 {ev.venue}</span>
+              <span>
+                <Icon name="mapPin" size={14} /> {ev.venue}
+              </span>
             </div>
             <div className="card__foot">
               <a
                 href={`#/events/${ev.id}`}
-                className="btn btn--sm btn--primary card__stretched-link"
+                className="btn btn--sm btn--primary"
                 onClick={(e) => {
                   e.preventDefault();
                   onSelectEvent(ev.id);
@@ -60,7 +65,7 @@ export default function EventCardsGrid({
               </a>
               <button
                 type="button"
-                className="btn btn--sm btn--outline card__top-action"
+                className="btn btn--sm btn--outline"
                 onClick={() => onOpenCircular(ev.id)}
               >
                 Circular

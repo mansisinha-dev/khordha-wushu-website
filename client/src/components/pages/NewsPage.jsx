@@ -5,6 +5,7 @@ import { usePageContent } from "../../hooks/usePageContent";
 import { getGridClass } from "../../utils/gridClass";
 import AsyncState from "../common/AsyncState";
 import EmptyState from "../common/EmptyState";
+import Icon from "../common/Icon";
 import NewsCardsGrid from "../common/NewsCardsGrid";
 import PageHero from "../common/PageHero";
 import SampleBadge from "../common/SampleBadge";
@@ -23,9 +24,17 @@ export default function NewsPage({
   const { data: content } = usePageContent("news");
   const hero = content?.hero;
   const sections = content?.sections || {};
-  const announcements = feed?.announcements || [];
+  const allAnnouncements = feed?.announcements || [];
   const allNews = feed?.news || [];
   const query = search.trim().toLowerCase();
+
+  const announcements = allAnnouncements.filter(
+    (ann) =>
+      !query ||
+      `${ann.badge} ${ann.docTitle} ${ann.text} ${ann.docCode}`
+        .toLowerCase()
+        .includes(query),
+  );
 
   let items = allNews.filter(
     (n) =>
@@ -34,13 +43,17 @@ export default function NewsPage({
       n.summary.toLowerCase().includes(query),
   );
 
-  if (newsLimit === "0") items = [];
-  else if (newsLimit === "1") items = items.slice(0, 1);
-  else if (newsLimit === "2") items = items.slice(0, 2);
+  if (newsLimit && newsLimit !== "all") {
+    const parsedLimit = Number.parseInt(newsLimit, 10);
+    if (!Number.isNaN(parsedLimit) && parsedLimit >= 0) {
+      items = items.slice(0, parsedLimit);
+    }
+  }
 
   return (
     <>
       <PageHero
+        id="sec-news-top"
         crumb={hero?.crumb}
         title={hero?.title}
         subtitle={hero?.subtitle}
@@ -53,7 +66,23 @@ export default function NewsPage({
         onOpenNews={onOpenNews}
       />
 
-      <SectionBackground alt bgImage={sections.announcements?.bgImage}>
+      <SectionBackground
+        id="sec-news-announcements"
+        alt
+        bgImage={sections.announcements?.bgImage}
+      >
+        <div className="toolbar mb-lg">
+          <input
+            type="search"
+            className="input input--search-wide"
+            aria-label="Search district news and announcements"
+            placeholder="Search district news..."
+            maxLength={80}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+
         <SectionHead content={sections.announcements} />
 
         {loading || error ? (
@@ -61,12 +90,7 @@ export default function NewsPage({
         ) : announcements.length ? (
           <div className={getGridClass(Math.min(announcements.length, 2))}>
             {announcements.map((ann) => (
-              <button
-                key={ann.id}
-                type="button"
-                className="panel card--clickable"
-                onClick={() => onOpenAnnouncement(ann.id)}
-              >
+              <article key={ann.id} className="panel">
                 <div className="card__meta mb-sm">
                   <span className="pill pill--crimson">{ann.badge}</span>
                   <SampleBadge show={ann.sample} />
@@ -76,46 +100,30 @@ export default function NewsPage({
                 <p className="text-sm text-muted mb-md">{ann.text}</p>
                 <div className="card__foot">
                   <span className="text-xs text-muted">
-                    📅 {ann.displayDate}
+                    <Icon name="calendar" size={13} /> {ann.displayDate}
                   </span>
-                  <span className="btn btn--sm btn--outline">
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--outline"
+                    onClick={() => onOpenAnnouncement(ann.id)}
+                  >
                     Read Notice ↗
-                  </span>
+                  </button>
                 </div>
-              </button>
+              </article>
             ))}
           </div>
         ) : (
           <EmptyState
-            icon="📢"
+            icon={<Icon name="megaphone" size={28} />}
             title={sections.announcements?.emptyTitle || ""}
             message={sections.announcements?.emptyMessage || ""}
           />
         )}
       </SectionBackground>
 
-      <SectionBackground bgImage={sections.list?.bgImage}>
+      <SectionBackground id="sec-news-list" bgImage={sections.list?.bgImage}>
         <SectionHead content={sections.list} />
-
-        <div className="toolbar">
-          <input
-            type="search"
-            className="input input--search-wide"
-            placeholder="Search district news..."
-            maxLength={80}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {allNews[0] && (
-            <button
-              type="button"
-              className="btn btn--primary btn--sm btn--leading-icon"
-              onClick={() => onOpenNews(allNews[0].id)}
-            >
-              <span className="emoji-badge">📢</span> Latest Highlight
-            </button>
-          )}
-        </div>
 
         {loading || error ? (
           <AsyncState loading={loading} error={error} onRetry={retry} />

@@ -64,6 +64,7 @@ export default function Footer({ onNavigate }) {
               <a {...linkProps("/contact")}>
                 Contact Us &amp; Feature Your Dojo
               </a>
+              <a {...linkProps("/admin/login")}>Admin &amp; Staff Sign In</a>
             </div>
           </div>
         </div>
@@ -86,6 +87,9 @@ export default function Footer({ onNavigate }) {
             © {year} {settings?.districtName || ""}
             {settings?.contactInfo?.footerLocation
               ? ` · ${settings.contactInfo.footerLocation}`
+              : ""}
+            {settings?.contactInfo?.districtPhone
+              ? ` · Tel: ${settings.contactInfo.districtPhone}`
               : ""}
           </span>
           <span>{footer.rightNote || ""}</span>

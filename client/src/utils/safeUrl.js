@@ -53,3 +53,22 @@ export function getYouTubeEmbedUrl(url) {
     return "";
   }
 }
+
+export function getDirectVideoUrl(url) {
+  if (typeof url !== "string") return "";
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== "https:") return "";
+    const host = parsed.hostname.toLowerCase();
+    const pathname = parsed.pathname.toLowerCase();
+    if (
+      (host === "res.cloudinary.com" && pathname.includes("/video/")) ||
+      /\.(mp4|webm|mov)$/.test(pathname)
+    ) {
+      return parsed.href;
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
