@@ -2,7 +2,7 @@
 
 Public information portal for **Khurda District Wushu Association**, affiliated to the Wushu Association of Orissa (WAO) and Wushu Association of India (WAI).
 
-> **Current Milestone:** Complete Visitor-Side Portal (all 11 public pages built with modular React 19 components, async `services/`, CI checks, and hardened security/accessibility; Admin CMS & Express API endpoints follow in the next phase).
+> **Current Milestone:** Visitor Portal & Full-Stack Admin CMS (`#/admin/*` with `HttpOnly` cookie sessions, 3-part `page.section.action` RBAC, 19 MongoDB-backed CMS sections, Gmail SMTP OTP flows, Cloudinary media uploads, Visitor Inbox, and Audit Log).
 
 ---
 
@@ -71,15 +71,20 @@ khordha-wushu-website/
 │           └── pages/              # 11 lazy-loaded visitor subpages (About .. Contact)
 └── server/
     ├── .env.example                # Safe environment variable template
-    ├── package.json                # Express server scripts (`start`, `dev`, `test`)
-    ├── tests/                      # Express `node:test` suites (`health.test.js`, `security.test.js`)
+    ├── package.json                # Express server scripts (`start`, `dev`, `seed:admin`, `reset:admin`, `test`)
+    ├── tests/                      # Express `node:test` suites (`authRbac`, `cmsRoutes`, `health`, `security`)
     └── src/
-        ├── app.js                  # Express app, Helmet, CORS, rate limit & error handlers
-        ├── index.js                # Database connection & server listener startup
+        ├── app.js                  # Express app, Helmet, CORS, trust proxy guard & route mounting
+        ├── index.js                # Database connection, seeding & HTTP server startup
         ├── config/db.js            # Mongoose connection helper
-        ├── middleware/             # Centralized 404/error handlers & rate limiting
-        ├── validation/             # Zod request validation schemas (`enquirySchema.js`)
-        └── routes/health.js        # GET /api/health database connectivity check
+        ├── constants/              # Canonical 3-part `page.section.action` permission catalog
+        ├── middleware/             # `requireAuth` (sessionVersion + temp password), RBAC, rate limits & error handlers
+        ├── models/                 # Mongoose schemas (`User`, `Role`, `CmsRecord`, `VisitorMessage`, `AuditLog`)
+        ├── routes/                 # `/api/health`, `/api/auth`, `/api/users`, `/api/roles`, `/api/cms`, `/api/messages`, `/api/audit`, `/api/media`
+        ├── seed/                   # First Platform Admin & default roles/content seeders
+        ├── services/               # Mongoose & audit store adapters
+        ├── utils/                  # Password scrypt, HMAC tokens, OTP helpers, mailer & admin safety guards
+        └── validation/             # Zod schemas (`authSchemas`, `cmsSchemas`, `enquirySchema`)
 ```
 
 ---
@@ -114,15 +119,27 @@ khordha-wushu-website/
 
 ---
 
-## 5. Local Development Setup
+## 5. Local Development Setup, `.env` & First Platform Admin
 
-Open **two terminals** from the repository root:
+1. **Configure `server/.env`:** Copy `server/.env.example` to `server/.env` (never commit `.env`) and fill in:
+   - **Core:** `PORT=4000`, `MONGODB_URI` (local or Atlas URI), `CLIENT_URL=http://localhost:5173`, `AUTH_SECRET` (random 32+ character secret), and `TRUST_PROXY=0` locally (`1` only behind Render/Nginx).
+   - **First Platform Admin:** Set `PLATFORM_ADMIN_NAME`, `PLATFORM_ADMIN_EMAIL`, and `PLATFORM_ADMIN_PASSWORD`.
+   - **Email OTP (optional):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` (Gmail App Password), and `SMTP_FROM` for Forgot Password & email change OTPs.
+   - **Cloudinary Uploads (optional):** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_UPLOAD_PRESET` (signed preset with size limit), and `CLOUDINARY_FOLDER`.
+
+2. **Seed the First Platform Admin & Starter Data:**
+   Run once (or anytime to reset Platform Admin credentials via `reset:admin`):
+   ```powershell
+   npm run seed:admin --prefix server
+   ```
+
+3. **Start Both Processes:** Open **two terminals** from the repository root:
 
 ```powershell
 # Terminal 1 — Express API Server (port 4000)
 cd server
 npm install
-npm run dev
+npm start
 ```
 
 ```powershell
@@ -131,6 +148,8 @@ cd client
 npm install
 npm run dev
 ```
+
+Visit `http://localhost:5173/#/admin/login` and sign in with your seeded `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD`.
 
 Run the full repository verification suite anytime from the root:
 
