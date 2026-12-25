@@ -1,3 +1,5 @@
+import { apiUrl } from "./apiBase.js";
+
 let cmsPromise = null;
 
 export function clearPublicCmsCache() {
@@ -10,7 +12,7 @@ export async function loadPublicCmsData() {
   }
   const isDev = Boolean(import.meta.env?.DEV);
   if (!cmsPromise) {
-    cmsPromise = fetch("/api/cms/public", { cache: "no-store" })
+    cmsPromise = fetch(apiUrl("/api/cms/public"), { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) {
           throw new Error("Unable to load website content. Please try again.");

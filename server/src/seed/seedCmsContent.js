@@ -1,20 +1,12 @@
 import { CmsRecord } from "../models/CmsRecord.js";
+import * as site from "./seedDataSite.js";
+import * as showcase from "./seedDataShowcase.js";
 
-async function loadClientInitialData() {
-  const [site, gov, newsEvents, showcase] = await Promise.all([
-    import("../../../client/src/data/siteConfig.js"),
-    import("../../../client/src/data/aboutGovernance.js"),
-    import("../../../client/src/data/landingNewsEvents.js"),
-    import("../../../client/src/data/landingShowcase.js"),
-  ]);
-  return { site, gov, newsEvents, showcase };
-}
-
-function buildSeedRecords({ site, gov, newsEvents, showcase }) {
+function buildSeedRecords() {
   const docs = [];
   const pushMany = (moduleKey, items, mapFn = (x) => x) => {
     (items || []).forEach((item, idx) => {
-      const { id: _id, visible, displayOrder, ...rest } = mapFn(item);
+      const { visible, displayOrder, ...rest } = mapFn(item);
       docs.push({
         moduleKey,
         visible: visible !== false,
@@ -35,13 +27,13 @@ function buildSeedRecords({ site, gov, newsEvents, showcase }) {
     heroImage: s.heroImage,
   });
   pushOne("about", {
-    heading: gov.ABOUT_STORY.heading,
-    paragraph1: gov.ABOUT_STORY.paragraphs?.[0]?.text || "",
-    paragraph2: gov.ABOUT_STORY.paragraphs?.[1]?.text || "",
-    image: gov.ABOUT_STORY.image,
-    imageAlt: gov.ABOUT_STORY.imageAlt,
-    vision: gov.VISION_MISSION.vision,
-    mission: gov.VISION_MISSION.mission,
+    heading: site.ABOUT_STORY.heading,
+    paragraph1: site.ABOUT_STORY.paragraphs?.[0]?.text || "",
+    paragraph2: site.ABOUT_STORY.paragraphs?.[1]?.text || "",
+    image: site.ABOUT_STORY.image,
+    imageAlt: site.ABOUT_STORY.imageAlt,
+    vision: site.VISION_MISSION.vision,
+    mission: site.VISION_MISSION.mission,
   });
   pushOne("contact", {
     ...s.contactInfo,
@@ -60,42 +52,20 @@ function buildSeedRecords({ site, gov, newsEvents, showcase }) {
     rightNote: s.footer.rightNote,
   });
 
-  pushMany("values", gov.CORE_VALUES);
-  pushMany("testimonials", gov.TESTIMONIALS);
+  pushMany("values", site.CORE_VALUES);
+  pushMany("testimonials", site.TESTIMONIALS);
   pushMany("stats", site.STATS);
-  pushMany("announcements", newsEvents.ANNOUNCEMENTS);
-  pushMany("news", newsEvents.NEWS_ITEMS);
-  pushMany("events", newsEvents.EVENTS_LIST);
-  pushMany(
-    "videos",
-    showcase.HIGHLIGHT_VIDEOS,
-    ({ highlights: _h, ...v }) => v,
-  );
+  pushMany("recognitions", site.RECOGNITIONS);
+  pushMany("faqs", site.FAQS);
+  pushMany("partners", site.PARTNERS);
+  pushMany("announcements", showcase.ANNOUNCEMENTS);
+  pushMany("news", showcase.NEWS_ITEMS);
+  pushMany("events", showcase.EVENTS_LIST);
+  pushMany("videos", showcase.HIGHLIGHT_VIDEOS);
   pushMany("achievements", showcase.ACHIEVEMENTS);
   pushMany("dojos", showcase.DOJOS);
+  pushMany("members", showcase.MEMBERS_FLAT);
 
-  const flatMembers = [];
-  ["tier1", "tier2", "tier3"].forEach((tier) => {
-    (gov.MEMBERS_HIERARCHY[tier] || []).forEach((m) => {
-      flatMembers.push({ ...m, tier });
-    });
-  });
-  pushMany("members", flatMembers);
-
-  pushMany(
-    "recognitions",
-    gov.RECOGNITIONS,
-    ({ certificatePlaceholder, ...r }) => ({
-      ...r,
-      refLabel: certificatePlaceholder?.refLabel || "",
-      validityLabel: certificatePlaceholder?.validityLabel || "",
-      signatoryLabel: certificatePlaceholder?.signatoryLabel || "",
-      note: certificatePlaceholder?.note || "",
-    }),
-  );
-
-  pushMany("faqs", gov.FAQS);
-  pushMany("partners", site.PARTNERS);
   return { docs, albums: showcase.GALLERY_ALBUMS || [] };
 }
 
@@ -107,13 +77,7 @@ export async function ensureInitialCmsContent(RecordModel = CmsRecord) {
     return { seededCms: false, count };
   }
 
-  let sources;
-  try {
-    sources = await loadClientInitialData();
-  } catch {
-    return { seededCms: false, reason: "Static client seed not available" };
-  }
-  const { docs, albums } = buildSeedRecords(sources);
+  const { docs, albums } = buildSeedRecords();
   for (let aIdx = 0; aIdx < albums.length; aIdx++) {
     const alb = albums[aIdx];
     const createdAlbum = await RecordModel.create({

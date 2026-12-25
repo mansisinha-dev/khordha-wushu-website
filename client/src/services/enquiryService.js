@@ -1,3 +1,5 @@
+import { apiUrl } from "./apiBase.js";
+
 export const PREVIEW_NOTICE =
   "Submits your inquiry directly to the Khurda District Wushu Association desk.";
 
@@ -13,7 +15,7 @@ async function postMessage(url, body) {
     };
   }
   try {
-    const res = await fetch(url, {
+    const res = await fetch(apiUrl(url), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

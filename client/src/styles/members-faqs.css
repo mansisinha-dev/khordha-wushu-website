@@ -277,67 +277,6 @@
   flex-shrink: 0;
 }
 
-.faq-controls {
-  max-width: 820px;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.faq-controls .input {
-  width: 100%;
-}
-
-.faq-topic-pill {
-  margin-right: 0.6rem;
-}
-
-.faq-list {
-  max-width: 820px;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.faq-item {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-box);
-  overflow: hidden;
-}
-
-.faq-q {
-  width: 100%;
-  padding: 0.95rem 1.15rem;
-  background: transparent;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  text-align: left;
-  font-weight: 700;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.faq-a {
-  padding: 0 1.15rem 1rem;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-.faq-item.is-open {
-  border-color: var(--accent);
-}
-
-.panel--faq-submit {
-  max-width: 820px;
-  margin: 1.75rem auto 0;
-}
-
 @media (max-width: 980px) {
   .grid--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

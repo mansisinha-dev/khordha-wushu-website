@@ -1,5 +1,7 @@
+import { apiUrl } from "./apiBase.js";
+
 async function requestJson(url, options = {}) {
-  const res = await fetch(url, {
+  const res = await fetch(apiUrl(url), {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",

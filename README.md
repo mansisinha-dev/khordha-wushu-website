@@ -151,6 +151,10 @@ npm run dev
 
 Visit `http://localhost:5173/#/admin/login` and sign in with your seeded `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD`.
 
+4. **Production Deployment API URL:**
+   - The client calls `/api/...` by default (reverse-proxied to Express in same-origin hosting), or reads `VITE_API_BASE_URL` (see `client/.env.example`) when hosted on a separate origin from the API (`https://api.yourdomain.com`, with `CLIENT_URL` set in `server/.env` and `TRUST_PROXY=1` when behind a reverse proxy).
+   - Server seeding reads strictly from `server/src/seed/` with zero runtime dependency on `client/`.
+
 Run the full repository verification suite anytime from the root:
 
 ```powershell
