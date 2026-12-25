@@ -514,4 +514,80 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(deleteAdminRes.status, 403);
   });
+
+  it("blocks small role managers from weakening, hiding, renaming system/stronger roles or locking out last admin", async () => {
+    const roleHelper = await store.createRole({
+      name: "Role Helper",
+      permissions: [
+        "admin.roles.view",
+        "admin.roles.edit",
+        "admin.roles.hide",
+        "admin.roles.delete",
+      ],
+    });
+    await store.createUser({
+      name: "Role Clerk",
+      email: "roleclerk@example.com",
+      passwordHash: await hashPassword("RoleClerk123"),
+      roleIds: [roleHelper.id],
+    });
+    const customStrongRole = await store.createRole({
+      name: "News & User Lead",
+      permissions: ["news.articles.edit", "admin.users.view"],
+    });
+
+    const helperRes = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "roleclerk@example.com", password: "RoleClerk123" },
+    });
+    const helperCookie = helperRes.cookiePair;
+
+    const cutPerms = await jsonReq(baseUrl, `/api/roles/${adminRoleId}`, {
+      method: "PATCH",
+      cookie: helperCookie,
+      body: { permissions: ["admin.roles.view"] },
+    });
+    assert.equal(cutPerms.status, 403);
+
+    const hideSystem = await jsonReq(
+      baseUrl,
+      `/api/roles/${adminRoleId}/toggle`,
+      { method: "PATCH", cookie: helperCookie },
+    );
+    assert.equal(hideSystem.status, 403);
+
+    const renameSystem = await jsonReq(baseUrl, `/api/roles/${adminRoleId}`, {
+      method: "PATCH",
+      cookie: helperCookie,
+      body: { name: "Hijacked Role" },
+    });
+    assert.equal(renameSystem.status, 403);
+
+    const deleteCustomStrong = await jsonReq(
+      baseUrl,
+      `/api/roles/${customStrongRole.id}`,
+      { method: "DELETE", cookie: helperCookie },
+    );
+    assert.equal(deleteCustomStrong.status, 403);
+
+    const lockoutToggle = await jsonReq(
+      baseUrl,
+      `/api/roles/${adminRoleId}/toggle`,
+      { method: "PATCH", cookie: platformCookie },
+    );
+    assert.equal(lockoutToggle.status, 400);
+
+    const lockoutUserRoles = await jsonReq(baseUrl, `/api/users/${adminId}`, {
+      method: "PATCH",
+      cookie: platformCookie,
+      body: { roleIds: [mediaRoleId] },
+    });
+    assert.equal(lockoutUserRoles.status, 400);
+
+    const adminRoleAfter = await store.findRoleById(adminRoleId);
+    assert.equal(
+      adminRoleAfter.permissions.length,
+      ADMIN_DEFAULT_PERMISSIONS.length,
+    );
+  });
 });

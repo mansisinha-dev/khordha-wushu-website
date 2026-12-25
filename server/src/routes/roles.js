@@ -4,6 +4,10 @@ import {
   SCREEN_CATALOG,
 } from "../constants/permissions.js";
 import { safeRecordAudit } from "../services/auditService.js";
+import {
+  canManageRole,
+  hasRemainingDistrictAdmin,
+} from "../utils/adminSafety.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
   createRoleSchema,
@@ -78,6 +82,12 @@ export function createRolesRouter(store, middleware, auditStore) {
         if (!existing) {
           return res.status(404).json({ error: "Role not found" });
         }
+        if (!canManageRole(req.auth, existing)) {
+          return res.status(403).json({
+            error:
+              "Cannot edit a system role or a role with permissions you do not hold",
+          });
+        }
         const { name, description, permissions } = req.validatedBody;
         if (name && name !== existing.name) {
           const dup = await store.findRoleByName(name);
@@ -104,6 +114,16 @@ export function createRolesRouter(store, middleware, auditStore) {
           ) {
             return res.status(400).json({
               error: "Cannot remove admin.roles.edit from your own active role",
+            });
+          }
+          if (
+            !(await hasRemainingDistrictAdmin(store, {
+              updatedRole: { ...existing, permissions },
+            }))
+          ) {
+            return res.status(400).json({
+              error:
+                "Cannot leave zero active district administrators with user and role editing access",
             });
           }
         }
@@ -134,6 +154,12 @@ export function createRolesRouter(store, middleware, auditStore) {
         if (!existing) {
           return res.status(404).json({ error: "Role not found" });
         }
+        if (!canManageRole(req.auth, existing)) {
+          return res.status(403).json({
+            error:
+              "Cannot hide or show a system role or a role with permissions you do not hold",
+          });
+        }
         const callerHasRole = (req.auth.roles || []).some(
           (r) => r.id === existing.id,
         );
@@ -144,6 +170,17 @@ export function createRolesRouter(store, middleware, auditStore) {
         ) {
           return res.status(400).json({
             error: "Cannot turn off a role assigned to your own account",
+          });
+        }
+        if (
+          existing.isActive !== false &&
+          !(await hasRemainingDistrictAdmin(store, {
+            updatedRole: { ...existing, isActive: false },
+          }))
+        ) {
+          return res.status(400).json({
+            error:
+              "Cannot hide this role because no active district administrator would remain",
           });
         }
         const role = await store.updateRole(req.params.id, {
@@ -170,6 +207,12 @@ export function createRolesRouter(store, middleware, auditStore) {
         const existing = await store.findRoleById(req.params.id);
         if (!existing) {
           return res.status(404).json({ error: "Role not found" });
+        }
+        if (!canManageRole(req.auth, existing)) {
+          return res.status(403).json({
+            error:
+              "Cannot delete a system role or a role with permissions you do not hold",
+          });
         }
         if (existing.userCount > 0) {
           return res.status(409).json({

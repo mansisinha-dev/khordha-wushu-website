@@ -1,6 +1,7 @@
 import express from "express";
 import { resolveEffectivePermissions } from "../middleware/auth.js";
 import { safeRecordAudit } from "../services/auditService.js";
+import { hasRemainingDistrictAdmin } from "../utils/adminSafety.js";
 import { hashPassword } from "../utils/password.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
@@ -151,6 +152,20 @@ export function createUsersRouter(store, middleware, auditStore) {
             return res.status(403).json({ error: roleErr });
           }
           nextRoleIds = resolvedRoles.map((r) => r.id);
+          if (
+            !(await hasRemainingDistrictAdmin(store, {
+              updatedUser: {
+                ...target,
+                id: String(target._id || target.id),
+                roles: resolvedRoles,
+              },
+            }))
+          ) {
+            return res.status(400).json({
+              error:
+                "Cannot remove user and role editing access from the last active district administrator",
+            });
+          }
         }
 
         const patch = {
@@ -200,6 +215,17 @@ export function createUsersRouter(store, middleware, auditStore) {
               "Cannot change status for an account with permissions you do not hold",
           });
         }
+        if (
+          target.isActive !== false &&
+          !(await hasRemainingDistrictAdmin(store, {
+            updatedUser: { ...target, id: targetId, isActive: false },
+          }))
+        ) {
+          return res.status(400).json({
+            error:
+              "Cannot turn off the last active district administrator account",
+          });
+        }
         const user = await store.updateUser(req.params.id, {
           isActive: target.isActive === false,
         });
@@ -234,6 +260,14 @@ export function createUsersRouter(store, middleware, auditStore) {
         if (!canManage(req.auth, target)) {
           return res.status(403).json({
             error: "Cannot delete an account with permissions you do not hold",
+          });
+        }
+        if (
+          !(await hasRemainingDistrictAdmin(store, { deletedUserId: targetId }))
+        ) {
+          return res.status(400).json({
+            error:
+              "Cannot delete the last active district administrator account",
           });
         }
         await store.deleteUser(req.params.id);
