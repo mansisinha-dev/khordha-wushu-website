@@ -88,6 +88,7 @@ export function createMongooseAuthStore() {
         update.resetRequestedAt = null;
         update.resetOtpHash = null;
         update.resetOtpExpiresAt = null;
+        update.resetOtpAttempts = 0;
       }
       if (patch.roleIds !== undefined) update.roles = patch.roleIds;
       if (patch.isActive !== undefined) update.isActive = patch.isActive;
@@ -105,12 +106,16 @@ export function createMongooseAuthStore() {
         update.resetOtpHash = patch.resetOtpHash;
       if (patch.resetOtpExpiresAt !== undefined)
         update.resetOtpExpiresAt = patch.resetOtpExpiresAt;
+      if (patch.resetOtpAttempts !== undefined)
+        update.resetOtpAttempts = patch.resetOtpAttempts;
       if (patch.pendingEmail !== undefined)
         update.pendingEmail = patch.pendingEmail;
       if (patch.pendingEmailOtpHash !== undefined)
         update.pendingEmailOtpHash = patch.pendingEmailOtpHash;
       if (patch.pendingEmailOtpExpiresAt !== undefined)
         update.pendingEmailOtpExpiresAt = patch.pendingEmailOtpExpiresAt;
+      if (patch.pendingEmailOtpAttempts !== undefined)
+        update.pendingEmailOtpAttempts = patch.pendingEmailOtpAttempts;
 
       const updated = await User.findByIdAndUpdate(id, update, {
         new: true,

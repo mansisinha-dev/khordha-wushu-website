@@ -17,6 +17,10 @@ import { createMongooseCmsStore } from "./services/cmsStore.js";
 
 export function createApp(options = {}) {
   const app = express();
+  const trustProxy = String(process.env.TRUST_PROXY || "").trim();
+  if (trustProxy === "1" || trustProxy === "true") {
+    app.set("trust proxy", 1);
+  }
   const allowedOrigin = process.env.CLIENT_URL || false;
   const authStore = options.store || createMongooseAuthStore();
   const cmsStore = options.cmsStore || createMongooseCmsStore();

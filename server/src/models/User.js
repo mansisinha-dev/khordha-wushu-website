@@ -54,6 +54,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    resetOtpAttempts: {
+      type: Number,
+      default: 0,
+    },
     pendingEmail: {
       type: String,
       default: null,
@@ -67,6 +71,10 @@ const userSchema = new mongoose.Schema(
     pendingEmailOtpExpiresAt: {
       type: Date,
       default: null,
+    },
+    pendingEmailOtpAttempts: {
+      type: Number,
+      default: 0,
     },
   },
   { timestamps: true },

@@ -80,6 +80,7 @@ function createMemoryAuthStore() {
         cur.resetRequestedAt = null;
         cur.resetOtpHash = null;
         cur.resetOtpExpiresAt = null;
+        cur.resetOtpAttempts = 0;
       }
       if (patch.roleIds !== undefined) cur.roleIds = [...patch.roleIds];
       if (patch.isActive !== undefined) cur.isActive = patch.isActive;
@@ -91,6 +92,16 @@ function createMemoryAuthStore() {
         cur.resetOtpHash = patch.resetOtpHash;
       if (patch.resetOtpExpiresAt !== undefined)
         cur.resetOtpExpiresAt = patch.resetOtpExpiresAt;
+      if (patch.resetOtpAttempts !== undefined)
+        cur.resetOtpAttempts = patch.resetOtpAttempts;
+      if (patch.pendingEmail !== undefined)
+        cur.pendingEmail = patch.pendingEmail;
+      if (patch.pendingEmailOtpHash !== undefined)
+        cur.pendingEmailOtpHash = patch.pendingEmailOtpHash;
+      if (patch.pendingEmailOtpExpiresAt !== undefined)
+        cur.pendingEmailOtpExpiresAt = patch.pendingEmailOtpExpiresAt;
+      if (patch.pendingEmailOtpAttempts !== undefined)
+        cur.pendingEmailOtpAttempts = patch.pendingEmailOtpAttempts;
       if (patch.bumpSessionVersion) {
         cur.sessionVersion = (cur.sessionVersion ?? 1) + 1;
       } else if (patch.sessionVersion !== undefined) {
@@ -802,5 +813,34 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     assert.equal(signedImg.data.mode, "signed");
     assert.equal(signedImg.data.allowedFormats, "jpg,jpeg,png,webp,avif");
     assert.equal(signedImg.data.uploadPreset, "unsigned-preset");
+  });
+
+  it("locks OTP after 5 wrong attempts even from fresh IPs", async () => {
+    const validOtp = "778899";
+    await store.updateUser(adminId, {
+      resetOtpHash: createHash("sha256").update(validOtp).digest("hex"),
+      resetOtpExpiresAt: new Date(Date.now() + 60_000),
+      resetOtpAttempts: 0,
+    });
+    for (let i = 0; i < 5; i++) {
+      const res = await jsonReq(baseUrl, "/api/auth/reset-password-otp", {
+        method: "POST",
+        body: {
+          email: "secretary@example.com",
+          otp: `00000${i}`,
+          newPassword: "NewAdminPass2",
+        },
+      });
+      assert.equal(res.status, i === 4 ? 429 : 400);
+    }
+    const sixthValid = await jsonReq(baseUrl, "/api/auth/reset-password-otp", {
+      method: "POST",
+      body: {
+        email: "secretary@example.com",
+        otp: validOtp,
+        newPassword: "NewAdminPass2",
+      },
+    });
+    assert.equal(sixthValid.status, 400);
   });
 });

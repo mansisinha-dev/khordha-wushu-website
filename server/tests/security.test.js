@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
-import app from "../src/app.js";
+import app, { createApp } from "../src/app.js";
 import { errorHandler } from "../src/middleware/errorHandlers.js";
 import { createEnquiryLimiter } from "../src/middleware/rateLimit.js";
 import {
@@ -142,5 +142,68 @@ describe("Server security, error handlers, and validation", () => {
       body: JSON.stringify({ resourceType: "image" }),
     });
     assert.equal(res.status, 401);
+  });
+
+  it("sets trust proxy only when TRUST_PROXY=1 and isolates login vs reset counters", async (t) => {
+    const prevTrust = process.env.TRUST_PROXY;
+    t.after(() => {
+      process.env.TRUST_PROXY = prevTrust || "";
+    });
+    process.env.TRUST_PROXY = "";
+    const noProxyApp = createApp({
+      store: {
+        async findUserByEmail() {
+          return null;
+        },
+        serializeUser: (u) => u,
+      },
+    });
+    assert.equal(Boolean(noProxyApp.get("trust proxy")), false);
+
+    const baseUrl = await startTempServer(noProxyApp, t);
+    for (let i = 0; i < 5; i++) {
+      const r = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Forwarded-For": `10.0.0.${i + 1}`,
+        },
+        body: JSON.stringify({
+          email: "nobody@example.com",
+          password: "WrongPass1",
+        }),
+      });
+      assert.equal(r.status, 401);
+    }
+    const blockedLogin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "10.0.0.99",
+      },
+      body: JSON.stringify({
+        email: "nobody@example.com",
+        password: "WrongPass1",
+      }),
+    });
+    assert.equal(blockedLogin.status, 429);
+
+    const separateOtpCounter = await fetch(
+      `${baseUrl}/api/auth/reset-password-otp`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: "nobody@example.com",
+          otp: "123456",
+          newPassword: "StrongPass1",
+        }),
+      },
+    );
+    assert.equal(separateOtpCounter.status, 400);
+
+    process.env.TRUST_PROXY = "1";
+    const proxyApp = createApp();
+    assert.equal(proxyApp.get("trust proxy"), 1);
   });
 });

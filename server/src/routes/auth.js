@@ -1,10 +1,16 @@
-import { createHash, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import express from "express";
 import { SCREEN_CATALOG } from "../constants/permissions.js";
 import { resolveEffectivePermissions } from "../middleware/auth.js";
-import { authRateLimiter } from "../middleware/rateLimit.js";
+import { createAuthLimiter } from "../middleware/rateLimit.js";
 import { safeRecordAudit } from "../services/auditService.js";
 import { sendOtpEmail } from "../utils/mailer.js";
+import {
+  buildCookieOptions,
+  hashOtp,
+  OTP_TTL_MS,
+  recordFailedOtpAttempt,
+} from "../utils/otpHelper.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import {
   createSessionToken,
@@ -24,30 +30,38 @@ import {
 } from "../validation/authSchemas.js";
 
 const REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const OTP_TTL_MS = 10 * 60 * 1000;
-
-function hashOtp(code) {
-  return createHash("sha256").update(String(code)).digest("hex");
-}
-
-function cookieOptions(maxAge = SESSION_TTL_MS) {
-  return {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge,
-  };
-}
 
 export function createAuthRouter(store, middleware, options = {}) {
   const router = express.Router();
-  const limiter = options.loginLimiter || authRateLimiter;
+  const loginLimiter =
+    options.loginLimiter ||
+    createAuthLimiter(5, { skipSuccessfulRequests: true });
+  const forgotLimiter =
+    options.forgotLimiter ||
+    options.loginLimiter ||
+    createAuthLimiter(5, {
+      skipSuccessfulRequests: false,
+      message: "Too many password reset requests. Please wait 15 minutes.",
+    });
+  const resetOtpLimiter =
+    options.resetOtpLimiter ||
+    options.loginLimiter ||
+    createAuthLimiter(5, {
+      skipSuccessfulRequests: false,
+      message: "Too many code verification attempts. Please wait 15 minutes.",
+    });
+  const emailOtpLimiter =
+    options.emailOtpLimiter ||
+    options.loginLimiter ||
+    createAuthLimiter(5, {
+      skipSuccessfulRequests: false,
+      message: "Too many email verification attempts. Please wait 15 minutes.",
+    });
   const audit = options.auditStore;
 
   router.post(
     "/login",
-    limiter,
+    loginLimiter,
     validateBody(loginSchema),
     async (req, res, next) => {
       try {
@@ -72,7 +86,7 @@ export function createAuthRouter(store, middleware, options = {}) {
           ttl,
           rawUser.sessionVersion ?? 1,
         );
-        res.cookie(SESSION_COOKIE_NAME, token, cookieOptions(ttl));
+        res.cookie(SESSION_COOKIE_NAME, token, buildCookieOptions(ttl));
         await safeRecordAudit(
           audit,
           { ...serialized, permissions },
@@ -105,13 +119,13 @@ export function createAuthRouter(store, middleware, options = {}) {
     } catch {
       // Always clear cookie even if session lookup fails during sign-out
     }
-    res.clearCookie(SESSION_COOKIE_NAME, cookieOptions(0));
+    res.clearCookie(SESSION_COOKIE_NAME, buildCookieOptions(0));
     res.json({ ok: true });
   });
 
   router.post(
     "/forgot-password",
-    limiter,
+    forgotLimiter,
     validateBody(forgotPasswordSchema),
     async (req, res, next) => {
       try {
@@ -123,6 +137,7 @@ export function createAuthRouter(store, middleware, options = {}) {
             resetRequestedAt: new Date(),
             resetOtpHash: hashOtp(otp),
             resetOtpExpiresAt: new Date(Date.now() + OTP_TTL_MS),
+            resetOtpAttempts: 0,
           });
           delivery = await sendOtpEmail({
             to: rawUser.email,
@@ -159,7 +174,7 @@ export function createAuthRouter(store, middleware, options = {}) {
 
   router.post(
     "/reset-password-otp",
-    limiter,
+    resetOtpLimiter,
     validateBody(resetPasswordOtpSchema),
     async (req, res, next) => {
       try {
@@ -172,11 +187,24 @@ export function createAuthRouter(store, middleware, options = {}) {
           !rawUser ||
           rawUser.isActive === false ||
           expired ||
-          rawUser.resetOtpHash !== hashOtp(otp)
+          !rawUser.resetOtpHash
         ) {
           return res
             .status(400)
             .json({ error: "Invalid or expired OTP code." });
+        }
+        if (rawUser.resetOtpHash !== hashOtp(otp)) {
+          const locked = await recordFailedOtpAttempt(
+            store,
+            String(rawUser._id || rawUser.id),
+            "reset",
+            rawUser.resetOtpAttempts,
+          );
+          return res.status(locked ? 429 : 400).json({
+            error: locked
+              ? "Too many wrong attempts. Please request a new OTP code."
+              : "Invalid or expired OTP code.",
+          });
         }
         const passwordHash = await hashPassword(newPassword);
         await store.updateUser(String(rawUser._id || rawUser.id), {
@@ -239,7 +267,7 @@ export function createAuthRouter(store, middleware, options = {}) {
         res.cookie(
           SESSION_COOKIE_NAME,
           createSessionToken(req.auth.id, SESSION_TTL_MS, nextVersion),
-          cookieOptions(SESSION_TTL_MS),
+          buildCookieOptions(SESSION_TTL_MS),
         );
         await safeRecordAudit(audit, req.auth, {
           action: "Password Changed",
@@ -257,6 +285,7 @@ export function createAuthRouter(store, middleware, options = {}) {
   router.post(
     "/email-otp",
     middleware.requireAuth,
+    emailOtpLimiter,
     validateBody(requestEmailOtpSchema),
     async (req, res, next) => {
       try {
@@ -272,6 +301,7 @@ export function createAuthRouter(store, middleware, options = {}) {
           pendingEmail: nextEmail,
           pendingEmailOtpHash: hashOtp(otp),
           pendingEmailOtpExpiresAt: new Date(Date.now() + OTP_TTL_MS),
+          pendingEmailOtpAttempts: 0,
         });
         const delivery = await sendOtpEmail({
           to: nextEmail,
@@ -307,11 +337,24 @@ export function createAuthRouter(store, middleware, options = {}) {
           !rawUser ||
           rawUser.pendingEmail !== normalized ||
           expired ||
-          rawUser.pendingEmailOtpHash !== hashOtp(otp)
+          !rawUser.pendingEmailOtpHash
         ) {
           return res
             .status(400)
             .json({ error: "Invalid or expired verification code." });
+        }
+        if (rawUser.pendingEmailOtpHash !== hashOtp(otp)) {
+          const locked = await recordFailedOtpAttempt(
+            store,
+            req.auth.id,
+            "email",
+            rawUser.pendingEmailOtpAttempts,
+          );
+          return res.status(locked ? 429 : 400).json({
+            error: locked
+              ? "Too many wrong attempts. Please request a new code."
+              : "Invalid or expired verification code.",
+          });
         }
         const dup = await store.findUserByEmail(normalized);
         if (dup && String(dup._id || dup.id) !== req.auth.id) {
@@ -332,7 +375,7 @@ export function createAuthRouter(store, middleware, options = {}) {
         res.cookie(
           SESSION_COOKIE_NAME,
           createSessionToken(req.auth.id, SESSION_TTL_MS, nextVersion),
-          cookieOptions(SESSION_TTL_MS),
+          buildCookieOptions(SESSION_TTL_MS),
         );
         await safeRecordAudit(audit, req.auth, {
           action: "Email Updated",

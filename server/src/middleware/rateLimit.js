@@ -6,20 +6,26 @@ export function createEnquiryLimiter(limit = 10) {
     limit,
     standardHeaders: "draft-8",
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     message: { error: "Too many submissions. Please try again later." },
   });
 }
 
-export function createAuthLimiter(limit = 5) {
+export function createAuthLimiter(
+  limit = 5,
+  {
+    skipSuccessfulRequests = true,
+    message = "Too many failed login attempts. Please wait 15 minutes.",
+  } = {},
+) {
   return rateLimit({
     windowMs: 15 * 60 * 1000,
     limit,
-    skipSuccessfulRequests: true,
+    skipSuccessfulRequests,
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    message: {
-      error: "Too many failed login attempts. Please wait 15 minutes.",
-    },
+    validate: { xForwardedForHeader: false },
+    message: { error: message },
   });
 }
 
