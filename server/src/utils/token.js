@@ -26,9 +26,14 @@ function sign(payloadB64) {
     .digest("base64url");
 }
 
-export function createSessionToken(userId, ttlMs = SESSION_TTL_MS) {
+export function createSessionToken(
+  userId,
+  ttlMs = SESSION_TTL_MS,
+  sessionVersion = 1,
+) {
   const payload = {
     sub: String(userId),
+    sv: sessionVersion,
     exp: Date.now() + ttlMs,
   };
   const body = encodeBase64Url(JSON.stringify(payload));
@@ -51,7 +56,12 @@ export function verifySessionToken(token) {
   }
   try {
     const parsed = JSON.parse(decodeBase64Url(body));
-    if (!parsed?.sub || typeof parsed.exp !== "number") return null;
+    if (
+      !parsed?.sub ||
+      typeof parsed.exp !== "number" ||
+      typeof parsed.sv !== "number"
+    )
+      return null;
     if (Date.now() > parsed.exp) return null;
     return parsed;
   } catch {

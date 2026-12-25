@@ -69,6 +69,7 @@ export function createMongooseAuthStore() {
         roles: data.roleIds || [],
         isPlatformAdmin: Boolean(data.isPlatformAdmin),
         mustChangePassword: Boolean(data.mustChangePassword),
+        sessionVersion: 1,
         isActive: true,
       });
       const populated = await User.findById(created._id)
@@ -92,6 +93,12 @@ export function createMongooseAuthStore() {
       if (patch.isActive !== undefined) update.isActive = patch.isActive;
       if (patch.mustChangePassword !== undefined)
         update.mustChangePassword = patch.mustChangePassword;
+      if (patch.bumpSessionVersion) {
+        const cur = await User.findById(id).select("sessionVersion").lean();
+        update.sessionVersion = (cur?.sessionVersion ?? 1) + 1;
+      } else if (patch.sessionVersion !== undefined) {
+        update.sessionVersion = patch.sessionVersion;
+      }
       if (patch.resetRequestedAt !== undefined)
         update.resetRequestedAt = patch.resetRequestedAt;
       if (patch.resetOtpHash !== undefined)

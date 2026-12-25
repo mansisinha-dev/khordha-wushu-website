@@ -64,6 +64,7 @@ function createMemoryAuthStore() {
         isActive: true,
         isPlatformAdmin: Boolean(data.isPlatformAdmin),
         mustChangePassword: Boolean(data.mustChangePassword),
+        sessionVersion: 1,
       };
       users.set(id, record);
       return serializeUser(record);
@@ -90,6 +91,11 @@ function createMemoryAuthStore() {
         cur.resetOtpHash = patch.resetOtpHash;
       if (patch.resetOtpExpiresAt !== undefined)
         cur.resetOtpExpiresAt = patch.resetOtpExpiresAt;
+      if (patch.bumpSessionVersion) {
+        cur.sessionVersion = (cur.sessionVersion ?? 1) + 1;
+      } else if (patch.sessionVersion !== undefined) {
+        cur.sessionVersion = patch.sessionVersion;
+      }
       return serializeUser(cur);
     },
     async deleteUser(id) {
@@ -420,11 +426,17 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(resetOk.status, 200);
 
+    const oldAdminAfterReset = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: adminCookie,
+    });
+    assert.equal(oldAdminAfterReset.status, 401);
+
     const loginNew = await jsonReq(baseUrl, "/api/auth/login", {
       method: "POST",
       body: { email: "secretary@example.com", password: "NewAdminPass1" },
     });
     assert.equal(loginNew.status, 200);
+    adminCookie = loginNew.cookiePair;
 
     const restoreOrig = await jsonReq(baseUrl, "/api/auth/login", {
       method: "POST",
@@ -589,5 +601,65 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       adminRoleAfter.permissions.length,
       ADMIN_DEFAULT_PERMISSIONS.length,
     );
+  });
+
+  it("invalidates old session cookies on sign-out, password change, and admin edits", async () => {
+    const targetUser = await store.createUser({
+      name: "Session Tester",
+      email: "session-test@example.com",
+      passwordHash: await hashPassword("SessionPass1"),
+      roleIds: [mediaRoleId],
+    });
+    const login1 = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "session-test@example.com", password: "SessionPass1" },
+    });
+    assert.equal(login1.status, 200);
+    const cookie1 = login1.cookiePair;
+
+    const logoutRes = await jsonReq(baseUrl, "/api/auth/logout", {
+      method: "POST",
+      cookie: cookie1,
+    });
+    assert.equal(logoutRes.status, 200);
+    const afterLogoutMe = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: cookie1,
+    });
+    assert.equal(afterLogoutMe.status, 401);
+
+    const login2 = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "session-test@example.com", password: "SessionPass1" },
+    });
+    const cookie2 = login2.cookiePair;
+    const pwdChange = await jsonReq(baseUrl, "/api/auth/password", {
+      method: "PATCH",
+      cookie: cookie2,
+      body: {
+        currentPassword: "SessionPass1",
+        newPassword: "SessionPass2",
+      },
+    });
+    assert.equal(pwdChange.status, 200);
+    const oldAfterPwd = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: cookie2,
+    });
+    assert.equal(oldAfterPwd.status, 401);
+
+    const login3 = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "session-test@example.com", password: "SessionPass2" },
+    });
+    const cookie3 = login3.cookiePair;
+    const adminEdit = await jsonReq(baseUrl, `/api/users/${targetUser.id}`, {
+      method: "PATCH",
+      cookie: platformCookie,
+      body: { password: "AdminResetPass9" },
+    });
+    assert.equal(adminEdit.status, 200);
+    const oldAfterAdminEdit = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: cookie3,
+    });
+    assert.equal(oldAfterAdminEdit.status, 401);
   });
 });

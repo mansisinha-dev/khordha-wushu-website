@@ -34,6 +34,14 @@ export function createAuthMiddleware(store) {
       if (rawUser.isActive === false) {
         return res.status(403).json({ error: "Account is turned off" });
       }
+      const tokenVersion = typeof decoded.sv === "number" ? decoded.sv : 0;
+      const userVersion =
+        typeof rawUser.sessionVersion === "number" ? rawUser.sessionVersion : 1;
+      if (tokenVersion !== userVersion) {
+        return res.status(401).json({
+          error: "Session has ended. Please sign in again.",
+        });
+      }
 
       const serialized = store.serializeUser(rawUser);
       const permissions = resolveEffectivePermissions(rawUser);

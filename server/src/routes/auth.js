@@ -8,8 +8,10 @@ import { sendOtpEmail } from "../utils/mailer.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 import {
   createSessionToken,
+  parseCookieHeader,
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
+  verifySessionToken,
 } from "../utils/token.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
@@ -65,7 +67,11 @@ export function createAuthRouter(store, middleware, options = {}) {
         const serialized = store.serializeUser(rawUser);
         const permissions = resolveEffectivePermissions(rawUser);
         const ttl = rememberMe ? REMEMBER_TTL_MS : SESSION_TTL_MS;
-        const token = createSessionToken(serialized.id, ttl);
+        const token = createSessionToken(
+          serialized.id,
+          ttl,
+          rawUser.sessionVersion ?? 1,
+        );
         res.cookie(SESSION_COOKIE_NAME, token, cookieOptions(ttl));
         await safeRecordAudit(
           audit,
@@ -89,7 +95,16 @@ export function createAuthRouter(store, middleware, options = {}) {
     },
   );
 
-  router.post("/logout", (_req, res) => {
+  router.post("/logout", async (req, res) => {
+    try {
+      const cookies = parseCookieHeader(req.headers.cookie);
+      const decoded = verifySessionToken(cookies[SESSION_COOKIE_NAME]);
+      if (decoded?.sub && store.updateUser) {
+        await store.updateUser(decoded.sub, { bumpSessionVersion: true });
+      }
+    } catch {
+      // Always clear cookie even if session lookup fails during sign-out
+    }
     res.clearCookie(SESSION_COOKIE_NAME, cookieOptions(0));
     res.json({ ok: true });
   });
@@ -167,6 +182,7 @@ export function createAuthRouter(store, middleware, options = {}) {
         await store.updateUser(String(rawUser._id || rawUser.id), {
           passwordHash,
           mustChangePassword: false,
+          bumpSessionVersion: true,
         });
         await safeRecordAudit(
           audit,
@@ -215,7 +231,16 @@ export function createAuthRouter(store, middleware, options = {}) {
         await store.updateUser(req.auth.id, {
           passwordHash,
           mustChangePassword: false,
+          bumpSessionVersion: true,
         });
+        const refreshed = await store.findUserById(req.auth.id);
+        const nextVersion =
+          refreshed?.sessionVersion ?? (rawUser.sessionVersion ?? 1) + 1;
+        res.cookie(
+          SESSION_COOKIE_NAME,
+          createSessionToken(req.auth.id, SESSION_TTL_MS, nextVersion),
+          cookieOptions(SESSION_TTL_MS),
+        );
         await safeRecordAudit(audit, req.auth, {
           action: "Password Changed",
           section: "Account",
@@ -299,7 +324,16 @@ export function createAuthRouter(store, middleware, options = {}) {
           pendingEmail: null,
           pendingEmailOtpHash: null,
           pendingEmailOtpExpiresAt: null,
+          bumpSessionVersion: true,
         });
+        const refreshed = await store.findUserById(req.auth.id);
+        const nextVersion =
+          refreshed?.sessionVersion ?? (rawUser.sessionVersion ?? 1) + 1;
+        res.cookie(
+          SESSION_COOKIE_NAME,
+          createSessionToken(req.auth.id, SESSION_TTL_MS, nextVersion),
+          cookieOptions(SESSION_TTL_MS),
+        );
         await safeRecordAudit(audit, req.auth, {
           action: "Email Updated",
           section: "Account",

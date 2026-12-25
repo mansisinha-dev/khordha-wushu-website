@@ -178,6 +178,20 @@ export function createUsersRouter(store, middleware, auditStore) {
           patch.passwordHash = await hashPassword(password);
           if (mustChangePassword === undefined) patch.mustChangePassword = true;
         }
+        const emailChanged = Boolean(
+          email && email.toLowerCase() !== target.email,
+        );
+        const prevRoleIds = (target.roles || [])
+          .map((r) => String(r.id))
+          .sort()
+          .join(",");
+        const nextRoleKey =
+          nextRoleIds !== undefined
+            ? [...nextRoleIds].map(String).sort().join(",")
+            : prevRoleIds;
+        if (password || emailChanged || nextRoleKey !== prevRoleIds) {
+          patch.bumpSessionVersion = true;
+        }
         const user = await store.updateUser(req.params.id, patch);
         await safeRecordAudit(auditStore, req.auth, {
           action: "Updated",
@@ -228,6 +242,7 @@ export function createUsersRouter(store, middleware, auditStore) {
         }
         const user = await store.updateUser(req.params.id, {
           isActive: target.isActive === false,
+          bumpSessionVersion: target.isActive !== false,
         });
         await safeRecordAudit(auditStore, req.auth, {
           action: user.isActive ? "Activated" : "Deactivated",
