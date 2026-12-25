@@ -408,6 +408,9 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       body: { email: "secretary@example.com" },
     });
     assert.equal(knownRes.status, 200);
+    assert.deepEqual(unknownRes.data, knownRes.data);
+    assert.equal("emailSent" in knownRes.data, false);
+    assert.equal(JSON.stringify(knownRes.data).includes(".env"), false);
     const updatedUser = await store.findUserById(adminId);
     assert.ok(updatedUser.resetRequestedAt);
     assert.ok(updatedUser.resetOtpHash);
@@ -842,5 +845,54 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
       },
     });
     assert.equal(sixthValid.status, 400);
+  });
+
+  it("gives identical replies on forgot-password and email-otp even when SMTP fails", async (t) => {
+    const prevEnv = {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT,
+    };
+    const origErr = console.error;
+    console.error = () => {};
+    t.after(() => {
+      console.error = origErr;
+      process.env.SMTP_USER = prevEnv.user || "";
+      process.env.SMTP_PASS = prevEnv.pass || "";
+      process.env.SMTP_HOST = prevEnv.host || "";
+      process.env.SMTP_PORT = prevEnv.port || "";
+    });
+
+    process.env.SMTP_USER = "sender@example.com";
+    process.env.SMTP_PASS = "bad-app-password";
+    process.env.SMTP_HOST = "127.0.0.1";
+    process.env.SMTP_PORT = "1";
+
+    const unknownReset = await jsonReq(baseUrl, "/api/auth/forgot-password", {
+      method: "POST",
+      body: { email: "missing-user@example.com" },
+    });
+    const knownReset = await jsonReq(baseUrl, "/api/auth/forgot-password", {
+      method: "POST",
+      body: { email: "secretary@example.com" },
+    });
+    assert.equal(unknownReset.status, 200);
+    assert.equal(knownReset.status, 200);
+    assert.deepEqual(unknownReset.data, knownReset.data);
+
+    const takenEmailOtp = await jsonReq(baseUrl, "/api/auth/email-otp", {
+      method: "POST",
+      cookie: adminCookie,
+      body: { newEmail: "platform@example.com" },
+    });
+    const freeEmailOtp = await jsonReq(baseUrl, "/api/auth/email-otp", {
+      method: "POST",
+      cookie: adminCookie,
+      body: { newEmail: "brand-new-admin@example.com" },
+    });
+    assert.equal(takenEmailOtp.status, 200);
+    assert.equal(freeEmailOtp.status, 200);
+    assert.deepEqual(takenEmailOtp.data, freeEmailOtp.data);
   });
 });

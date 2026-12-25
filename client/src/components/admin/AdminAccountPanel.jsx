@@ -72,12 +72,8 @@ export default function AdminAccountPanel({
     setSaving(true);
     try {
       const res = await requestEmailOtp(newEmail.trim());
-      if (res.emailSent) {
-        toast.success(res.message);
-        setOtpSent(true);
-      } else {
-        toast.error(res.message);
-      }
+      toast.success(res.message);
+      setOtpSent(true);
     } catch (err) {
       setError(err.message || "Unable to send verification code");
     } finally {

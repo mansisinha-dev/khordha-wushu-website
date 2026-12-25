@@ -159,12 +159,8 @@ export function createAuthRouter(store, middleware, options = {}) {
           );
         }
         return res.json({
-          emailSent: Boolean(delivery.sent),
-          message: delivery.sent
-            ? "A 6-digit verification OTP has been sent to your email (valid for 10 minutes)."
-            : delivery.reason === "SMTP_SEND_FAILED"
-              ? "Reset request logged, but SMTP failed to send the email — check your SMTP_USER / Gmail App Password in server/.env."
-              : "Reset request logged. Note: email OTP delivery requires SMTP_USER and SMTP_PASS in server/.env, or your Platform Admin can set a temporary password in Users.",
+          message:
+            "If this email has an account, we've sent a 6-digit verification code.",
         });
       } catch (err) {
         return next(err);
@@ -291,29 +287,24 @@ export function createAuthRouter(store, middleware, options = {}) {
       try {
         const nextEmail = req.validatedBody.newEmail.toLowerCase().trim();
         const existing = await store.findUserByEmail(nextEmail);
-        if (existing) {
-          return res
-            .status(409)
-            .json({ error: "An account with this email already exists" });
+        if (!existing) {
+          const otp = String(randomInt(100000, 1000000));
+          await store.updateUser(req.auth.id, {
+            pendingEmail: nextEmail,
+            pendingEmailOtpHash: hashOtp(otp),
+            pendingEmailOtpExpiresAt: new Date(Date.now() + OTP_TTL_MS),
+            pendingEmailOtpAttempts: 0,
+          });
+          await sendOtpEmail({
+            to: nextEmail,
+            purpose: "email",
+            otp,
+            userName: req.auth.name,
+          });
         }
-        const otp = String(randomInt(100000, 1000000));
-        await store.updateUser(req.auth.id, {
-          pendingEmail: nextEmail,
-          pendingEmailOtpHash: hashOtp(otp),
-          pendingEmailOtpExpiresAt: new Date(Date.now() + OTP_TTL_MS),
-          pendingEmailOtpAttempts: 0,
-        });
-        const delivery = await sendOtpEmail({
-          to: nextEmail,
-          purpose: "email",
-          otp,
-          userName: req.auth.name,
-        });
         return res.json({
-          emailSent: Boolean(delivery.sent),
-          message: delivery.sent
-            ? `Verification OTP sent to ${nextEmail} (valid 10 minutes).`
-            : "SMTP email is not configured in server/.env yet — ask your Platform Admin to update your email or configure SMTP_USER & SMTP_PASS.",
+          message:
+            "If this email is available, we've sent a 6-digit verification code.",
         });
       } catch (err) {
         return next(err);
