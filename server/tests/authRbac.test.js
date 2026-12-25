@@ -662,4 +662,58 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(oldAfterAdminEdit.status, 401);
   });
+
+  it("enforces mustChangePassword on server until own password is set", async () => {
+    await store.createUser({
+      name: "Temp Admin",
+      email: "temp-admin@example.com",
+      passwordHash: await hashPassword("TempPass123"),
+      roleIds: [adminRoleId],
+      mustChangePassword: true,
+    });
+    const tempLogin = await jsonReq(baseUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "temp-admin@example.com", password: "TempPass123" },
+    });
+    assert.equal(tempLogin.status, 200);
+    const tempCookie = tempLogin.cookiePair;
+
+    const meRes = await jsonReq(baseUrl, "/api/auth/me", {
+      cookie: tempCookie,
+    });
+    assert.equal(meRes.status, 200);
+
+    const blockedCms = await jsonReq(baseUrl, "/api/cms/news", {
+      method: "POST",
+      cookie: tempCookie,
+      body: {
+        title: "Premature Post",
+        publishedOn: "2026-12-20",
+        summary: "Should be blocked",
+        body: "Should be blocked by mustChangePassword",
+      },
+    });
+    assert.equal(blockedCms.status, 403);
+    assert.equal(blockedCms.data.error, "Please set your own password first");
+
+    const blockedUsers = await jsonReq(baseUrl, "/api/users", {
+      cookie: tempCookie,
+    });
+    assert.equal(blockedUsers.status, 403);
+
+    const changePwd = await jsonReq(baseUrl, "/api/auth/password", {
+      method: "PATCH",
+      cookie: tempCookie,
+      body: {
+        currentPassword: "TempPass123",
+        newPassword: "OwnStrongPass1",
+      },
+    });
+    assert.equal(changePwd.status, 200);
+
+    const unlockedUsers = await jsonReq(baseUrl, "/api/users", {
+      cookie: changePwd.cookiePair,
+    });
+    assert.equal(unlockedUsers.status, 200);
+  });
 });

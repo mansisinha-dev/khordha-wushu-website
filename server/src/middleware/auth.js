@@ -42,6 +42,16 @@ export function createAuthMiddleware(store) {
           error: "Session has ended. Please sign in again.",
         });
       }
+      const fullPath = `${req.baseUrl}${req.path}`.replace(/\/+$/, "") || "/";
+      const allowedWhenTemp =
+        (req.method === "GET" && fullPath === "/api/auth/me") ||
+        (req.method === "PATCH" && fullPath === "/api/auth/password") ||
+        (req.method === "POST" && fullPath === "/api/auth/logout");
+      if (rawUser.mustChangePassword && !allowedWhenTemp) {
+        return res.status(403).json({
+          error: "Please set your own password first",
+        });
+      }
 
       const serialized = store.serializeUser(rawUser);
       const permissions = resolveEffectivePermissions(rawUser);
