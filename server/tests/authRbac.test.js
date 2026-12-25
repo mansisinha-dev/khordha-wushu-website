@@ -597,16 +597,16 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     );
     assert.equal(deleteCustomStrong.status, 403);
 
-    const lockoutToggle = await jsonReq(
+    const lockoutToggleSystem = await jsonReq(
       baseUrl,
       `/api/roles/${adminRoleId}/toggle`,
-      { method: "PATCH", cookie: platformCookie },
+      { method: "PATCH", cookie: adminCookie },
     );
-    assert.equal(lockoutToggle.status, 400);
+    assert.equal(lockoutToggleSystem.status, 403);
 
     const lockoutUserRoles = await jsonReq(baseUrl, `/api/users/${adminId}`, {
       method: "PATCH",
-      cookie: platformCookie,
+      cookie: adminCookie,
       body: { roleIds: [mediaRoleId] },
     });
     assert.equal(lockoutUserRoles.status, 400);
@@ -905,5 +905,77 @@ describe("Auth, Platform Admin protection, Roles and Permissions RBAC", () => {
     });
     assert.equal(selfEmailEdit.status, 400);
     assert.match(selfEmailEdit.data.error, /My Account/i);
+  });
+
+  it("lets Platform Admin manage volunteer roles and accounts on a fresh site with zero district admins", async (t) => {
+    const freshStore = createMemoryAuthStore();
+    const writerRole = await freshStore.createRole({
+      name: "News Writer",
+      permissions: ["news.articles.view", "news.articles.create"],
+    });
+    const extraRole = await freshStore.createRole({
+      name: "Gallery Viewer",
+      permissions: ["gallery.photos.view"],
+    });
+    await freshStore.createUser({
+      name: "Platform Root",
+      email: "root@fresh.test",
+      passwordHash: await hashPassword("RootPass123"),
+      isPlatformAdmin: true,
+    });
+    const volUser = await freshStore.createUser({
+      name: "Volunteer",
+      email: "vol@fresh.test",
+      passwordHash: await hashPassword("VolPass123"),
+      roleIds: [writerRole.id],
+    });
+    const freshApp = createApp({
+      store: freshStore,
+      auditStore: {
+        async record() {},
+        async list() {
+          return [];
+        },
+      },
+      loginLimiter: (_req, _res, next) => next(),
+    });
+    const freshServer = await new Promise((resolve) => {
+      const s = freshApp.listen(0, () => resolve(s));
+    });
+    t.after(() => freshServer.close());
+    const freshUrl = `http://127.0.0.1:${freshServer.address().port}`;
+
+    const rootLogin = await jsonReq(freshUrl, "/api/auth/login", {
+      method: "POST",
+      body: { email: "root@fresh.test", password: "RootPass123" },
+    });
+    const rootCookie = rootLogin.cookiePair;
+
+    const editRole = await jsonReq(freshUrl, `/api/roles/${writerRole.id}`, {
+      method: "PATCH",
+      cookie: rootCookie,
+      body: { permissions: ["news.articles.view", "news.articles.edit"] },
+    });
+    assert.equal(editRole.status, 200);
+
+    const toggleVol = await jsonReq(
+      freshUrl,
+      `/api/users/${volUser.id}/toggle`,
+      { method: "PATCH", cookie: rootCookie },
+    );
+    assert.equal(toggleVol.status, 200);
+
+    const changeVolRole = await jsonReq(freshUrl, `/api/users/${volUser.id}`, {
+      method: "PATCH",
+      cookie: rootCookie,
+      body: { roleIds: [extraRole.id] },
+    });
+    assert.equal(changeVolRole.status, 200);
+
+    const delVol = await jsonReq(freshUrl, `/api/users/${volUser.id}`, {
+      method: "DELETE",
+      cookie: rootCookie,
+    });
+    assert.equal(delVol.status, 200);
   });
 });

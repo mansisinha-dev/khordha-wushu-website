@@ -4,10 +4,7 @@ import {
   SCREEN_CATALOG,
 } from "../constants/permissions.js";
 import { safeRecordAudit } from "../services/auditService.js";
-import {
-  canManageRole,
-  hasRemainingDistrictAdmin,
-} from "../utils/adminSafety.js";
+import { canManageRole, preservesDistrictAdmin } from "../utils/adminSafety.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
   createRoleSchema,
@@ -117,7 +114,7 @@ export function createRolesRouter(store, middleware, auditStore) {
             });
           }
           if (
-            !(await hasRemainingDistrictAdmin(store, {
+            !(await preservesDistrictAdmin(store, req.auth, {
               updatedRole: { ...existing, permissions },
             }))
           ) {
@@ -174,7 +171,7 @@ export function createRolesRouter(store, middleware, auditStore) {
         }
         if (
           existing.isActive !== false &&
-          !(await hasRemainingDistrictAdmin(store, {
+          !(await preservesDistrictAdmin(store, req.auth, {
             updatedRole: { ...existing, isActive: false },
           }))
         ) {

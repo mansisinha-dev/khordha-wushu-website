@@ -1,7 +1,7 @@
 import express from "express";
 import { resolveEffectivePermissions } from "../middleware/auth.js";
 import { safeRecordAudit } from "../services/auditService.js";
-import { hasRemainingDistrictAdmin } from "../utils/adminSafety.js";
+import { preservesDistrictAdmin } from "../utils/adminSafety.js";
 import { hashPassword } from "../utils/password.js";
 import { validateBody } from "../validation/enquirySchema.js";
 import {
@@ -164,10 +164,10 @@ export function createUsersRouter(store, middleware, auditStore) {
           }
           nextRoleIds = resolvedRoles.map((r) => r.id);
           if (
-            !(await hasRemainingDistrictAdmin(store, {
+            !(await preservesDistrictAdmin(store, req.auth, {
               updatedUser: {
                 ...target,
-                id: String(target._id || target.id),
+                id: targetId,
                 roles: resolvedRoles,
               },
             }))
@@ -242,7 +242,7 @@ export function createUsersRouter(store, middleware, auditStore) {
         }
         if (
           target.isActive !== false &&
-          !(await hasRemainingDistrictAdmin(store, {
+          !(await preservesDistrictAdmin(store, req.auth, {
             updatedUser: { ...target, id: targetId, isActive: false },
           }))
         ) {
@@ -289,7 +289,9 @@ export function createUsersRouter(store, middleware, auditStore) {
           });
         }
         if (
-          !(await hasRemainingDistrictAdmin(store, { deletedUserId: targetId }))
+          !(await preservesDistrictAdmin(store, req.auth, {
+            deletedUserId: targetId,
+          }))
         ) {
           return res.status(400).json({
             error:
