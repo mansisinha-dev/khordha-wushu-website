@@ -8,7 +8,7 @@ import {
   resetPasswordWithOtp,
   verifyEmailChangeOtp,
 } from "../services/authService.js";
-import { buildCookieOptions } from "../utils/otpHelper.js";
+import { buildCookieOptions } from "../utils/cookies.js";
 import { SESSION_COOKIE_NAME } from "../utils/token.js";
 
 export function createAuthController(store, audit) {

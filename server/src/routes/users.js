@@ -1,10 +1,10 @@
 import express from "express";
 import { createUsersController } from "../controllers/usersController.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   createUserSchema,
   updateUserSchema,
 } from "../validation/authSchemas.js";
-import { validateBody } from "../validation/enquirySchema.js";
 
 export function createUsersRouter(store, middleware, auditStore) {
   const router = express.Router();

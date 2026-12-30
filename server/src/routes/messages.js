@@ -1,10 +1,10 @@
 import express from "express";
 import { createMessagesController } from "../controllers/messagesController.js";
 import { enquiryRateLimiter } from "../middleware/rateLimit.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   enquirySchema,
   faqQuestionSchema,
-  validateBody,
 } from "../validation/enquirySchema.js";
 
 export function createMessagesRouter(store, middleware, options = {}) {

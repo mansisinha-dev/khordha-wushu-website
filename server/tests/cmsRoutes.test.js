@@ -379,6 +379,7 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
 
   it("seeds default roles once without resetting edits and does not re-add deleted sponsors", async () => {
     const fakeRoles = [];
+    const fakeMeta = [];
     const fakeRecords = [{ moduleKey: "news", visible: true, data: {} }];
     const RoleModel = {
       async findOne({ name }) {
@@ -390,28 +391,30 @@ describe("Step 6 CMS CRUD, visibility toggle, and Visitor Messages", () => {
         return rec;
       },
     };
-    const RecordModel = {
-      async findOne({ moduleKey }) {
-        return fakeRecords.find((r) => r.moduleKey === moduleKey) || null;
+    const SeedMetaModel = {
+      async findOne({ key }) {
+        return fakeMeta.find((m) => m.key === key) || null;
       },
       async create(doc) {
         const rec = { ...doc };
-        fakeRecords.push(rec);
+        fakeMeta.push(rec);
         return rec;
       },
+    };
+    const RecordModel = {
       async countDocuments() {
-        return fakeRecords.filter((r) => r.moduleKey !== "__meta_seed_roles")
-          .length;
+        return fakeRecords.length;
       },
     };
 
-    const firstRoles = await ensureDefaultRolesOnce(RoleModel, RecordModel);
+    const firstRoles = await ensureDefaultRolesOnce(RoleModel, SeedMetaModel);
     assert.equal(firstRoles, true);
     assert.equal(fakeRoles.length, 2);
+    assert.equal(fakeMeta.length, 1);
 
     fakeRoles[1].name = "Renamed Media Helper";
     fakeRoles[1].permissions = ["gallery.photos.view"];
-    const secondRoles = await ensureDefaultRolesOnce(RoleModel, RecordModel);
+    const secondRoles = await ensureDefaultRolesOnce(RoleModel, SeedMetaModel);
     assert.equal(secondRoles, false);
     assert.equal(fakeRoles.length, 2);
     assert.equal(fakeRoles[1].name, "Renamed Media Helper");

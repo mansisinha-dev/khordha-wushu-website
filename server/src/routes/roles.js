@@ -1,10 +1,10 @@
 import express from "express";
 import { createRolesController } from "../controllers/rolesController.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   createRoleSchema,
   updateRoleSchema,
 } from "../validation/authSchemas.js";
-import { validateBody } from "../validation/enquirySchema.js";
 
 export function createRolesRouter(store, middleware, auditStore) {
   const router = express.Router();
