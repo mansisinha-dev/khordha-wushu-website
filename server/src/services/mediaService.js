@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { config } from "../config/env.js";
 import { httpError } from "../utils/httpError.js";
 
 const ALLOWED_TYPES = new Set(["image", "video"]);
@@ -69,13 +70,8 @@ export function createUploadSignature(auth, rawType) {
     );
   }
 
-  const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
-  const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
-  const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
-  const uploadPreset = String(
-    process.env.CLOUDINARY_UPLOAD_PRESET || "",
-  ).trim();
-  const folder = String(process.env.CLOUDINARY_FOLDER || "khurda-wushu").trim();
+  const { cloudName, apiKey, apiSecret, uploadPreset, folder } =
+    config.cloudinary;
   const allowedFormats =
     resourceType === "video" ? VIDEO_FORMATS : IMAGE_FORMATS;
   const maxFileSize =
@@ -100,7 +96,7 @@ export function createUploadSignature(auth, rawType) {
     };
   }
 
-  if (process.env.NODE_ENV === "development" && cloudName && uploadPreset) {
+  if (config.nodeEnv === "development" && cloudName && uploadPreset) {
     return {
       configured: true,
       mode: "unsigned",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { config } from "../config/env.js";
 
 const SAFE_ASSET_RE = /^\/assets\/[a-zA-Z0-9][a-zA-Z0-9/._-]*$/;
 const YOUTUBE_RE =
@@ -7,9 +8,7 @@ const DIRECT_VIDEO_RE =
   /^https:\/\/(res\.cloudinary\.com\/[^/]+\/video\/|.*\.(mp4|webm|mov)(\?.*)?$)/i;
 
 function isOwnCloudinaryUrl(parsed) {
-  const configuredCloud = String(
-    process.env.CLOUDINARY_CLOUD_NAME || "",
-  ).trim();
+  const configuredCloud = config.cloudinary.cloudName;
   if (!configuredCloud || parsed.hostname !== "res.cloudinary.com") return true;
   return parsed.pathname.startsWith(`/${configuredCloud}/`);
 }
