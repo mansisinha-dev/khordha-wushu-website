@@ -56,4 +56,3 @@ export function createAuthRouteLimiters(options = {}) {
 }
 
 export const enquiryRateLimiter = createEnquiryLimiter();
-export const authRateLimiter = createAuthLimiter();
