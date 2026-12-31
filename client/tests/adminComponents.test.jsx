@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../src/App";
 import AdminCmsModulePanel from "../src/components/admin/AdminCmsModulePanel";
 import AdminLoginPanel from "../src/components/admin/AdminLoginPanel";
 
@@ -202,5 +204,35 @@ describe("Admin UI components", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Headline exceeds server rule",
     );
+  });
+
+  it("renders NotFoundPage for unknown routes and AdminLoginPanel under /admin/login via React Router", async () => {
+    window.scrollTo = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (String(url).includes("/api/auth/me")) {
+          return mockJsonResponse(401, { error: "Authentication required" });
+        }
+        return mockJsonResponse(200, { data: {} });
+      }),
+    );
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={["/does-not-exist"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/Page Not Found/i)).toBeInTheDocument();
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={["/admin/login"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(
+      await screen.findByText(/Staff & Admin Sign In/i),
+    ).toBeInTheDocument();
   });
 });
