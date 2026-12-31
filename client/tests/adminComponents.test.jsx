@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import AdminCmsModulePanel from "../src/components/admin/AdminCmsModulePanel";
 import AdminLoginPanel from "../src/components/admin/AdminLoginPanel";
+import AdminUsersPanel from "../src/components/admin/AdminUsersPanel";
 
 const NEWS_MODULE_RESPONSE = {
   kind: "many",
@@ -234,5 +235,47 @@ describe("Admin UI components", () => {
     expect(
       await screen.findByText(/Staff & Admin Sign In/i),
     ).toBeInTheDocument();
+  });
+
+  it("manages AdminUsersPanel creation and error state via useReducer", async () => {
+    const fetchMock = vi.fn(async (url, opts) => {
+      if (String(url).includes("/api/users") && opts?.method === "POST") {
+        return mockJsonResponse(409, { error: "Email already in use" });
+      }
+      if (String(url).includes("/api/users")) {
+        return mockJsonResponse(200, { users: [] });
+      }
+      if (String(url).includes("/api/roles")) {
+        return mockJsonResponse(200, {
+          roles: [{ id: "role-1", name: "District Editor", permissions: [] }],
+        });
+      }
+      return mockJsonResponse(404, { error: "Not found" });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const admin = {
+      id: "admin-1",
+      isPlatformAdmin: true,
+      permissions: [],
+    };
+    render(<AdminUsersPanel currentUser={admin} />);
+
+    fireEvent.change(await screen.findByLabelText(/Full Name/i), {
+      target: { value: "Coach Anita" },
+    });
+    fireEvent.change(screen.getByLabelText(/Unique Email Address/i), {
+      target: { value: "anita@khurda.test" },
+    });
+    fireEvent.change(document.getElementById("uPassword"), {
+      target: { value: "CoachPass1" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Create User Account$/i }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Email already in use",
+    );
   });
 });

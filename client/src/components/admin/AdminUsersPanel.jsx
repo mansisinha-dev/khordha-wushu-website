@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useReducer, useRef } from "react";
 import toast from "react-hot-toast";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import {
@@ -13,6 +13,68 @@ import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import AdminQuickRoleModal from "./AdminQuickRoleModal";
 import AdminUserForm from "./AdminUserForm";
+
+const INITIAL_FORM_STATE = {
+  editingId: null,
+  name: "",
+  email: "",
+  password: "",
+  roleIds: [],
+  isPlatformAdmin: false,
+  saving: false,
+  showRoleModal: false,
+  actionError: "",
+};
+
+function usersPanelReducer(state, action) {
+  switch (action.type) {
+    case "SET_FIELD":
+      return { ...state, [action.field]: action.value };
+    case "SET_ERROR":
+      return { ...state, actionError: action.error };
+    case "RESET_FORM":
+      return {
+        ...INITIAL_FORM_STATE,
+        showRoleModal: state.showRoleModal,
+      };
+    case "START_EDIT": {
+      const u = action.user;
+      return {
+        ...state,
+        editingId: u.id,
+        name: u.name,
+        email: u.email,
+        password: "",
+        roleIds: (u.roles || []).map((r) => r.id),
+        isPlatformAdmin: Boolean(u.isPlatformAdmin),
+        actionError: "",
+      };
+    }
+    case "TOGGLE_ROLE":
+      return {
+        ...state,
+        roleIds: state.roleIds.includes(action.id)
+          ? state.roleIds.filter((x) => x !== action.id)
+          : [...state.roleIds, action.id],
+      };
+    case "SAVE_START":
+      return { ...state, saving: true, actionError: "" };
+    case "SAVE_END":
+      return { ...state, saving: false };
+    case "ROLE_MODAL":
+      return { ...state, showRoleModal: action.open };
+    case "ADD_ROLE":
+      return {
+        ...state,
+        showRoleModal: false,
+        roleIds: state.roleIds.includes(action.id)
+          ? state.roleIds
+          : [...state.roleIds, action.id],
+      };
+    default:
+      return state;
+  }
+}
 
 export default function AdminUsersPanel({
   currentUser,
@@ -36,97 +98,74 @@ export default function AdminUsersPanel({
   } = useAsyncData(fetchUsersAndRoles, { users: [], roles: [] });
   const users = loaded.users;
   const roles = loaded.roles;
-  const [actionError, setActionError] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [roleIds, setRoleIds] = useState([]);
-  const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [showRoleModal, setShowRoleModal] = useState(false);
+  const [state, dispatch] = useReducer(usersPanelReducer, INITIAL_FORM_STATE);
 
   const can = (code) =>
     currentUser.isPlatformAdmin ||
     (currentUser.permissions || []).includes(code);
 
-  const resetForm = () => {
-    setEditingId(null);
-    setName("");
-    setEmail("");
-    setPassword("");
-    setRoleIds([]);
-    setIsPlatformAdmin(false);
-    setActionError("");
-  };
-
   const scrollToForm = () => {
-    resetForm();
+    dispatch({ type: "RESET_FORM" });
     setTimeout(() => {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 30);
   };
 
   const startEdit = (user) => {
-    setEditingId(user.id);
-    setName(user.name);
-    setEmail(user.email);
-    setPassword("");
-    setRoleIds((user.roles || []).map((r) => r.id));
-    setIsPlatformAdmin(Boolean(user.isPlatformAdmin));
-    setActionError("");
+    dispatch({ type: "START_EDIT", user });
     setTimeout(() => {
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 30);
   };
 
-  const toggleRoleId = (id) => {
-    setRoleIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  };
-
   const handleSave = async (e) => {
     e.preventDefault();
-    setActionError("");
-    setSaving(true);
+    dispatch({ type: "SAVE_START" });
     try {
-      if (editingId) {
-        const patch = { name: name.trim(), email: email.trim(), roleIds };
-        if (password.trim()) patch.password = password;
-        await updateUser(editingId, patch);
+      if (state.editingId) {
+        const patch = {
+          name: state.name.trim(),
+          email: state.email.trim(),
+          roleIds: state.roleIds,
+        };
+        if (state.password.trim()) patch.password = state.password;
+        await updateUser(state.editingId, patch);
         toast.success("User details updated!");
       } else {
         await createUser({
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          roleIds,
-          isPlatformAdmin: currentUser.isPlatformAdmin && isPlatformAdmin,
+          name: state.name.trim(),
+          email: state.email.trim(),
+          password: state.password,
+          roleIds: state.roleIds,
+          isPlatformAdmin: currentUser.isPlatformAdmin && state.isPlatformAdmin,
           mustChangePassword: true,
         });
         toast.success(
           "User account created! First-time password change required.",
         );
       }
-      resetForm();
+      dispatch({ type: "RESET_FORM" });
       await loadData();
     } catch (err) {
-      setActionError(err.message || "Unable to save user");
-      toast.error(err.message || "Unable to save user");
+      const msg = err.message || "Unable to save user";
+      dispatch({ type: "SET_ERROR", error: msg });
+      toast.error(msg);
     } finally {
-      setSaving(false);
+      dispatch({ type: "SAVE_END" });
     }
   };
 
   const handleToggle = async (u) => {
-    setActionError("");
+    dispatch({ type: "SET_ERROR", error: "" });
     try {
       await toggleUser(u.id);
       toast.success(u.isActive ? "Account turned off" : "Account activated");
       await loadData();
     } catch (err) {
-      setActionError(err.message || "Unable to update account status");
+      dispatch({
+        type: "SET_ERROR",
+        error: err.message || "Unable to update account status",
+      });
     }
   };
 
@@ -134,19 +173,22 @@ export default function AdminUsersPanel({
     if (!window.confirm(`Delete account "${u.name}"? This can't be undone.`)) {
       return;
     }
-    setActionError("");
+    dispatch({ type: "SET_ERROR", error: "" });
     try {
       await deleteUser(u.id);
       toast.success(`Deleted user ${u.name}`);
       await loadData();
     } catch (err) {
-      setActionError(err.message || "Unable to delete user");
+      dispatch({
+        type: "SET_ERROR",
+        error: err.message || "Unable to delete user",
+      });
     }
   };
 
   const showForm =
-    (editingId && can("admin.users.edit")) ||
-    (!editingId && can("admin.users.create"));
+    (state.editingId && can("admin.users.edit")) ||
+    (!state.editingId && can("admin.users.create"));
 
   return (
     <div className="form-stack">
@@ -171,9 +213,9 @@ export default function AdminUsersPanel({
           password on first sign-in.
         </p>
 
-        {actionError && (
+        {state.actionError && (
           <div className="admin-alert mb-md" role="alert">
-            {actionError}
+            {state.actionError}
           </div>
         )}
 
@@ -284,41 +326,52 @@ export default function AdminUsersPanel({
       {showForm && (
         <AdminUserForm
           formRef={formRef}
-          editingId={editingId}
-          name={name}
-          email={email}
-          password={password}
-          roleIds={roleIds}
-          isPlatformAdmin={isPlatformAdmin}
+          editingId={state.editingId}
+          name={state.name}
+          email={state.email}
+          password={state.password}
+          roleIds={state.roleIds}
+          isPlatformAdmin={state.isPlatformAdmin}
           roles={roles}
           currentUser={currentUser}
-          saving={saving}
+          saving={state.saving}
           canCreateRole={can("admin.roles.create")}
           canViewRoles={can("admin.roles.view")}
-          onChangeName={setName}
-          onChangeEmail={setEmail}
-          onChangePassword={setPassword}
-          onTogglePlatformAdmin={setIsPlatformAdmin}
-          onToggleRoleId={toggleRoleId}
-          onOpenQuickRole={() => setShowRoleModal(true)}
+          onChangeName={(val) =>
+            dispatch({ type: "SET_FIELD", field: "name", value: val })
+          }
+          onChangeEmail={(val) =>
+            dispatch({ type: "SET_FIELD", field: "email", value: val })
+          }
+          onChangePassword={(val) =>
+            dispatch({ type: "SET_FIELD", field: "password", value: val })
+          }
+          onTogglePlatformAdmin={(val) =>
+            dispatch({
+              type: "SET_FIELD",
+              field: "isPlatformAdmin",
+              value: val,
+            })
+          }
+          onToggleRoleId={(id) => dispatch({ type: "TOGGLE_ROLE", id })}
+          onOpenQuickRole={() => dispatch({ type: "ROLE_MODAL", open: true })}
           onOpenRolesPage={onOpenRoles}
-          onCancelEdit={resetForm}
+          onCancelEdit={() => dispatch({ type: "RESET_FORM" })}
           onSubmit={handleSave}
         />
       )}
 
       <AdminQuickRoleModal
-        isOpen={showRoleModal}
+        isOpen={state.showRoleModal}
         catalog={catalog}
         canAssign={can}
-        onClose={() => setShowRoleModal(false)}
+        onClose={() => dispatch({ type: "ROLE_MODAL", open: false })}
         onCreated={async (createdRole) => {
-          setShowRoleModal(false);
           if (createdRole?.id) {
-            setRoleIds((prev) =>
-              prev.includes(createdRole.id) ? prev : [...prev, createdRole.id],
-            );
+            dispatch({ type: "ADD_ROLE", id: createdRole.id });
             toast.success(`Role "${createdRole.name}" created & selected!`);
+          } else {
+            dispatch({ type: "ROLE_MODAL", open: false });
           }
           await loadData();
         }}

@@ -1,5 +1,6 @@
 import { assertDbReady } from "../config/db.js";
 import { AuditLog } from "../models/AuditLog.js";
+import { logger } from "../utils/logger.js";
 
 function serializeAudit(doc) {
   return {
@@ -68,6 +69,6 @@ export async function safeRecordAudit(auditStore, auth, entry) {
       ...entry,
     });
   } catch (err) {
-    console.warn("Audit log skipped:", err.message);
+    logger.warn("Audit log skipped:", err.message);
   }
 }
