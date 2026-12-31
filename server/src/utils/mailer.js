@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { config } from "../config/env.js";
+import { logger } from "./logger.js";
 
 function isSmtpConfigured() {
   const { user, pass } = config.smtp;
@@ -8,7 +9,7 @@ function isSmtpConfigured() {
 
 export function warnIfSmtpMissing() {
   if (!isSmtpConfigured()) {
-    console.warn(
+    logger.warn(
       "Warning: SMTP_USER and SMTP_PASS are not configured in server/.env — password reset and email verification OTP codes cannot be delivered by email.",
     );
     return true;
@@ -28,7 +29,7 @@ export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
 
   if (!isSmtpConfigured()) {
     if (!config.isProduction && !config.isTest) {
-      console.info(
+      logger.info(
         `[DEV OTP] SMTP not configured in server/.env. Purpose=${purpose}, To=${to}, Code=${otp}`,
       );
     }
@@ -64,7 +65,7 @@ export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
     });
     return { sent: true };
   } catch (err) {
-    console.error("SMTP email delivery failed:", err.message);
+    logger.error("SMTP email delivery failed:", err.message);
     return { sent: false, reason: "SMTP_SEND_FAILED" };
   }
 }

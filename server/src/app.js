@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { config } from "./config/env.js";
 import { createAuthMiddleware } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandlers.js";
+import { requestLogger } from "./utils/logger.js";
 import { createAuditRouter } from "./routes/audit.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createCmsRouter } from "./routes/cms.js";
@@ -30,6 +31,7 @@ export function createApp(options = {}) {
   app.use(helmet());
   app.use(cors({ origin: allowedOrigin, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
+  app.use(requestLogger);
 
   app.use("/api/health", healthRouter);
   app.use(

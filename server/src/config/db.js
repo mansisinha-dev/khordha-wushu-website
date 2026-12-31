@@ -1,11 +1,12 @@
 import mongoose from "mongoose";
+import { logger } from "../utils/logger.js";
 
 export async function connectDB(uri) {
   if (!uri) {
     throw new Error("MONGODB_URI is missing. Check server/.env");
   }
   await mongoose.connect(uri);
-  console.log(`Database connected: ${mongoose.connection.name}`);
+  logger.info(`Database connected: ${mongoose.connection.name}`);
 }
 
 export function assertDbReady() {

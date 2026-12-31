@@ -7,6 +7,7 @@ import { Role } from "../models/Role.js";
 import { SeedMeta } from "../models/SeedMeta.js";
 import { User } from "../models/User.js";
 import { hashPassword } from "../utils/password.js";
+import { logger } from "../utils/logger.js";
 
 async function createRoleIfMissing(
   RoleModel,
@@ -103,11 +104,11 @@ if (isCli) {
   connectDB(config.mongoUri)
     .then(async () => {
       const result = await ensureDefaultRolesAndPlatformAdmin();
-      console.log("Seed result:", result);
+      logger.info("Seed result:", result);
       process.exit(0);
     })
     .catch((err) => {
-      console.error("Seed failed:", err.message);
+      logger.error("Seed failed:", err.message);
       process.exit(1);
     });
 }
