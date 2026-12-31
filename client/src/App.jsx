@@ -7,6 +7,13 @@ import {
   useState,
 } from "react";
 import { Toaster } from "react-hot-toast";
+import {
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { getPageSectionsMap } from "./services/siteService";
 import { clearServiceCache } from "./services/serviceUtils";
 import { useAsyncData } from "./hooks/useAsyncData";
@@ -39,12 +46,6 @@ const FaqsPage = lazy(() => import("./components/pages/FaqsPage"));
 const ContactPage = lazy(() => import("./components/pages/ContactPage"));
 const AdminWorkspace = lazy(() => import("./components/admin/AdminWorkspace"));
 
-function readHashRoute() {
-  const raw = (window.location.hash || "#/").replace(/^#/, "");
-  const parts = raw.split("/").filter(Boolean);
-  return { path: `/${parts[0] || ""}`, param: parts[1] || null };
-}
-
 function getInitialTheme() {
   const saved = getStorageItem("kdwa_theme");
   if (saved === "light" || saved === "dark") return saved;
@@ -57,11 +58,39 @@ function getInitialTheme() {
   return "dark";
 }
 
+function EventsPageRoute({ onOpenCircular, onNavigate }) {
+  const { subEventId } = useParams();
+  return (
+    <EventsPage
+      subEventId={subEventId || null}
+      onOpenCircular={onOpenCircular}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
+function GalleryPageRoute({ onOpenPhoto, onOpenVideo, onNavigate }) {
+  const { albumId } = useParams();
+  return (
+    <GalleryPage
+      albumId={albumId || null}
+      onOpenPhoto={onOpenPhoto}
+      onOpenVideo={onOpenVideo}
+      onNavigate={onNavigate}
+    />
+  );
+}
+
 export default function App() {
-  const [route, setRoute] = useState(readHashRoute);
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const segments = location.pathname.split("/").filter(Boolean);
+  const basePath = `/${segments[0] || ""}`;
+  const hasParam = segments.length > 1;
+
   const [theme, setTheme] = useState(getInitialTheme);
   const { data: sectionMap } = useAsyncData(getPageSectionsMap, {});
-  const sections = route.param ? [] : sectionMap[route.path] || [];
+  const sections = hasParam ? [] : sectionMap[basePath] || [];
   const {
     partnerPos,
     setPartnerPos,
@@ -73,9 +102,9 @@ export default function App() {
   } = useDemoSettings();
   const [modal, setModal] = useState(null);
 
-  const isAdminRoute = route.path === "/admin";
+  const isAdminRoute = basePath === "/admin";
 
-  useDocumentTitle(route.path);
+  useDocumentTitle(basePath);
 
   useEffect(() => {
     document.body.classList.toggle("is-admin-route", isAdminRoute);
@@ -91,125 +120,152 @@ export default function App() {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
-    const onHashChange = () => {
-      setRoute(readHashRoute());
-      window.scrollTo(0, 0);
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const navigate = useCallback(
     (nextPath) => {
       const target = nextPath.startsWith("/") ? nextPath : `/${nextPath}`;
-      if (route.path === "/admin" && !target.startsWith("/admin")) {
+      if (basePath === "/admin" && !target.startsWith("/admin")) {
         clearServiceCache();
       }
-      window.location.hash = `#${target}`;
-      const parts = target.split("/").filter(Boolean);
-      setRoute({ path: `/${parts[0] || ""}`, param: parts[1] || null });
-      window.scrollTo(0, 0);
+      routerNavigate(target);
     },
-    [route.path],
+    [basePath, routerNavigate],
   );
 
-  const prevRouteRef = useRef(route.path);
+  const prevRouteRef = useRef(basePath);
   useEffect(() => {
-    if (prevRouteRef.current === "/admin" && route.path !== "/admin") {
+    if (prevRouteRef.current === "/admin" && basePath !== "/admin") {
       clearServiceCache();
     }
-    prevRouteRef.current = route.path;
-  }, [route.path]);
+    prevRouteRef.current = basePath;
+  }, [basePath]);
 
-  const renderPage = () => {
-    switch (route.path) {
-      case "/":
-        return (
+  const appRoutes = (
+    <Routes>
+      <Route
+        path="/"
+        element={
           <VisitorsLandingPage
             newsLimit={newsLimit}
             hideIntl={hideIntl}
             setModal={setModal}
             onNavigate={navigate}
           />
-        );
-      case "/about":
-        return <AboutPage onNavigate={navigate} />;
-      case "/news":
-        return (
+        }
+      />
+      <Route path="/about" element={<AboutPage onNavigate={navigate} />} />
+      <Route
+        path="/news"
+        element={
           <NewsPage
             newsLimit={newsLimit}
             onOpenAnnouncement={(id) => setModal({ type: "announcement", id })}
             onOpenNews={(id) => setModal({ type: "news", id })}
             onNavigate={navigate}
           />
-        );
-      case "/events":
-        return (
-          <EventsPage
-            subEventId={route.param}
+        }
+      />
+      <Route
+        path="/events"
+        element={
+          <EventsPageRoute
             onOpenCircular={(id) => setModal({ type: "circular", id })}
             onNavigate={navigate}
           />
-        );
-      case "/gallery":
-        return (
-          <GalleryPage
-            albumId={route.param}
+        }
+      />
+      <Route
+        path="/events/:subEventId"
+        element={
+          <EventsPageRoute
+            onOpenCircular={(id) => setModal({ type: "circular", id })}
+            onNavigate={navigate}
+          />
+        }
+      />
+      <Route
+        path="/gallery"
+        element={
+          <GalleryPageRoute
             onOpenPhoto={(albumId, photoIdx) =>
               setModal({ type: "photo", albumId, photoIdx })
             }
             onOpenVideo={(id) => setModal({ type: "video", id })}
             onNavigate={navigate}
           />
-        );
-      case "/achievements":
-        return (
+        }
+      />
+      <Route
+        path="/gallery/:albumId"
+        element={
+          <GalleryPageRoute
+            onOpenPhoto={(albumId, photoIdx) =>
+              setModal({ type: "photo", albumId, photoIdx })
+            }
+            onOpenVideo={(id) => setModal({ type: "video", id })}
+            onNavigate={navigate}
+          />
+        }
+      />
+      <Route
+        path="/achievements"
+        element={
           <AchievementsPage
             hideIntl={hideIntl}
             onOpenAchievement={(id) => setModal({ type: "achievement", id })}
             onNavigate={navigate}
           />
-        );
-      case "/dojos":
-        return (
+        }
+      />
+      <Route
+        path="/dojos"
+        element={
           <DojosPage
             onOpenDojo={(id) => setModal({ type: "dojo", id })}
             onNavigate={navigate}
           />
-        );
-      case "/members":
-        return (
+        }
+      />
+      <Route
+        path="/members"
+        element={
           <MembersPage
             onOpenMember={(id) => setModal({ type: "member", id })}
             onNavigate={navigate}
           />
-        );
-      case "/recognitions":
-        return (
+        }
+      />
+      <Route
+        path="/recognitions"
+        element={
           <RecognitionsPage
             onOpenCertificate={(id) => setModal({ type: "recognition", id })}
             onNavigate={navigate}
           />
-        );
-      case "/faqs":
-        return <FaqsPage onNavigate={navigate} />;
-      case "/contact":
-        return <ContactPage onNavigate={navigate} />;
-      case "/admin":
-        return (
+        }
+      />
+      <Route path="/faqs" element={<FaqsPage onNavigate={navigate} />} />
+      <Route path="/contact" element={<ContactPage onNavigate={navigate} />} />
+      <Route
+        path="/admin/*"
+        element={
           <AdminWorkspace
-            subRoute={route.param}
             theme={theme}
             onToggleTheme={() =>
               setTheme((t) => (t === "dark" ? "light" : "dark"))
             }
             onNavigate={navigate}
           />
-        );
-      default:
-        return <NotFoundPage onNavigate={navigate} />;
-    }
-  };
+        }
+      />
+      <Route path="*" element={<NotFoundPage onNavigate={navigate} />} />
+    </Routes>
+  );
 
   if (isAdminRoute) {
     return (
@@ -222,13 +278,13 @@ export default function App() {
             </div>
           }
         >
-          {renderPage()}
+          {appRoutes}
         </Suspense>
       </>
     );
   }
 
-  const isHome = route.path === "/";
+  const isHome = basePath === "/";
   const partnerStrip = <PartnerStrip isHome={isHome} />;
 
   return (
@@ -239,7 +295,7 @@ export default function App() {
       </a>
 
       <Navbar
-        activeRoute={route.path}
+        activeRoute={basePath}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
         onShare={() => setModal({ type: "share" })}
@@ -257,10 +313,10 @@ export default function App() {
             </section>
           }
         >
-          {renderPage()}
+          {appRoutes}
         </Suspense>
       </main>
-      <SectionDots activeRoute={route.path} sections={sections || []} />
+      <SectionDots activeRoute={basePath} sections={sections || []} />
       {partnerPos === "bottom" && partnerStrip}
 
       <Footer onNavigate={navigate} />

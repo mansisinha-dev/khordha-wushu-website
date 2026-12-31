@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { CMS_UI_MODULES } from "../../config/cmsModules";
+import { useLocation } from "react-router-dom";
+import {
+  ADMIN_CONTENT_ORDER,
+  ADMIN_MODULE_ICONS,
+  CMS_UI_MODULES,
+} from "../../config/cmsModules";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getSession, logoutAdmin } from "../../services/adminApi";
 import { clearServiceCache } from "../../services/serviceUtils";
@@ -8,63 +13,13 @@ import { getSiteSettings } from "../../services/siteService";
 import AsyncState from "../common/AsyncState";
 import Icon from "../common/Icon";
 import AdminAccountPanel from "./AdminAccountPanel";
-import AdminAuditPanel from "./AdminAuditPanel";
-import AdminCmsModulePanel from "./AdminCmsModulePanel";
-import AdminInboxPanel from "./AdminInboxPanel";
 import AdminLoginPanel from "./AdminLoginPanel";
 import AdminOverviewStrip from "./AdminOverviewStrip";
-import AdminRolesPanel from "./AdminRolesPanel";
+import AdminRoutes from "./AdminRoutes";
 import AdminSidebar from "./AdminSidebar";
-import AdminUsersPanel from "./AdminUsersPanel";
 
-const MODULE_ICONS = {
-  announcements: "megaphone",
-  news: "newspaper",
-  events: "calendar",
-  albums: "layers",
-  photos: "camera",
-  videos: "video",
-  achievements: "award",
-  dojos: "mapPin",
-  members: "users",
-  recognitions: "fileText",
-  faqs: "helpCircle",
-  partners: "shield",
-  hero: "compass",
-  about: "building",
-  values: "check",
-  testimonials: "user",
-  stats: "grid",
-  contact: "mail",
-};
-
-const CONTENT_ORDER = [
-  "announcements",
-  "news",
-  "events",
-  "partners",
-  "albums",
-  "photos",
-  "videos",
-  "achievements",
-  "dojos",
-  "members",
-  "recognitions",
-  "faqs",
-  "hero",
-  "about",
-  "values",
-  "testimonials",
-  "stats",
-  "contact",
-];
-
-export default function AdminWorkspace({
-  subRoute,
-  theme,
-  onToggleTheme,
-  onNavigate,
-}) {
+export default function AdminWorkspace({ theme, onToggleTheme, onNavigate }) {
+  const location = useLocation();
   const fetchSession = useCallback(() => getSession().catch(() => null), []);
   const {
     data: loadedSession,
@@ -76,7 +31,8 @@ export default function AdminWorkspace({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const session =
     overrideSession !== undefined ? overrideSession : loadedSession;
-  const activeTab = subRoute || "account";
+  const activeTab =
+    location.pathname.replace(/^\/admin\/?/, "").split("/")[0] || "account";
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -149,9 +105,9 @@ export default function AdminWorkspace({
     },
   ].filter((x) => x.allowed);
 
-  const contentNav = CONTENT_ORDER.map((key) => ({
+  const contentNav = ADMIN_CONTENT_ORDER.map((key) => ({
     id: key,
-    icon: MODULE_ICONS[key] || "layers",
+    icon: ADMIN_MODULE_ICONS[key] || "layers",
     ...CMS_UI_MODULES[key],
   })).filter((cfg) => hasPerm(`${cfg.permPrefix}.view`));
 
@@ -160,73 +116,6 @@ export default function AdminWorkspace({
   const canFullLook = hasPerm("global.look.view");
   const canBasicLook = !canFullLook && hasPerm("global.navbar.view");
   const settingsRoute = canFullLook ? "look" : canBasicLook ? "appearance" : "";
-
-  const renderDenied = (label) => (
-    <div className="panel">
-      <h2>Access Restricted</h2>
-      <p className="text-sm text-muted">
-        Your current role does not include access to {label}.
-      </p>
-    </div>
-  );
-
-  const renderBody = () => {
-    if (mustChangePwd) {
-      return (
-        <AdminAccountPanel
-          user={user}
-          forcePasswordChange
-          onPasswordChanged={refreshSession}
-        />
-      );
-    }
-    if (activeTab === "users") {
-      return hasPerm("admin.users.view") ? (
-        <AdminUsersPanel
-          currentUser={user}
-          catalog={catalog}
-          onOpenRoles={() => onNavigate("/admin/roles")}
-        />
-      ) : (
-        renderDenied("Users")
-      );
-    }
-    if (activeTab === "roles") {
-      return hasPerm("admin.roles.view") ? (
-        <AdminRolesPanel currentUser={user} catalog={catalog} />
-      ) : (
-        renderDenied("Roles & Permissions")
-      );
-    }
-    if (activeTab === "audit") {
-      return hasPerm("admin.audit.view") ? (
-        <AdminAuditPanel />
-      ) : (
-        renderDenied("Activity Log")
-      );
-    }
-    if (activeTab === "inbox") {
-      return canInbox ? (
-        <AdminInboxPanel currentUser={user} />
-      ) : (
-        renderDenied("Visitor Inbox")
-      );
-    }
-    if (CMS_UI_MODULES[activeTab]) {
-      const cfg = CMS_UI_MODULES[activeTab];
-      return hasPerm(`${cfg.permPrefix}.view`) ? (
-        <AdminCmsModulePanel
-          key={activeTab}
-          moduleKey={activeTab}
-          currentUser={user}
-          onPublished={clearServiceCache}
-        />
-      ) : (
-        renderDenied(cfg.label)
-      );
-    }
-    return <AdminAccountPanel user={user} onPasswordChanged={refreshSession} />;
-  };
 
   return (
     <div className="admin-shell">
@@ -311,7 +200,23 @@ export default function AdminWorkspace({
               onNavigate={onNavigate}
             />
           )}
-          {renderBody()}
+
+          {mustChangePwd ? (
+            <AdminAccountPanel
+              user={user}
+              forcePasswordChange
+              onPasswordChanged={refreshSession}
+            />
+          ) : (
+            <AdminRoutes
+              user={user}
+              catalog={catalog}
+              canInbox={canInbox}
+              hasPerm={hasPerm}
+              onPasswordChanged={refreshSession}
+              onNavigate={onNavigate}
+            />
+          )}
         </section>
       </div>
     </div>
