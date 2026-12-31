@@ -4,12 +4,12 @@ import express from "express";
 import app, { createApp } from "../src/app.js";
 import { errorHandler } from "../src/middleware/errorHandlers.js";
 import { createEnquiryLimiter } from "../src/middleware/rateLimit.js";
+import { validateBody } from "../src/middleware/validate.js";
 import { warnIfSmtpMissing } from "../src/utils/mailer.js";
 import { createSessionToken } from "../src/utils/token.js";
 import {
   enquirySchema,
   faqQuestionSchema,
-  validateBody,
 } from "../src/validation/enquirySchema.js";
 
 async function startTempServer(targetApp, t) {

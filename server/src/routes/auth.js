@@ -1,6 +1,7 @@
 import express from "express";
 import { createAuthController } from "../controllers/authController.js";
 import { createAuthRouteLimiters } from "../middleware/rateLimit.js";
+import { validateBody } from "../middleware/validate.js";
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -9,7 +10,6 @@ import {
   resetPasswordOtpSchema,
   verifyEmailOtpSchema,
 } from "../validation/authSchemas.js";
-import { validateBody } from "../validation/enquirySchema.js";
 
 export function createAuthRouter(store, middleware, options = {}) {
   const router = express.Router();

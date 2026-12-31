@@ -1,9 +1,10 @@
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import { connectDB } from "../config/db.js";
+import { config } from "../config/env.js";
 import { ADMIN_DEFAULT_PERMISSIONS } from "../constants/permissions.js";
-import { CmsRecord } from "../models/CmsRecord.js";
 import { Role } from "../models/Role.js";
+import { SeedMeta } from "../models/SeedMeta.js";
 import { User } from "../models/User.js";
 import { hashPassword } from "../utils/password.js";
 
@@ -27,11 +28,9 @@ async function createRoleIfMissing(
 
 export async function ensureDefaultRolesOnce(
   RoleModel = Role,
-  RecordModel = CmsRecord,
+  SeedMetaModel = SeedMeta,
 ) {
-  const alreadySeeded = await RecordModel.findOne({
-    moduleKey: "__meta_seed_roles",
-  });
+  const alreadySeeded = await SeedMetaModel.findOne({ key: "default_roles" });
   if (alreadySeeded) return false;
 
   await createRoleIfMissing(
@@ -54,22 +53,17 @@ export async function ensureDefaultRolesOnce(
     false,
   );
 
-  await RecordModel.create({
-    moduleKey: "__meta_seed_roles",
-    visible: false,
-    displayOrder: 0,
-    data: { seededAt: new Date().toISOString() },
+  await SeedMetaModel.create({
+    key: "default_roles",
+    metadata: { seededAt: new Date().toISOString() },
   });
   return true;
 }
 
 export async function ensureDefaultRolesAndPlatformAdmin() {
-  await ensureDefaultRolesOnce(Role, CmsRecord);
+  await ensureDefaultRolesOnce(Role, SeedMeta);
 
-  const email = process.env.PLATFORM_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.PLATFORM_ADMIN_PASSWORD;
-  const name = process.env.PLATFORM_ADMIN_NAME?.trim() || "Platform Admin";
-
+  const { email, password, name } = config.platformAdmin;
   if (!email || !password) {
     return { seededAdmin: false, reason: "Missing PLATFORM_ADMIN_* env vars" };
   }
@@ -106,7 +100,7 @@ const isCli =
   process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isCli) {
-  connectDB(process.env.MONGODB_URI)
+  connectDB(config.mongoUri)
     .then(async () => {
       const result = await ensureDefaultRolesAndPlatformAdmin();
       console.log("Seed result:", result);

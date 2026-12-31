@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import { config } from "./config/env.js";
 import { createAuthMiddleware } from "./middleware/auth.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandlers.js";
 import { createAuditRouter } from "./routes/audit.js";
@@ -17,11 +18,10 @@ import { createMongooseCmsStore } from "./services/cmsStore.js";
 
 export function createApp(options = {}) {
   const app = express();
-  const trustProxy = String(process.env.TRUST_PROXY || "").trim();
-  if (trustProxy === "1" || trustProxy === "true") {
+  if (config.trustProxy) {
     app.set("trust proxy", 1);
   }
-  const allowedOrigin = process.env.CLIENT_URL || false;
+  const allowedOrigin = config.clientUrl;
   const authStore = options.store || createMongooseAuthStore();
   const cmsStore = options.cmsStore || createMongooseCmsStore();
   const auditStore = options.auditStore || createMongooseAuditStore();

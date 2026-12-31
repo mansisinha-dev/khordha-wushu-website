@@ -70,9 +70,7 @@ function buildSeedRecords() {
 }
 
 export async function ensureInitialCmsContent(RecordModel = CmsRecord) {
-  const count = await RecordModel.countDocuments({
-    moduleKey: { $ne: "__meta_seed_roles" },
-  });
+  const count = await RecordModel.countDocuments();
   if (count > 0) {
     return { seededCms: false, count };
   }

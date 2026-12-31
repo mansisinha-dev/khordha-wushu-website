@@ -1,10 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { config } from "../config/env.js";
 
 export const SESSION_COOKIE_NAME = "kdwa_session";
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 function getSecret() {
-  const configured = String(process.env.AUTH_SECRET || "");
+  const configured = config.auth.secret;
   if (configured.length < 32) {
     throw new Error(
       "AUTH_SECRET environment variable must be at least 32 characters",

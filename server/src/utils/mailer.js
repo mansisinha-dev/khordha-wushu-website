@@ -1,9 +1,9 @@
 import nodemailer from "nodemailer";
+import { config } from "../config/env.js";
 
-export function isSmtpConfigured() {
-  return Boolean(
-    process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim(),
-  );
+function isSmtpConfigured() {
+  const { user, pass } = config.smtp;
+  return Boolean(user && pass);
 }
 
 export function warnIfSmtpMissing() {
@@ -27,10 +27,7 @@ export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
     : "verify your updated email address";
 
   if (!isSmtpConfigured()) {
-    if (
-      process.env.NODE_ENV !== "production" &&
-      process.env.NODE_ENV !== "test"
-    ) {
+    if (!config.isProduction && !config.isTest) {
       console.info(
         `[DEV OTP] SMTP not configured in server/.env. Purpose=${purpose}, To=${to}, Code=${otp}`,
       );
@@ -38,24 +35,18 @@ export async function sendOtpEmail({ to, purpose, otp, userName = "Admin" }) {
     return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
   }
 
-  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
-  const port = Number(process.env.SMTP_PORT || 465);
-  const secure =
-    process.env.SMTP_SECURE !== undefined
-      ? process.env.SMTP_SECURE !== "false"
-      : port === 465;
-  const user = process.env.SMTP_USER.trim();
-  const pass = process.env.SMTP_PASS.replace(/\s+/g, "");
+  const smtp = config.smtp;
+  const user = smtp.user;
+  const pass = smtp.pass.replace(/\s+/g, "");
 
   const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure,
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
     auth: { user, pass },
   });
 
-  const from =
-    process.env.SMTP_FROM?.trim() || `Khurda District Wushu <${user}>`;
+  const from = smtp.from || `Khurda District Wushu <${user}>`;
 
   try {
     await transporter.sendMail({

@@ -1,6 +1,5 @@
 import {
   GOVERNANCE_CARDS,
-  LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
   PAGE_SECTIONS,
@@ -77,10 +76,6 @@ export async function getStats() {
     const cms = await loadPublicCmsData();
     return prepareList(Array.isArray(cms?.stats) ? cms.stats : []);
   });
-}
-
-export async function getLandingSections() {
-  return cachedService("landingSections", () => prepareList(LANDING_SECTIONS));
 }
 
 export async function getPageSectionsMap() {

@@ -99,7 +99,7 @@ export function getModuleDisplay(word, fallbackLabel = "") {
   );
 }
 
-export function describeAction(action) {
+function describeAction(action) {
   return ACTION_VERBS[action] || action;
 }
 
