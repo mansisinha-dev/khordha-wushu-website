@@ -33,7 +33,7 @@ khordha-wushu-website/
 │   ├── check-file-size.mjs         # Enforces <= 400 lines per source/CSS file
 │   └── check-security.mjs          # Enforces no unsafe HTML APIs and data boundary
 ├── docs/
-│   ├── API_VALIDATION_PLAN.md      # Milestone 2 Zod limits, rate limits & error policy
+│   ├── API_VALIDATION_PLAN.md      # Express middleware, rate limits, permissions & Zod limits
 │   ├── CONFLICTS_LOG.md            # Open & resolved content/design confirmations
 │   ├── IMAGE_PLACEHOLDERS.md       # Asset inventory & confirmation status
 │   └── requirements/               # Finalized Data Fields & Permissions (.md + .pdf)
@@ -41,50 +41,49 @@ khordha-wushu-website/
 ├── client/
 │   ├── index.html                  # App entry HTML + safe theme/color-scheme bootstrap
 │   ├── README.md                   # Pointer to root documentation
-│   ├── package.json                # React 19, Vite, oxlint, prettier, test scripts
+│   ├── package.json                # React 19, Vite, Vitest, oxlint, prettier scripts
 │   ├── .oxlintrc.json              # Linter configuration
 │   ├── .prettierignore             # Prettier exclusions
 │   ├── vite.config.js              # Vite configuration
 │   ├── public/assets/              # Lightweight favicon.png, logos & Wushu .webp media
-│   ├── tests/                      # Client `node:test` suites (dates, URLs, grid, data IDs)
+│   ├── tests/                      # Client `node:test` suites + Vitest/RTL component specs
 │   └── src/
-│       ├── main.jsx                # React root mount
+│       ├── main.jsx                # React root mount wrapped in `HashRouter`
 │       ├── index.css               # Modular stylesheet imports
-│       ├── App.jsx                 # Hash router, lazy subpages, theme, skip-link & shell
+│       ├── App.jsx                 # `react-router-dom` routes, lazy subpages, theme & shell
+│       ├── config/                 # Static shell chrome (`siteShell.js`) & CMS module UI labels
 │       ├── hooks/
 │       │   ├── useAsyncData.js     # Async loading / error / retry state hook
-│       │   ├── useDemoSettings.js  # Dev-only preview state hook
 │       │   ├── useDocumentTitle.js # Dynamic per-route title & meta sync via siteService
 │       │   └── usePageContent.js   # Memoized pageContent loader hook
-│       ├── services/               # Cached async adapters with defensive cloning (sole importers of data/)
-│       ├── utils/
-│       │   ├── dates.js            # ISO YYYY-MM-DD parser, formatter, status & calendar math
-│       │   ├── gridClass.js        # Symmetric 1/2/3-column grid layout helper
-│       │   ├── safeUrl.js          # HTTPS/mailto/tel allowlist & YouTube-nocookie helper
-│       │   └── storage.js          # Safe try/catch localStorage wrapper
-│       ├── data/                   # Typed seed & page-content data aligned with specs
-│       ├── styles/                 # 13 modular CSS sheets (each <= 300 lines; tokens.css only for hex)
+│       ├── services/               # Cached async `/api` adapters (`publicCmsCache`, `adminApi`, etc.)
+│       ├── utils/                  # `dates.js`, `gridClass.js`, `safeUrl.js`, `storage.js`, etc.
+│       ├── data/
+│       │   └── pageContent.js      # Static visitor UI labels & section copy
+│       ├── styles/                 # Modular CSS sheets (tokens.css for color tokens)
 │       └── components/
+│           ├── admin/              # Staff/Platform Admin CMS workspace (`#/admin/*`)
 │           ├── common/             # Shared UI (PageHero, SectionBackground, SectionHead, SiteImage, cards)
 │           ├── layout/             # App shell (Navbar, PartnerStrip, Footer, Modal, modals/)
 │           ├── home/               # Visitors' Landing Page sections
-│           └── pages/              # 11 lazy-loaded visitor subpages (About .. Contact)
+│           └── pages/              # Lazy-loaded visitor subpages (About .. Contact + NotFound)
 └── server/
     ├── .env.example                # Safe environment variable template
     ├── package.json                # Express server scripts (`start`, `dev`, `seed:admin`, `reset:admin`, `test`)
-    ├── tests/                      # Express `node:test` suites (`authRbac`, `cmsRoutes`, `health`, `security`)
+    ├── tests/                      # Express `node:test` suites (`auth`, `users`, `roles`, `cmsRoutes`, `health`, `security`)
     └── src/
-        ├── app.js                  # Express app, Helmet, CORS, trust proxy guard & route mounting
+        ├── app.js                  # Express app, Helmet, CORS, `requestLogger`, trust proxy & routes
         ├── index.js                # Database connection, seeding & HTTP server startup
-        ├── config/db.js            # Mongoose connection helper
+        ├── config/                 # `env.js` (Zod-validated runtime config) & `db.js`
         ├── constants/              # Canonical 3-part `page.section.action` permission catalog
+        ├── controllers/            # Thin HTTP request/response handlers (`auth`, `users`, `roles`, `cms`, `messages`, `audit`, `media`)
         ├── middleware/             # `requireAuth` (sessionVersion + temp password), RBAC, rate limits & error handlers
-        ├── models/                 # Mongoose schemas (`User`, `Role`, `CmsRecord`, `VisitorMessage`, `AuditLog`)
+        ├── models/                 # Mongoose schemas (`User`, `Role`, `CmsRecord`, `VisitorMessage`, `AuditLog`, `SeedMeta`)
         ├── routes/                 # `/api/health`, `/api/auth`, `/api/users`, `/api/roles`, `/api/cms`, `/api/messages`, `/api/audit`, `/api/media`
         ├── seed/                   # First Platform Admin & default roles/content seeders
-        ├── services/               # Mongoose & audit store adapters
-        ├── utils/                  # Password scrypt, HMAC tokens, OTP helpers, mailer & admin safety guards
-        └── validation/             # Zod schemas (`authSchemas`, `cmsSchemas`, `enquirySchema`)
+        ├── services/               # Business logic, Mongoose store adapters & audit log writer
+        ├── utils/                  # Structured `logger`, cookies, password scrypt, HMAC tokens, OTP helpers & mailer
+        └── validation/             # Zod schemas (`authSchemas`, `cmsSchemas`, `cmsSchemaMeta`, `enquirySchema`)
 ```
 
 ---
@@ -109,7 +108,7 @@ khordha-wushu-website/
 
 ## 4. Coding Standards, CI & Security
 
-- **One CI Command:** Run `npm run ci` from the repository root (`format:check` across client, server, scripts & config, `lint` via oxlint, `check:size`, `check:security`, client & server `node:test`, and `vite build`).
+- **One CI Command:** Run `npm run ci` from the repository root (`format:check` across client, server, scripts & config, `lint` via oxlint, `check:size`, `check:security`, client `node:test` + Vitest specs, server `node:test`, and `vite build`).
 - **Max 400 Lines Per File:** Every `.js`, `.jsx`, and `.css` file in `client/src/` and `server/src/` stays `<= 400` lines (`npm run check:size` warns above `350` lines; CSS modules stay `< 300` lines).
 - **Services Adapter Boundary:** Components & hooks never import `data/` directly; all data resolves asynchronously through `client/src/services/` (`npm run check:security`).
 - **Security & Privacy:**
