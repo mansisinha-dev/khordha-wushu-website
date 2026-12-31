@@ -12,4 +12,9 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    environment: "jsdom",
+    include: ["tests/**/*.test.jsx"],
+    setupFiles: ["./tests/setupVitest.js"],
+  },
 });

@@ -2,8 +2,8 @@
   "name": "khordha-wushu-website",
   "private": true,
   "scripts": {
-    "format": "node ./client/node_modules/prettier/bin/prettier.cjs --write \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.js\" \"client/vite.config.js\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/*.mjs\" \"package.json\" \"client/.oxlintrc.json\"",
-    "format:check": "node ./client/node_modules/prettier/bin/prettier.cjs --check \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.js\" \"client/vite.config.js\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/*.mjs\" \"package.json\" \"client/.oxlintrc.json\"",
+    "format": "node ./client/node_modules/prettier/bin/prettier.cjs --write \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.{js,jsx}\" \"client/vite.config.js\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/*.mjs\" \"package.json\" \"client/.oxlintrc.json\"",
+    "format:check": "node ./client/node_modules/prettier/bin/prettier.cjs --check \"client/src/**/*.{js,jsx,css}\" \"client/tests/**/*.{js,jsx}\" \"client/vite.config.js\" \"server/src/**/*.js\" \"server/tests/**/*.js\" \"scripts/*.mjs\" \"package.json\" \"client/.oxlintrc.json\"",
     "lint": "node ./client/node_modules/oxlint/bin/oxlint -c client/.oxlintrc.json client/src client/tests client/vite.config.js server/src server/tests scripts",
     "check:size": "node scripts/check-file-size.mjs",
     "check:security": "node scripts/check-security.mjs",
