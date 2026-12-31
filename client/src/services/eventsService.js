@@ -1,4 +1,3 @@
-import { EVENTS_LIST } from "../data/landingNewsEvents.js";
 import {
   formatDateRange,
   getEventStatus,
@@ -10,7 +9,7 @@ import { cachedService, prepareList } from "./serviceUtils.js";
 export async function getEvents() {
   return cachedService("events", async () => {
     const live = await getPublicCmsSlice("events");
-    const source = Array.isArray(live) ? live : EVENTS_LIST;
+    const source = Array.isArray(live) ? live : [];
     return prepareList(source).map((ev) => ({
       ...ev,
       subEvents: Array.isArray(ev.subEvents) ? ev.subEvents : [],

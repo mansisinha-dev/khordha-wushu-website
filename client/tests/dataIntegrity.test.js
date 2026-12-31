@@ -1,32 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { CMS_UI_MODULES } from "../src/config/cmsModules.js";
 import {
   GOVERNANCE_CARDS,
   LANDING_SECTIONS,
   NAV_MORE,
   NAV_PRIMARY,
-  PARTNERS,
-  STATS,
-} from "../src/data/siteConfig.js";
-import {
-  ANNOUNCEMENTS,
-  EVENTS_LIST,
-  NEWS_ITEMS,
-} from "../src/data/landingNewsEvents.js";
-import {
-  ACHIEVEMENTS,
-  DOJOS,
-  GALLERY_ALBUMS,
-  HIGHLIGHT_VIDEOS,
-} from "../src/data/landingShowcase.js";
-import {
-  ABOUT_STORY,
-  CORE_VALUES,
-  FAQS,
-  MEMBERS_HIERARCHY,
-  RECOGNITIONS,
-  TESTIMONIALS,
-} from "../src/data/aboutGovernance.js";
+  PAGE_SECTIONS,
+} from "../src/config/siteShell.js";
 
 function assertUniqueIds(label, items) {
   const seen = new Set();
@@ -38,42 +19,35 @@ function assertUniqueIds(label, items) {
   }
 }
 
-describe("Data record integrity", () => {
-  it("ensures every collection has unique non-empty ids", () => {
+describe("Client shell & UI metadata integrity", () => {
+  it("ensures navigation and page section configs have unique non-empty ids", () => {
     assertUniqueIds("NAV_PRIMARY", NAV_PRIMARY);
     assertUniqueIds("NAV_MORE", NAV_MORE);
-    assertUniqueIds("PARTNERS", PARTNERS);
-    assertUniqueIds("STATS", STATS);
     assertUniqueIds("GOVERNANCE_CARDS", GOVERNANCE_CARDS);
     assertUniqueIds("LANDING_SECTIONS", LANDING_SECTIONS);
-    assertUniqueIds("ANNOUNCEMENTS", ANNOUNCEMENTS);
-    assertUniqueIds("NEWS_ITEMS", NEWS_ITEMS);
-    assertUniqueIds("EVENTS_LIST", EVENTS_LIST);
-    assertUniqueIds(
-      "EVENT_SUBEVENTS",
-      EVENTS_LIST.flatMap((ev) => ev.subEvents),
-    );
-    assertUniqueIds("GALLERY_ALBUMS", GALLERY_ALBUMS);
-    assertUniqueIds(
-      "GALLERY_PHOTOS",
-      GALLERY_ALBUMS.flatMap((alb) => alb.photos),
-    );
-    assertUniqueIds("HIGHLIGHT_VIDEOS", HIGHLIGHT_VIDEOS);
-    assertUniqueIds(
-      "VIDEO_HIGHLIGHTS",
-      HIGHLIGHT_VIDEOS.flatMap((v) => v.highlights),
-    );
-    assertUniqueIds("ABOUT_STORY_PARAGRAPHS", ABOUT_STORY.paragraphs);
-    assertUniqueIds("ACHIEVEMENTS", ACHIEVEMENTS);
-    assertUniqueIds("DOJOS", DOJOS);
-    assertUniqueIds("CORE_VALUES", CORE_VALUES);
-    assertUniqueIds("TESTIMONIALS", TESTIMONIALS);
-    assertUniqueIds("MEMBERS", [
-      ...MEMBERS_HIERARCHY.tier1,
-      ...MEMBERS_HIERARCHY.tier2,
-      ...MEMBERS_HIERARCHY.tier3,
-    ]);
-    assertUniqueIds("RECOGNITIONS", RECOGNITIONS);
-    assertUniqueIds("FAQS", FAQS);
+    for (const [route, sections] of Object.entries(PAGE_SECTIONS)) {
+      assertUniqueIds(`PAGE_SECTIONS:${route}`, sections);
+    }
+  });
+
+  it("ensures every CMS UI module defines labels and avoids duplicated schema limits", () => {
+    for (const [key, cfg] of Object.entries(CMS_UI_MODULES)) {
+      assert.ok(cfg.label, `${key} missing label`);
+      assert.ok(cfg.permPrefix, `${key} missing permPrefix`);
+      assert.ok(["one", "many"].includes(cfg.kind), `${key} invalid kind`);
+      for (const [fieldName, meta] of Object.entries(cfg.fieldMeta || {})) {
+        assert.ok(meta.label, `${key}.${fieldName} missing UI label`);
+        assert.equal(
+          meta.maxLength,
+          undefined,
+          `${key}.${fieldName} must not duplicate maxLength on client`,
+        );
+        assert.equal(
+          meta.required,
+          undefined,
+          `${key}.${fieldName} must not duplicate required on client`,
+        );
+      }
+    }
   });
 });

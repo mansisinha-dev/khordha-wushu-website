@@ -18,9 +18,72 @@ import {
 } from "../src/services/publicCmsCache.js";
 import { submitEnquiry } from "../src/services/enquiryService.js";
 
+const SAMPLE_API_CMS = {
+  hero: { tagline: "Test Tagline", heroSummary: "Summary for Khurda Wushu." },
+  appearance: {
+    districtName: "Khurda District Wushu Association",
+    shortName: "KHURDA WUSHU",
+    newsLimit: "3",
+  },
+  dojos: [
+    {
+      id: "d-1",
+      name: "Unit-6 Hall",
+      area: "Bhubaneswar",
+      visible: true,
+      displayOrder: 1,
+    },
+  ],
+  news: [
+    {
+      id: "n-1",
+      title: "Older News",
+      publishedOn: "2026-12-01",
+      visible: true,
+      displayOrder: 1,
+    },
+    {
+      id: "n-2",
+      title: "Newer News",
+      publishedOn: "2026-12-10",
+      visible: true,
+      displayOrder: 2,
+    },
+  ],
+  events: [
+    {
+      id: "e-1",
+      title: "District Championship",
+      startDate: "2026-12-26",
+      endDate: "2026-12-28",
+      visible: true,
+      displayOrder: 1,
+    },
+  ],
+};
+
+function withMockCmsFetch(t, cmsPayload = SAMPLE_API_CMS) {
+  const prevWindow = globalThis.window;
+  const prevFetch = globalThis.fetch;
+  globalThis.window = {};
+  globalThis.fetch = async () => ({
+    ok: true,
+    async json() {
+      return { data: cmsPayload };
+    },
+  });
+  clearPublicCmsCache();
+  t.after(() => {
+    globalThis.window = prevWindow;
+    globalThis.fetch = prevFetch;
+    clearPublicCmsCache();
+  });
+}
+
 describe("services layer", () => {
   beforeEach(() => {
     clearServiceCache();
+    clearPublicCmsCache();
   });
 
   it("filters hidden items, sorts by displayOrder, and does not mutate source arrays", () => {
@@ -81,7 +144,8 @@ describe("services layer", () => {
     assert.equal(calls, 2);
   });
 
-  it("returns independent defensive copies from domain services", async () => {
+  it("returns independent defensive copies from domain services backed by API", async (t) => {
+    withMockCmsFetch(t);
     const settingsA = await getSiteSettings();
     const originalName = settingsA.districtName;
     settingsA.districtName = "Tampered Name";
@@ -99,22 +163,24 @@ describe("services layer", () => {
     assert.ok(aboutContent?.hero?.title);
   });
 
-  it("orders news newest-first and computes event status and displayDate", async () => {
+  it("orders news newest-first and computes event status and displayDate", async (t) => {
+    withMockCmsFetch(t);
     const news = await getNewsItems();
+    assert.equal(news[0].id, "n-2");
     for (let i = 1; i < news.length; i += 1) {
       assert.ok(news[i - 1].publishedOn >= news[i].publishedOn);
       assert.ok(news[i].displayDate.length > 0);
     }
 
     const events = await getEvents();
-    assert.ok(events.length > 0);
+    assert.equal(events.length, 1);
     for (const ev of events) {
       assert.ok(["upcoming", "ongoing", "completed"].includes(ev.status));
       assert.ok(ev.displayDate.length > 0);
     }
   });
 
-  it("rejects and resets public CMS cache on fetch failure in non-dev mode", async (t) => {
+  it("rejects and resets public CMS cache on fetch failure", async (t) => {
     const prevWindow = globalThis.window;
     const prevFetch = globalThis.fetch;
     t.after(() => {

@@ -4,23 +4,15 @@ import {
   NAV_MORE,
   NAV_PRIMARY,
   PAGE_SECTIONS,
-  PARTNERS,
-  SITE_SETTINGS,
-  STATS,
-} from "../data/siteConfig.js";
-import {
-  ABOUT_STORY,
-  CORE_VALUES,
-  TESTIMONIALS,
-  VISION_MISSION,
-} from "../data/aboutGovernance.js";
+  SITE_SHELL,
+} from "../config/siteShell.js";
 import { PAGE_CONTENT } from "../data/pageContent.js";
 import { loadPublicCmsData } from "./publicCmsCache.js";
 import { cachedService, cloneValue, prepareList } from "./serviceUtils.js";
 
 export async function getSiteSettings() {
   return cachedService("siteSettings", async () => {
-    const base = cloneValue(SITE_SETTINGS);
+    const base = cloneValue(SITE_SHELL);
     const cms = await loadPublicCmsData();
     if (!cms) return base;
     if (cms.hero) {
@@ -76,14 +68,14 @@ export async function getNavigation() {
 export async function getPartners() {
   return cachedService("partners", async () => {
     const cms = await loadPublicCmsData();
-    return prepareList(Array.isArray(cms?.partners) ? cms.partners : PARTNERS);
+    return prepareList(Array.isArray(cms?.partners) ? cms.partners : []);
   });
 }
 
 export async function getStats() {
   return cachedService("stats", async () => {
     const cms = await loadPublicCmsData();
-    return prepareList(Array.isArray(cms?.stats) ? cms.stats : STATS);
+    return prepareList(Array.isArray(cms?.stats) ? cms.stats : []);
   });
 }
 
@@ -102,14 +94,21 @@ export async function getGovernanceCards() {
 export async function getAboutContent() {
   return cachedService("aboutContent", async () => {
     const cms = await loadPublicCmsData();
-    const story = cloneValue(ABOUT_STORY);
-    const visionMission = cloneValue(VISION_MISSION);
+    const story = {
+      heading: "",
+      image: "/assets/taolu-action.webp",
+      imageAlt: "",
+      paragraphs: [],
+    };
+    const visionMission = { vision: "", mission: "" };
     if (cms?.about) {
       story.heading = cms.about.heading ?? story.heading;
       story.image = cms.about.image ?? story.image;
       story.imageAlt = cms.about.imageAlt ?? story.imageAlt;
       story.paragraphs = [
-        { id: "story-1", text: cms.about.paragraph1 || "" },
+        ...(cms.about.paragraph1
+          ? [{ id: "story-1", text: cms.about.paragraph1 }]
+          : []),
         ...(cms.about.paragraph2
           ? [{ id: "story-2", text: cms.about.paragraph2 }]
           : []),
@@ -119,13 +118,11 @@ export async function getAboutContent() {
     }
     return {
       story,
-      stats: prepareList(Array.isArray(cms?.stats) ? cms.stats : STATS),
+      stats: prepareList(Array.isArray(cms?.stats) ? cms.stats : []),
       visionMission,
-      coreValues: prepareList(
-        Array.isArray(cms?.values) ? cms.values : CORE_VALUES,
-      ),
+      coreValues: prepareList(Array.isArray(cms?.values) ? cms.values : []),
       testimonials: prepareList(
-        Array.isArray(cms?.testimonials) ? cms.testimonials : TESTIMONIALS,
+        Array.isArray(cms?.testimonials) ? cms.testimonials : [],
       ),
     };
   });
